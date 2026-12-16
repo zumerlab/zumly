@@ -466,7 +466,8 @@ export class Zumly {
     const focus = element => {
       if (!element || element.closest('[inert], [hidden]')) return false
       element.focus({ preventScroll: true })
-      return document.activeElement === element || element.contains(document.activeElement)
+      const active = element.getRootNode().activeElement
+      return active === element || element.contains(active)
     }
     // A sibling move changes the zoomed trigger. It may also have been
     // removed or moved to another view while the transition was running.

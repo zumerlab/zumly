@@ -10,7 +10,10 @@ export function isLocalInput (target, canvas) {
 }
 
 export function fromNestedCanvas (event, canvas) {
-  const owner = event.target?.closest?.('.zumly-canvas')
+  // The event target outside an open shadow root is the host. The path
+  // still identifies the canvas that actually received the input.
+  const owner = event.composedPath?.().find(node => node.classList?.contains('zumly-canvas')) ??
+    event.target?.closest?.('.zumly-canvas')
   return !!owner && owner !== canvas
 }
 

@@ -196,7 +196,7 @@ export class DepthNav {
 
   _onKey (event) {
     const bands = [...this.fan.querySelectorAll('.z-depth-band')]
-    const index = bands.indexOf(document.activeElement)
+    const index = bands.indexOf(this.element.getRootNode().activeElement)
     // Bands stack away from the edge the button sits on.
     const away = this.element.className.includes('--top-') ? 'ArrowDown' : 'ArrowUp'
     const toward = away === 'ArrowUp' ? 'ArrowDown' : 'ArrowUp'
