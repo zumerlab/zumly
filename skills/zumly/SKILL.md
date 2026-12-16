@@ -1,24 +1,24 @@
 ---
 name: zumly
-description: Builds zoomable, drill-down navigation with Zumly, a JavaScript library for zooming user interfaces (ZUI) where clicking an element zooms into it and the next view grows out of it. Use when the user asks for zoom navigation between screens, zooming into a card or tile to open its detail, depth plus lateral (sibling) navigation, a view stack with a back button, a hash router for zoomed views, or a custom transition driver, and whenever the code mentions Zumly, z-view, zoom-me, data-to, zumly-canvas, zoomIn/zoomOut, zoomTo or goTo. Not for freeform pan/zoom canvases, maps or carousels.
+description: Build and debug zoom navigation between views with Zumly 1.3. Use for a drill-down from a card or Orbit satellite, sibling navigation, restoring focus, browser Back, nested canvases, gestures or custom transition drivers. Recognize zumly-canvas, z-view, zoom-me, data-to, zoomIn, zoomOut, zoomTo and goTo.
 ---
 
 # Zumly
 
-Zumly (npm `zumly`, 1.2.x, MIT, no dependencies) is a library for hierarchical zoom navigation. An app is a set of named **views**. An element marked as a **trigger** zooms into the view it names; the new view grows out of the trigger and the parent stays behind, dimmed. Zooming out is the same trip in reverse. Views whose triggers share a parent are siblings and slide sideways.
+Zumly 1.3 (npm `zumly`, MIT) moves between named HTML **views**. A **trigger** names the next view in its markup. The new view grows out of that trigger, leaving the parent behind it. Zooming out reverses the trip. Views whose triggers share a parent are siblings and slide sideways.
 
-This file describes 1.2.x. Older 0.9.x code and posts use a different API; do not copy from them. When installed, the version-matched copy of this skill is at `node_modules/zumly/skills/zumly/`.
+Check the installed version before editing an existing app. The examples target 1.3.0. Older 0.9.x examples use a different API. Recent packages include a skill in `node_modules/zumly/skills/zumly/`.
 
-## When to use it, and when not
+## Choose the right tool
 
-Use it for drill-down interfaces: dashboards with tiles that open detail, galleries, device or kiosk UIs, org charts, any hierarchy where "where did I come from" matters. Works with plain HTML, React, Vue, Svelte, Angular.
-
-Do not use it for a freeform pan/zoom canvas, map or whiteboard (Zumly moves in discrete steps through triggers; there is no free camera), for a carousel or slider (lateral navigation exists only between siblings below a parent view), or where nested deep links must open directly (see Router).
+- Use Zumly for dashboards that open a detail from a tile, galleries, device controls and traversing a hierarchy. Prefer native buttons with `class="zoom-me"` and `data-to`. Register each view once. Let Zumly handle activation and navigation.
+- Use [Orbit 3](https://zumerlab.com/orbit/agents.html) for radial layout and the camera **inside** a scene. A satellite can open a different Zumly view. Keep freeform map gestures or whiteboard panning with their own widget.
+- For arbitrary deep links or browser Forward, use an application router that can reconstruct the view hierarchy. See [Router](#router) for the limits of Zumly's optional hash router.
 
 ## Install
 
 ```sh
-npm install zumly
+npm install zumly@1.3.0
 ```
 
 ```js
@@ -28,39 +28,52 @@ import 'zumly/style.css'         // required; 'zumly/css' is the same file
 
 Other entry points: `zumly/driver-helpers` and `zumly/drivers` (ESM only, for custom drivers). CommonJS: `const { default: Zumly, ZumlyRouter } = require('zumly')`. Types ship with the package.
 
-For a prototype without a build step, use script tags. The script build is wrapped; its only global is `window.Zumly` (the router is `Zumly.Router`). `gsapDriver` and friends are not on it.
+## Standalone HTML
+
+Save this as `index.html`. The classic script exposes `window.Zumly` and `Zumly.Router`. Use the module imports above for driver factories. The templates keep navigation in the HTML, with one initialization script.
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css">
-<script src="https://unpkg.com/zumly/dist/zumly.js"></script>
-```
-
-## Hello world
-
-```html
-<div class="stage">
-  <div class="zumly-canvas" id="app"></div>
-</div>
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Station overview</title>
+<link rel="stylesheet" href="https://unpkg.com/zumly@1.3.0/dist/zumly.css">
 <style>
-  .stage { position: relative; height: 100vh; }   /* the canvas fills this */
-  .home { width: 100%; height: 100%; display: grid; place-items: center; }
-  .card { width: 160px; height: 100px; border-radius: 12px; background: #2563eb; color: #fff; display: grid; place-items: center; cursor: zoom-in; }
-  .detail { width: 480px; height: 300px; border-radius: 12px; background: #2563eb; color: #fff; display: grid; place-items: center; }
+  body { margin: 0; background: #0f172a; font: 1rem system-ui; }
+  main { position: relative; height: 100vh; height: 100dvh; }
+  .home, .detail { display: grid; place-items: center; width: 100%; height: 100%; }
+  .card, .detail { background: #bae6fd; color: #0c4a6e; border-radius: 1rem; }
+  .card { padding: 1.5rem; font: inherit; border: 0; cursor: zoom-in; }
+  #app .card:focus-visible { outline-color: #fff; }
+  .detail { width: min(90%, 30rem); height: min(65%, 18rem); }
 </style>
-<script>
+<main><div id="app" class="zumly-canvas"></div></main>
+<template id="home">
+  <div class="z-view home" data-title="Stations">
+    <button type="button" class="zoom-me card" data-to="coast">Coastal station</button>
+  </div>
+</template>
+<template id="coast">
+  <section class="z-view detail" data-title="Coast"><h1>Coast · 18 °C</h1></section>
+</template>
+<script src="https://unpkg.com/zumly@1.3.0/dist/zumly.js"></script>
+<script type="module">
   const app = new Zumly({
     mount: '#app',
     initialView: 'home',
     views: {
-      home: '<div class="z-view home"><div class="zoom-me card" data-to="detail">Open</div></div>',
-      detail: '<div class="z-view detail">Detail view</div>'
-    }
+      home: document.querySelector('#home').innerHTML,
+      coast: document.querySelector('#coast').innerHTML
+    },
+    transitions: { duration: 350 }
   })
-  app.init()
+  await app.init()
 </script>
+</html>
 ```
 
-Click the card to zoom in. Click outside the detail, press the back button (bottom left), scroll down or press ArrowLeft to zoom out.
+Tab to the card and press Enter. Use the back button or ArrowLeft to zoom out. Focus should return to the card. This example leaves the page URL alone.
 
 ## The markup contract
 
@@ -76,7 +89,7 @@ Click the card to zoom in. Click outside the detail, press the back button (bott
 - **Depth**: zoom-in adds a level, zoom-out removes one. `zoomLevel()` is 1 at the initial view.
 - **Lateral**: the siblings of the current view are the other triggers in its parent. Moving to one replaces the current view at the same depth. Triggers that share `data-to` and differ in other data (`data-to="room" data-id="kitchen"`) are separate siblings. Siblings are found through the parent view, so the initial view has none unless `lateralNav.siblings` declares them.
 - **Back**: `back()` undoes the last lateral move at this level, and zooms out when there is none.
-- **One navigation at a time**: a call made while another navigation is loading or animating is ignored (its promise still resolves). `await` calls you chain.
+- **One navigation at a time.** Await `app.init()` and each chained navigation. Calls while busy resolve without starting a second trip. Use `viewChanged` or check `getCurrentViewName()` when sequencing depends on reaching the target.
 
 ## Constructor options
 
@@ -111,7 +124,7 @@ All navigation methods return a promise that resolves when the transition ends.
 
 | Method | Does |
 | --- | --- |
-| `init()` | Renders `initialView` and starts. Nothing shows before it. |
+| `init()` | Renders `initialView` and starts. Repeated calls share pending initialization or resolve without rebuilding a running app. |
 | `zoomIn(triggerElement)` | Zooms into the trigger's `data-to` view, from the trigger. With a sibling's trigger in the parent view it moves to that sibling, as a click there does; any other trigger in a view behind is ignored with a warning (`zoomOut()` first). |
 | `zoomTo(name, { props, duration, ease })` | Zooms into a view from the center of the canvas (no trigger). No-op if `name` is already current. |
 | `goTo(name, { mode, props, duration, ease })` | `mode: 'lateral'` moves to a sibling; the default `'depth'` is `zoomTo`. |
@@ -121,7 +134,7 @@ All navigation methods return a promise that resolves when the transition ends.
 | `getViewStack()` | `[{ name, title, depth, params? }]`, root first (`depth` starts at 0). |
 | `getViewTitle(name)` | The view's `data-title`, else its `title`, else its name. |
 | `on(event, fn)`, `off(event, fn?)`, `use(plugin, options?)` | Chainable. |
-| `destroy()` | Removes listeners, nav UI and the views it added. Call it when unmounting. |
+| `destroy()` | Stops pending navigation, removes listeners, nav UI and the views it added. Create a new instance to mount again. |
 
 ## Events
 
@@ -145,7 +158,7 @@ All navigation methods return a promise that resolves when the transition ends.
 | HTML string | `'<div class="z-view card">…</div>'` (contains `<`) |
 | URL | `'/views/detail.html'`, `'https://…'`, anything ending in `.html` or `.php`. Fetched, inserted with `innerHTML`; scripts in it do not run. Sanitize HTML you do not control. |
 | Function | `(ctx) => string \| HTMLElement \| void`, may be async |
-| Object | `{ render(ctx), mounted?(node), title? }` |
+| Object | `{ render(ctx), mounted?(node), title? }`. Return an HTML string or an element from `render`, synchronously or via a promise. |
 | Element | An `HTMLElement`; it is cloned |
 | Web component | `'my-view'`: a string with a hyphen that is not a key of `views` is created as a custom element |
 
@@ -155,8 +168,10 @@ All navigation methods return a promise that resolves when the transition ends.
 - `props`: the trigger's `data-*` as strings (`data-id="42"` → `props.id === '42'`; `props.to` is there too), or the `props` option of `zoomTo` / `goTo`.
 - `trigger`: the trigger element, when there is one.
 - `context`: the `componentContext` option.
-- `onCleanup(fn)`: runs once when the view is discarded. Unmount components and clear timers here.
-- `onActivate(fn)`: runs each time the view becomes current again without a new render (after zooming back out to it). Repaint from external state here.
+- `onCleanup(fn)` runs once when the view is discarded. Register cleanup before awaiting a request. Cancel timers, abort pending work and unmount components here.
+- `onActivate(fn)` runs when a view becomes current again without rendering, including a kept-alive sibling. Update the existing elements from external state so that the opening trigger retains its identity and focus.
+
+For a bundled dashboard, reuse the canvas above and size `.house` and `.room` in CSS. This example uses one room renderer for two siblings.
 
 ```js
 import Zumly, { ZumlyRouter } from 'zumly'
@@ -169,8 +184,8 @@ const app = new Zumly({
   initialView: 'house',
   views: {
     house: `<div class="z-view house" data-title="House">
-      <div class="zoom-me door" data-to="room" data-id="kitchen" data-title="Kitchen">Kitchen</div>
-      <div class="zoom-me door" data-to="room" data-id="bedroom" data-title="Bedroom">Bedroom</div>
+      <button type="button" class="zoom-me" data-to="room" data-id="kitchen" data-title="Kitchen">Kitchen</button>
+      <button type="button" class="zoom-me" data-to="room" data-id="bedroom" data-title="Bedroom">Bedroom</button>
     </div>`,
     room: ({ target, props, onActivate, onCleanup }) => {
       const room = rooms[props.id]
@@ -189,7 +204,8 @@ const app = new Zumly({
 app.use(ZumlyRouter)
 await app.init()
 
-await app.zoomIn(document.querySelector('[data-id="kitchen"]'))
+// Optional programmatic walkthrough. In normal use the buttons handle navigation.
+await app.zoomIn(document.querySelector('#app [data-id="kitchen"]'))
 await app.goTo('room', { mode: 'lateral', props: { id: 'bedroom' } })   // picks the sibling; the view gets its trigger's data too
 await app.back()                                                        // back to the kitchen
 await app.zoomOut()
@@ -204,15 +220,43 @@ Kitchen and bedroom are siblings: the sibling bar, a click on the other door (vi
 | `data-to` | Required. The view to open. |
 | `data-with-duration`, `data-with-ease`, `data-with-cover`, `data-with-stagger` | Override the transition for this trigger. |
 | `data-with-effects` | Override `effects`, parts separated by `\|`: `"blur(3px) \| blur(8px)"`. |
-| `data-hide-trigger` | Hide the trigger during the zoom; `="fade"` crossfades. |
-| `data-deferred` | Deferred rendering for this trigger. |
+| `data-hide-trigger` | Presence hides the trigger. `data-hide-trigger="fade"` crossfades. |
+| `data-deferred` | Presence defers the content until after the transition. Omit the attribute to inherit the app default. |
 | `data-sibling="false"` | Keep this trigger out of the sibling group. |
 | `data-title` | Name of its sibling dot, when triggers share a view. |
-| any other `data-*` | Reaches the view as `props` and identifies the sibling. |
+| `data-id`, `data-zone`, etc. | Custom data reaches the view as strings and can distinguish siblings. |
 
-Mark a custom camera, map or chart with `data-z-interactive` to preserve its arrow keys, wheel, swipes and pinches. Interactive Orbit cameras supply `data-orbit-interactive` automatically. Explicit `.zoom-me[data-to]` triggers inside the widget still open views. Keep a reachable back control. On zoom-out, Zumly tries to focus the opening trigger before falling back to the first available control or view.
+Sibling identity and URL parameters use nonempty scalar data. Zumly excludes navigation and input settings such as `data-title`, `data-with-*`, `data-sibling`, `data-deferred`, `data-hide-trigger`, `data-no-swipe`, `data-z-interactive` and `data-orbit-interactive`. Put only public identifiers in trigger data. Use `ctx.context` for application state.
 
-On other elements: `data-title` on a view root names the view; `data-no-swipe` on a slider or drag area stops swipes there from zooming out; `data-rasterize="true|false"` on a view root with `rasterize`.
+On a view root, `data-title` names the view and `data-rasterize="true|false"` controls capture when rasterization is enabled.
+
+## Keyboard, focus and gestures
+
+- Prefer a labelled `button type="button"` for each trigger. Enter and Space activate it. Keep controls such as checkboxes and links separate from that button. A zoomable card can also be a container, where nested controls keep their own actions.
+- On navigation, the first usable control receives focus, falling back to the view. Background views are inert and hidden from assistive technology. On zoom-out, Zumly tries the opening trigger for the returned level, including after a sibling change, then the first available control or view.
+- The built-in depth button, ArrowLeft and ArrowDown go up a level. `app.back()` also accounts for lateral history. A downward wheel gesture or a left swipe can zoom out. The widget owning the event and the input options determine which gestures reach Zumly.
+- Give a custom chart or map `data-z-interactive` to keep its arrow keys, wheel, swipes and pinches. Use `data-no-swipe` for horizontal drags alone. Closing two fingers to zoom out requires `inputs: { pinch: true }`. Both touches must belong to the same canvas outside interactive widgets and editable fields. A second finger cancels a followed swipe already in progress.
+- Keep a reachable back button, especially when an interactive surface fills the view. Under `prefers-reduced-motion: reduce`, navigation is instant and gestures skip the progress animation.
+
+## Orbit 3 inside a Zumly view
+
+Load Orbit's CSS and runtime along with Zumly. Put the following inside a sized `.z-view`, and register `coast` in `views`. Dragging changes the orientation of the scene. Activating the station opens the next view.
+
+```html
+<div class="bigbang" o-camera o-pitch="25" aria-label="Station map">
+  <div class="gravity-spot depth">
+    <div class="orbit-8">
+      <div class="satellite orbit-billboard">
+        <div class="capsule">
+          <button type="button" class="zoom-me" data-to="coast">Coast</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+The active Orbit camera supplies `data-orbit-interactive` automatically. Zumly leaves camera gestures alone while honoring explicit `.zoom-me[data-to]` triggers. Preserve the camera node when updating the parent. Use `o-zoom` for projection scale inside that scene and `data-to` for navigation.
 
 ## Transition drivers
 
@@ -224,7 +268,7 @@ import { gsapDriver } from 'zumly'     // also animeDriver(anime), motionDriver(
 new Zumly({ /* … */ transitions: { driver: gsapDriver(gsap) } })
 ```
 
-A custom driver is a function `(spec, onComplete) => void`. Zumly computes the transforms; the driver animates them. It must handle `spec.type` `'zoomIn'`, `'zoomOut'` and `'lateral'`, leave the DOM in the final state with the helpers from `zumly/driver-helpers`, and call `onComplete()` exactly once. Before writing one, read [references/custom-driver.md](references/custom-driver.md).
+A custom driver is a function `(spec, onComplete) => void`. Handle `'zoomIn'`, `'zoomOut'` and `'lateral'`. Use `zumly/driver-helpers` to apply the final state and call `onComplete()` exactly once. Pass `spec.signal` to `createFinishGuard` to release animation work if the app is destroyed. See [references/custom-driver.md](references/custom-driver.md).
 
 ## Router
 
@@ -232,11 +276,19 @@ A custom driver is a function `(spec, onComplete) => void`. Zumly computes the t
 app.use(ZumlyRouter)                    // or app.use(Zumly.Router); options: { prefix: '/', separator: '/' }
 ```
 
-It writes the view path to the hash (`#/house/room?id=kitchen`) and makes the browser **back** button undo lateral moves and zoom out. A zoom-in or a move to a sibling adds a history entry; `zoomOut()` and `back()` rewrite the current one. It does **not** support browser forward or deep links: a forward is undone, and loading a URL with a nested hash starts at `initialView` and rewrites the hash. Do not promise shareable deep URLs. A plugin is an object with `install(instance, options)` or a function `(instance, options)`.
+Install the router before `init()` when Zumly owns the page hash. Plugins can be an object with `install(instance, options)` or a function `(instance, options)`.
+
+- The router writes the path to the hash, e.g. `#/house/room?id=kitchen`. Supply raw values once and let the router encode names and parameters.
+- A zoom-in or move to a sibling pushes an entry when the transition starts. In-app `zoomOut()` and `back()` rewrite the current entry. Browser Back can undo lateral moves or return through several levels, including during a pending transition. The router waits for navigation and reconciles the latest destination.
+- Initialization starts at `initialView` and writes its hash. A cold nested URL cannot recreate its original trigger. Browser Forward is unsupported. Later malformed or unrelated hashes are ignored during history reconciliation.
 
 ## Frameworks
 
-In a function view, mount the component into `ctx.target` (`createRoot(target).render(…)`, `createApp(…).mount(target)`) and unmount it in `onCleanup`. `mount` accepts an element (a ref). Create the instance after the canvas exists and call `destroy()` on unmount; a new instance can start on the same canvas right away (React StrictMode).
+In a function view, mount the component into `ctx.target` (`createRoot(target).render(…)`, `createApp(…).mount(target)`) and unmount it in `onCleanup`. Pass an element ref as `mount` once the canvas exists. Call `destroy()` on unmount, including during a transition. A fresh instance can reuse that canvas immediately.
+
+For nested canvases, mount each instance on its own element. Query within that canvas, for example `canvas.querySelector(':scope > .is-current-view')`. The inner canvas owns its controls and navigation. Explicitly destroy a child instance when its owning view is discarded. Give only one instance control of the page hash.
+
+In a shadow root, load the stylesheet inside that root and pass the mount element directly. Zumly recognizes controls and inner canvases in open roots. For a closed widget, put `data-z-interactive` on its host.
 
 Guides: [React](https://zumerlab.com/zumly/integrations/react.html), [Vue](https://zumerlab.com/zumly/integrations/vue.html), [Svelte](https://zumerlab.com/zumly/integrations/svelte.html), [Angular](https://zumerlab.com/zumly/integrations/angular.html), [Orbit](https://zumerlab.com/zumly/integrations/orbit-css.html) (radial layouts whose satellites are triggers).
 
@@ -244,7 +296,7 @@ Guides: [React](https://zumerlab.com/zumly/integrations/react.html), [Vue](https
 
 - **Nothing shows.** `init()` was not called, `zumly.css` is not loaded, or the canvas has no size: its container needs `position: relative` and a height.
 - **A view is invisible or 0×0.** `.z-view` has `contain: strict`; give the view an explicit width and height.
-- **Clicks on the page zoom out.** Any click on the canvas outside the current view zooms out. That is by design; make full-screen views `width: 100%; height: 100%` if you do not want it.
+- **Unexpected navigation outside a view.** A click over a visible sibling trigger can move sideways. Other background clicks can zoom out. Size full-screen views with `width: 100%; height: 100%` to fill the canvas.
 - **A parent looks stale after zooming out.** Views behind are not rendered again. Keep state outside and repaint in `onActivate`.
 - **A second call does nothing.** Calls during a running navigation are ignored. `await` each one, including `init()`.
 - **Zooms land displaced.** Something scrolled the canvas or an ancestor. Use `overflow: clip`, not `hidden`, on containers around it, and scroll inside views instead.

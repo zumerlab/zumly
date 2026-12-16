@@ -424,13 +424,21 @@ The satellites become siblings, so the sibling bar moves around the ring. The [O
 
 ## AI agents
 
-Zumly ships a skill for coding agents: [`skills/zumly/SKILL.md`](skills/zumly/SKILL.md) tells an agent what Zumly is, when to use it and how to write the 1.2 API correctly. It is also in the npm package, at `node_modules/zumly/skills/zumly/`.
+The [Zumly 1.3 skill](skills/zumly/SKILL.md) and its [custom driver reference](skills/zumly/references/custom-driver.md) include runnable examples. For ChatGPT or Claude chat, [download the combined text](https://zumerlab.com/zumly/zumly-skill.txt) and attach it to a chat or project.
+
+For Codex, Cursor, Gemini CLI or GitHub Copilot, choose your agent in the skills CLI.
 
 ```sh
-npx skills add zumerlab/zumly
+npx skills add zumerlab/zumly --skill zumly
 ```
 
-Other ways to install it, and what the skill asks of agents, are on the [AI agents page](https://zumerlab.com/zumly/agents.html).
+In Claude Code, install the plugin from the Zumerlab marketplace.
+
+```
+/plugin install zumly --marketplace zumerlab/orbit
+```
+
+Find the bundled skill in `node_modules/zumly/skills/zumly/`. See the [AI agents guide](https://zumerlab.com/zumly/agents.html) for project setup, an example prompt and other installation options.
 
 ## Router
 

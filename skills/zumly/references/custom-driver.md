@@ -1,10 +1,10 @@
 # Writing a custom Zumly transition driver
 
-For Zumly 1.2.x. Read this before writing a driver. The full guide is `docs/DRIVER_API.md` in the package (https://github.com/zumerlab/zumly/blob/main/docs/DRIVER_API.md).
+For Zumly 1.3. The full guide is `docs/DRIVER_API.md` in the package (https://github.com/zumerlab/zumly/blob/main/docs/DRIVER_API.md).
 
 ## Do you need one?
 
-The built-in drivers cover a zoom animated with CSS, the Web Animations API, GSAP, Anime.js or Motion. Duration, easing, background filters and stagger are options, not driver work. Write a driver only when the move itself is different (a crossfade, a flip, a library that is not on the list) or to wrap a built-in one.
+The built-in drivers cover CSS, the Web Animations API, GSAP, Anime.js and Motion. Set duration, easing, background filters and stagger with `transitions` or per-trigger attributes. Write a driver for custom motion such as a crossfade or to wrap a built-in one.
 
 ## Contract
 
@@ -18,7 +18,8 @@ Zumly inserts the views, computes every transform and calls the driver. The driv
 
 1. Handles the three values of `spec.type`: `'zoomIn'`, `'zoomOut'`, `'lateral'`.
 2. Leaves the DOM in the final state. The engine does not do it. Use the helpers below; do not write view classes or final transforms by hand.
-3. Calls `onComplete()` exactly once, always. Navigation stays locked until it does (Zumly forces it after about 8 seconds and warns). If the driver throws, Zumly finishes with the `none` driver.
+3. Calls `onComplete()` exactly once. Zumly has a safety timeout for stalled transitions and falls back to the `none` driver on a synchronous exception.
+4. Releases animation handles, timers and listeners on completion or abort. Pass `spec.signal` to the finish guard. On `destroy()`, the guard runs cleanup before a replacement instance can reuse the elements.
 
 Under `prefers-reduced-motion: reduce` Zumly uses the `none` driver and does not call yours.
 
@@ -33,6 +34,7 @@ Under `prefers-reduced-motion: reduce` Zumly uses the `none` driver and does not
 | `currentStage` | The snapshot: `{ zoomLevel, views: [current, previous, last, …] }` |
 | `duration`, `ease` | Strings: `'400ms'`, `'ease-in-out'` (or a library ease name the user chose) |
 | `canvas` | The canvas element |
+| `signal` | Optional `AbortSignal` that aborts if the instance is destroyed during the transition |
 
 Each entry of `currentStage.views` has `viewName`, `backwardState` and `forwardState`, each `{ origin, transform, duration, ease }`. Zoom-in animates a view from `backwardState.transform` to `forwardState.transform`; zoom-out goes the other way.
 
@@ -54,7 +56,7 @@ ESM only. From a script-tag page there is no global for them; use a bundler or a
 | `applyZoomOutPreviousState(view, currentStage.views[1].backwardState)` | Final state of the parent after a zoom-out |
 | `applyZoomOutLastState(view, currentStage.views[2].backwardState)` | Final state of the grandparent after a zoom-out |
 | `runLateralInstant(spec, onComplete)` | A lateral move with no animation |
-| `createFinishGuard(cleanup, timeoutMs)` | Returns `{ finish, extend }`. `finish` runs `cleanup` once; a timer runs it if the animation never ends. `extend(ms)` re-arms the timer |
+| `createFinishGuard(cleanup, timeoutMs, signal)` | Returns `{ finish, extend, safetyTimer }`. Calling `finish`, reaching the deadline or aborting the signal runs cleanup once. `extend(ms)` re-arms the timer. |
 | `SAFETY_BUFFER_MS` | 150, the usual margin for the guard |
 | `parseDurationMs(d)`, `parseDurationSec(d)` | `'1s'` → `1000` / `1` |
 | `cssEasing(ease)` | A CSS timing function as `t => eased`, or `null` for a non-CSS name |
@@ -62,7 +64,7 @@ ESM only. From a script-tag page there is no global for them; use a bundler or a
 
 ## A complete driver
 
-A crossfade: nothing scales. Every view is put in its final place and the current one fades. This driver was run against 1.2.3 (zoom-in to three levels, zoom-out, lateral).
+This driver puts each layer in its final position and fades the current view. Lateral navigation uses the built-in instant helper.
 
 ```js
 import {
@@ -84,7 +86,10 @@ export function fadeDriver (spec, onComplete) {
     applyZoomInEndState(previousView, currentStage)
     if (lastView) applyZoomInEndState(lastView, currentStage)
     const fade = currentView.animate({ opacity: [0, 1] }, { duration: ms, easing: 'ease' })
-    const { finish } = createFinishGuard(() => { fade.cancel(); onComplete() }, ms + SAFETY_BUFFER_MS)
+    const { finish } = createFinishGuard(() => {
+      fade.cancel()
+      onComplete()
+    }, ms + SAFETY_BUFFER_MS, spec.signal)
     fade.onfinish = finish
     return
   }
@@ -92,11 +97,14 @@ export function fadeDriver (spec, onComplete) {
   // zoomOut: fade the current view out, then restore the layers behind it.
   const fade = currentView.animate({ opacity: [1, 0] }, { duration: ms, easing: 'ease', fill: 'forwards' })
   const { finish } = createFinishGuard(() => {
-    removeViewFromCanvas(currentView, canvas)
-    applyZoomOutPreviousState(previousView, currentStage.views[1].backwardState)
-    if (lastView) applyZoomOutLastState(lastView, currentStage.views[2].backwardState)
+    fade.cancel()
+    if (!spec.signal?.aborted) {
+      removeViewFromCanvas(currentView, canvas)
+      applyZoomOutPreviousState(previousView, currentStage.views[1].backwardState)
+      if (lastView) applyZoomOutLastState(lastView, currentStage.views[2].backwardState)
+    }
     onComplete()
-  }, ms + SAFETY_BUFFER_MS)
+  }, ms + SAFETY_BUFFER_MS, spec.signal)
   fade.onfinish = finish
 }
 ```
@@ -116,4 +124,6 @@ const logged = (spec, onComplete) => {
 
 ## Checking it
 
-Compare with `driver: 'none'`, which applies the final state at once. After a zoom-in there is one `.is-current-view` with the new `data-view-name`; after a zoom-out the parent is `.is-current-view` and the old view is gone from the canvas; and `await app.zoomTo('x')` resolves, which proves `onComplete` ran.
+Compare the DOM with `driver: 'none'`. After a zoom-in, the canvas has one direct `.is-current-view` with the new `data-view-name`. After zoom-out, the parent is current and the old view is gone. Exercise a sibling move too.
+
+Count calls to the completion callback. A resolved navigation promise alone is insufficient because a busy app can ignore a call and `destroy()` can release a pending promise. Destroy the instance mid-animation, mount a new one on the same canvas, and check that the old animation stops and the new view remains intact.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Zumly"
+  short_description: "Zumly 1.3 zoom navigation between views"
+  default_prompt: "Use $zumly to build an accessible overview and detail view with declarative triggers, Back navigation and focus restoration."

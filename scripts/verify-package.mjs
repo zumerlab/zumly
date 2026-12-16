@@ -45,6 +45,9 @@ try {
     }
   }
   verifyExportTargets(installedPackage.exports)
+  for (const file of ['SKILL.md', 'agents/openai.yaml', 'references/custom-driver.md']) {
+    assert.ok(statSync(join(installedRoot, 'skills/zumly', file)).isFile(), `Missing Zumly skill file: ${file}`)
+  }
   for (const module of ['view-visibility.js', 'view-lifecycle.js']) {
     assert.ok(statSync(join(installedRoot, 'src', module)).isFile(), `Missing shared module: ${module}`)
   }
