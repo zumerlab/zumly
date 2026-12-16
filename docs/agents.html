@@ -6,11 +6,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Zumly for AI agents</title>
-  <meta name="description" content="A skill that teaches AI coding agents the Zumly 1.2 API: what it covers, four ways to install it, and what it asks of agents." />
+  <meta name="description" content="Use Zumly 1.3 with Claude Code, ChatGPT, Codex, Cursor, Gemini CLI and GitHub Copilot. Download the skill and custom driver reference in one file." />
   <link rel="canonical" href="https://zumerlab.com/zumly/agents.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Zumly for AI agents" />
-  <meta property="og:description" content="A skill that teaches AI coding agents the Zumly 1.2 API: what it covers, four ways to install it, and what it asks of agents." />
+  <meta property="og:description" content="Use Zumly 1.3 with Claude Code, ChatGPT, Codex, Cursor, Gemini CLI and GitHub Copilot. Download the skill and custom driver reference in one file." />
   <meta property="og:url" content="https://zumerlab.com/zumly/agents.html" />
   <meta property="og:image" content="https://zumerlab.com/zumly/zumly-logo.png" />
   <meta name="twitter:card" content="summary" />
@@ -95,51 +95,54 @@
     <header class="hero">
       <span class="hero-eyebrow">Reference</span>
       <h1 class="hero-title">AI agents</h1>
-      <p class="hero-sub">Zumly ships a skill: one file that tells a coding agent what Zumly is, when to use it and how to write it correctly. Install it once and your agent stops guessing the API.</p>
+      <p class="hero-sub">Build a zoomable hierarchy from native buttons and named views. The Zumly 1.3 skill includes a working overview and detail page with keyboard navigation.</p>
     </header>
 
     <section>
-      <h2>What the skill is</h2>
-      <p>A skill is a Markdown file an agent reads when a task calls for it. Zumly's is <a href="https://github.com/zumerlab/zumly/blob/main/skills/zumly/SKILL.md"><code>skills/zumly/SKILL.md</code></a> in the repository, with one reference file on writing transition drivers.</p>
-      <p>It exists because agents get Zumly wrong in predictable ways. They reach for it when the job is a pan and zoom canvas, which Zumly is not. They write the API of 0.9, which changed. They forget that the canvas and every view need a size. The skill is written from the 1.2 source and its examples were run in a browser.</p>
-      <p>The repository file is the only copy. This page does not repeat it.</p>
+      <h2 id="chat">ChatGPT and Claude chat</h2>
+      <p><a href="zumly-skill.txt" download>Download Zumly skill (.txt)</a></p>
+      <p>Attach the file to a chat or add it to a project’s files. It includes the skill and the custom driver reference. You can use it without repository access.</p>
+      <p>Try this prompt with the file attached.</p>
+      <blockquote><p>Use the attached Zumly 1.3 guide. Build an overview with two stations and a detail view. Use native triggers, preserve keyboard focus on Back and respect reduced motion.</p></blockquote>
+      <p>If your workspace supports uploading a skill ZIP, keep <code>zumly/SKILL.md</code> and its companion files together. From the root of a Zumly checkout, package the committed skill with Git.</p>
+      <pre data-plain>git archive --format=zip --output=zumly.zip HEAD:skills zumly</pre>
+    </section>
+
+    <section>
+      <h2 id="codex">Codex and other coding agents</h2>
+      <p>In your project, run the skills CLI and choose Codex, Cursor, Gemini CLI or GitHub Copilot.</p>
+      <pre data-plain>npx skills add zumerlab/zumly --skill zumly</pre>
+      <p>For a manual install, copy the entire <a href="https://github.com/zumerlab/zumly/tree/main/skills/zumly"><code>skills/zumly/</code> folder</a> to <code>.agents/skills/zumly/</code> in a project that supports that path. Keep <code>references/</code> and <code>agents/</code> alongside <code>SKILL.md</code>.</p>
+      <p>In Codex, start a task with <code>$zumly</code> to select the skill explicitly.</p>
+    </section>
+
+    <section>
+      <h2 id="claude">Claude Code</h2>
+      <p>In Claude Code 2.1.275 or newer, install the plugin from the Zumerlab catalog.</p>
+      <pre data-plain>/plugin install zumly --marketplace zumerlab/orbit</pre>
+      <p>Alternatively, register the marketplace and install the plugin in two steps.</p>
+      <pre data-plain>/plugin marketplace add zumerlab/orbit
+/plugin install zumly@zumer</pre>
+      <p>Invoke the plugin with <code>/zumly:zumly</code>. For a project-only skill, copy the folder to <code>.claude/skills/zumly/</code> and use <code>/zumly</code>.</p>
+    </section>
+
+    <section>
+      <h2 id="reference">Which files to use</h2>
+      <ul>
+      <li>The <a href="https://github.com/zumerlab/zumly/blob/main/skills/zumly/SKILL.md">skill</a> explains the API and the <a href="https://github.com/zumerlab/zumly/blob/main/skills/zumly/references/custom-driver.md">custom driver reference</a> covers specialized cases.</li>
+      <li>The npm package includes a snapshot in <code>node_modules/zumly/skills/zumly/</code>. Check the project’s installed version. The repository and download may have newer guidance.</li>
+      <li>For assistants that can read URLs, start with <a href="llms.txt">llms.txt</a> or search <a href="llms-full.txt">llms-full.txt</a> for details.</li>
+      </ul>
     </section>
 
     <section>
       <h2>What it covers</h2>
       <ul>
-        <li>What Zumly is for, and when to pick something else.</li>
-        <li>Installing with npm or with script tags, and a first app.</li>
-        <li>The markup contract: canvas, views, triggers.</li>
-        <li>The model: three views on screen, depth and siblings, how back works.</li>
-        <li>Options, methods and events, with their defaults and payloads.</li>
-        <li>View sources and the context a view function receives.</li>
-        <li>Trigger attributes, transition drivers and the contract of a custom driver.</li>
-        <li>The router and its limits: browser back works, deep links and forward do not.</li>
-        <li>The mistakes that come up most, and where the full documentation is.</li>
+      <li>Canvas sizing, native <code>.zoom-me[data-to]</code> triggers, named views and siblings that share a template but carry different data.</li>
+      <li>Back navigation, focus restoration, reduced motion and the limits of the optional hash router.</li>
+      <li>Nested canvases and <code>data-z-interactive</code> for widgets. <a href="integrations/orbit-css.html">Orbit 3</a> owns its camera inside a view. Zumly navigates between views.</li>
+      <li>View cleanup, transition drivers, framework integration and debugging.</li>
       </ul>
-    </section>
-
-    <section>
-      <h2>Install it</h2>
-      <p>Pick the one that fits your agent.</p>
-
-      <h3>Claude Code plugin</h3>
-      <pre data-plain>/plugin install zumly --marketplace zumerlab/orbit</pre>
-      <p>This needs Claude Code 2.1.275 or later. <code>zumerlab/orbit</code> is the GitHub repository that holds the catalog for Orbit, Zumly, Pulse and SnapDOM; the plugin installed is <code>zumly</code>.</p>
-
-      <h3>skills CLI</h3>
-      <pre data-plain>npx skills add zumerlab/zumly</pre>
-
-      <h3>By hand</h3>
-      <p>Copy the folder <a href="https://github.com/zumerlab/zumly/tree/main/skills/zumly"><code>skills/zumly/</code></a> from the repository into <code>.claude/skills/zumly/</code> in your project, or into the skills folder your agent uses.</p>
-      <p>The folder also ships in the npm package, so after <code>npm install zumly</code> the copy that matches your installed version is at <code>node_modules/zumly/skills/zumly/</code>.</p>
-
-      <h3>Any other agent</h3>
-      <p>Give it one of these URLs and ask it to read it before writing code:</p>
-      <pre data-plain>https://zumerlab.com/zumly/llms.txt
-https://raw.githubusercontent.com/zumerlab/zumly/main/skills/zumly/SKILL.md</pre>
-      <p><a href="llms.txt">llms.txt</a> is a short summary and <a href="llms-full.txt">llms-full.txt</a> the complete reference. The second URL is the skill itself.</p>
     </section>
 
     <section>

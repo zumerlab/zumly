@@ -1,4 +1,4 @@
-// Keeps the static docs pages in sync. Run after editing a learn example or the nav/footer:
+// Keeps the static docs pages in sync. Run after editing a learn example, the nav/footer or the skill:
 //   node scripts/build-docs.mjs          rewrite the pages
 //   node scripts/build-docs.mjs --check  exit 1 if a page is out of date
 //
@@ -7,7 +7,7 @@
 // 2. <pre data-example="name"> in learn/ gets the source of learn/examples/name.html;
 //    "name#script" or "name#style" takes the contents of the last such block, and
 //    "name#tag" any other element whole (e.g. "navigate#nav").
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, dirname, posix } from 'node:path'
 
 const DOCS = new URL('../docs/', import.meta.url).pathname
@@ -197,5 +197,16 @@ function homeDocs () {
     if (check) console.log('out of date: views/home.html')
     else { writeFileSync(file, after); console.log('updated: views/home.html') }
   }
+}
+// Bundle the skill and driver reference for chats that cannot read sibling files.
+const skillFile = join(DOCS, 'zumly-skill.txt')
+const readSkill = path => readFileSync(join(DOCS, '../skills/zumly', path), 'utf8')
+const skill = readSkill('SKILL.md').replace(/^---\r?\n[\s\S]*?\n---\s*/, '')
+  .replaceAll('](references/custom-driver.md)', '](#writing-a-custom-zumly-transition-driver)')
+const download = skill.trimEnd() + '\n\n---\n\n' + readSkill('references/custom-driver.md')
+if (!existsSync(skillFile) || readFileSync(skillFile, 'utf8') !== download) {
+  stale++
+  if (check) console.log('out of date: zumly-skill.txt')
+  else { writeFileSync(skillFile, download); console.log('updated: zumly-skill.txt') }
 }
 if (check && stale) process.exit(1)

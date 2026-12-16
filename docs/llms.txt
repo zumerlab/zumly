@@ -2,6 +2,8 @@
 
 > JavaScript library for hierarchical zoom navigation (ZUI). Navigate in Z (depth) through discrete views in the XY plane with spatial transitions.
 
+[Zumly 1.3 skill and driver reference for chat](https://zumerlab.com/zumly/zumly-skill.txt)
+
 ## What it is
 
 Zumly is a structured, trigger-driven zoom user interface engine. Users zoom into focused elements to open the next view — attention (focus) and depth (Z) stay aligned with layout (XY). It is NOT a freeform pan/zoom canvas or map library.
@@ -30,27 +32,36 @@ Each screen is a view, written by hand as HTML and CSS. Some elements in a view 
 - **Rasterize**: `rasterize: { snapdom, stream }` shows views behind as a SnapDOM photo, for smooth zooms with heavy views. With SnapDOM's `stream` plugin the photo follows the view, so a zoom starts from what is on screen; a view whose photo would cost too much to keep current, light views and `data-rasterize="false"` stay live. SnapDOM and its plugins are optional peer dependencies
 - **WebGL**: `webgl: { snapdom, stream }` (rasterize included) draws zooms in a WebGL canvas and keeps the views behind as textures, with effects in a shader (custom ones in GLSL). `hover: true` prepares a view while the pointer rests on its trigger; `ancestors` (on by default) keeps everything behind past the third level as one picture. For heavy views on weak GPUs.
 - **Diagnostics**: the console explains typos in view names and options, and a canvas without size
+- **Local input**: Use `data-z-interactive` to keep arrow keys, wheel, swipes and pinches within a widget. Use `data-no-swipe` for swipes alone. Orbit 3 handles the camera within a scene. Zumly handles explicit `.zoom-me[data-to]` triggers between views.
+- **History**: The optional router encodes names and data in the hash. Let one instance own the hash. Browser Back restores previous levels or siblings and their props. Cold deep links and Forward require an application router.
 
 ## Quick start
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css">
-<script src="https://unpkg.com/zumly/dist/zumly.js"></script>
-<div style="position: relative; height: 100vh"><!-- the canvas fills this -->
-  <div class="zumly-canvas" id="app"></div>
-</div>
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/zumly@1.3.0/dist/zumly.css">
+<style>
+  body { margin: 0 }
+  main { position: relative; height: 100dvh }
+  .z-view { display: grid; place-items: center; width: 100%; height: 100%; background: white }
+</style>
+<main><div class="zumly-canvas" id="app"></div></main>
+<script src="https://unpkg.com/zumly@1.3.0/dist/zumly.js"></script>
 <script>
   const app = new Zumly({
     mount: '#app',
     initialView: 'home',
     views: {
-      home: '<div class="z-view"><div class="zoom-me" data-to="detail">Open</div></div>',
+      home: '<div class="z-view"><button type="button" class="zoom-me" data-to="detail">Open</button></div>',
       detail: '<div class="z-view"><p>Detail view</p></div>'
     }
   });
   app.init();
 </script>
 ```
+
+Use Enter to open the detail and ArrowLeft to return focus to the trigger. Call `app.destroy()` on unmount. Give each nested canvas its own instance and destroy it in the parent view’s `onCleanup` callback.
 
 ## Links
 

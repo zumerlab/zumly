@@ -55,6 +55,7 @@
     "dev": "npm run compile && npx serve . -p 9090 -c ./serve.json",
     "test": "npx vitest run --browser.headless --reporter=verbose",
     "test:browsers": "node scripts/test-browsers.mjs",
+    "test:skill": "npm run compile && node scripts/build-docs.mjs --check && node scripts/test-skill.mjs",
     "test:pack": "npm run compile && node scripts/verify-package.mjs",
     "test:unit": "npx vitest run __tests__/utils.test.js --reporter=verbose",
     "test:coverage": "npx vitest run --browser.headless --coverage",
