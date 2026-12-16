@@ -91,8 +91,12 @@ export const ZumlyRouter = {
       const newHash = '#' + prefix + path
       if (window.location.hash !== newHash) {
         syncing = true
-        window.history[method](null, '', newHash)
-        syncing = false
+        try {
+          window.history[method](null, '', newHash)
+        } finally {
+          // A rejected write must not disable subsequent navigation.
+          syncing = false
+        }
       }
     }
 

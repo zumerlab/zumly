@@ -56,6 +56,26 @@ describe('ZumlyRouter plugin', () => {
     app.destroy()
   })
 
+  it('resumes syncing after the browser temporarily rejects history writes', async () => {
+    const app = createApp()
+    app.use(ZumlyRouter)
+    await app.init()
+    const reject = () => { throw new DOMException('History write limit', 'SecurityError') }
+    const push = vi.spyOn(window.history, 'pushState').mockImplementationOnce(reject)
+    const replace = vi.spyOn(window.history, 'replaceState').mockImplementationOnce(reject)
+    try {
+      await app.zoomTo('detail')
+      expect(push).toHaveBeenCalled()
+      expect(window.location.hash).toBe('#/home')
+      await app.zoomTo('other')
+      expect(window.location.hash).toBe('#/home/detail/other')
+    } finally {
+      push.mockRestore()
+      replace.mockRestore()
+      app.destroy()
+    }
+  })
+
   it('updates the hash on lateral navigation', async () => {
     const app = createApp()
     app.use(ZumlyRouter)
