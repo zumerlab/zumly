@@ -76,6 +76,82 @@ describe('ZumlyRouter plugin', () => {
     app.destroy()
   })
 
+  it('returns to a sibling with an encoded name and params on browser back', async () => {
+    const name = 'habitación A/B'
+    const app = createApp({
+      initialView: 'menú',
+      views: { menú: homeView.replace('detail', name), [name]: detailView, other: otherView },
+    })
+    app.use(ZumlyRouter)
+    await app.init()
+    try {
+      const params = { id: 'café/%2F?x=1&y=2' }
+      await app.zoomTo(name, { props: params })
+      const hash = '#/men%C3%BA/habitaci%C3%B3n%20A%2FB?id=caf%C3%A9%2F%252F%3Fx%3D1%26y%3D2'
+      expect(window.location.hash).toBe(hash)
+      await app.goTo('other', { mode: 'lateral' })
+      window.history.back()
+      await vi.waitFor(() => expect(app.getCurrentViewName()).toBe(name))
+      expect(window.location.hash).toBe(hash)
+      expect(app.getViewStack()[1]).toMatchObject({ name, params })
+      expect(app.lateralHistory).toHaveLength(0)
+    } finally { app.destroy() }
+  })
+
+  it('recognizes a separator escaped by the browser, including inside params', async () => {
+    const app = createApp()
+    app.use(ZumlyRouter, { prefix: '!', separator: '>' })
+    await app.init()
+    try {
+      await app.zoomTo('detail', { props: { id: '1>0' } })
+      const hash = window.location.hash
+      expect(hash).toMatch(/^#!home%3Edetail\?id=/)
+      await app.zoomTo('other')
+      window.history.back()
+      await vi.waitFor(() => expect(app.getCurrentViewName()).toBe('detail'))
+      expect(window.location.hash).toBe(hash)
+      expect(app.getViewStack()[1].params).toEqual({ id: '1>0' })
+    } finally { app.destroy() }
+  })
+
+  it('leaves an unrelated hash alone when a browser back finishes', async () => {
+    const app = createApp()
+    app.use(ZumlyRouter)
+    await app.init()
+    await app.zoomTo('detail')
+    const pending = []
+    const none = getDriver('none')
+    app.transitionDriver = {
+      runTransition (spec, complete) { pending.push(() => none.runTransition(spec, complete)) },
+    }
+    try {
+      window.history.back()
+      await vi.waitFor(() => expect(pending).toHaveLength(1))
+      window.history.replaceState(null, '', '#settings')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+      pending.shift()()
+      await vi.waitFor(() => expect(app.getCurrentViewName()).toBe('home'))
+      expect(window.location.hash).toBe('#settings')
+    } finally { app.destroy() }
+  })
+
+  it('ignores a malformed escape even when a view has that literal name', async () => {
+    const app = createApp({
+      views: { home: homeView, detail: detailView, other: otherView, 'bad%': detailView },
+    })
+    app.use(ZumlyRouter)
+    await app.init()
+    try {
+      await app.zoomTo('detail')
+      window.history.replaceState(null, '', '#/home/bad%')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+      await Promise.resolve()
+      await app._navigationTask?.promise
+      expect(app.getCurrentViewName()).toBe('detail')
+      expect(window.location.hash).toBe('#/home/bad%')
+    } finally { app.destroy() }
+  })
+
   it('stops updating the hash after destroy()', async () => {
     const app = createApp()
     app.use(ZumlyRouter)
