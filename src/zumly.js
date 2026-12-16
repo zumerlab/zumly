@@ -27,7 +27,7 @@ import { createWebGL } from './webgl.js'
 import { hideViewContent, showViewContent, restoreViewContent } from './view-visibility.js'
 import { disposeView, activateView } from './view-lifecycle.js'
 import { ViewAccessibility, isNativeControl, isEditable } from './view-accessibility.js'
-import { activationTrigger, fromNestedCanvas, isLocalInput, modifiedLink, ownsPinch } from './input-ownership.js'
+import { activationTrigger, fromNestedWidget, isLocalInput, modifiedLink, ownsPinch } from './input-ownership.js'
 import { unknownViewMessage } from './diagnostics.js'
 import { identityParams, viewKey, parseViewKey } from './view-identity.js'
 
@@ -172,7 +172,7 @@ export class Zumly {
     this._onTouchEnd = this.onTouchEnd.bind(this)
     this._onTouchMove = this.onTouchMove.bind(this)
     this._onTouchCancel = (event) => {
-      if (event && fromNestedCanvas(event, this.canvas)) return
+      if (event && fromNestedWidget(event, this.canvas)) return
       this.touching = false
       this._swipe = null
       this._pinch = null
@@ -185,7 +185,7 @@ export class Zumly {
       // Pointer activation is handled on mouseup/touchend for compatibility.
       // Firefox can send a keyboard click on an anchor with detail=1.
       // Its empty pointerType distinguishes it from a pointer release.
-      if (event.defaultPrevented || modifiedLink(event) || fromNestedCanvas(event, this.canvas)) return
+      if (event.defaultPrevented || modifiedLink(event) || fromNestedWidget(event, this.canvas)) return
       if (!activationTrigger(event.target, this.canvas)) return
       const keyboard = event.detail === 0 || event.pointerType === ''
       if (keyboard ? !this.inputs.keyboard : !this.inputs.click) return
@@ -195,7 +195,7 @@ export class Zumly {
     this._onWheel = this.onWheel.bind(this)
     this._wheelCooldown = false
     this._onPrefetchTrigger = (e) => {
-      if (fromNestedCanvas(e, this.canvas)) return
+      if (fromNestedWidget(e, this.canvas)) return
       const trigger = activationTrigger(e.target, this.canvas)
       if (!this._destroyed && trigger && this.canvas.contains(trigger)) {
         this.prefetcher.prefetch(trigger.dataset.to, { trigger, context: this.componentContext, props: { ...trigger.dataset } })
@@ -2545,7 +2545,7 @@ export class Zumly {
   // ─── Event handling ──────────────────────────────────────────────
 
   onZoom (event) {
-    if (this._destroyed || event.defaultPrevented || modifiedLink(event) || fromNestedCanvas(event, this.canvas)) return
+    if (this._destroyed || event.defaultPrevented || modifiedLink(event) || fromNestedWidget(event, this.canvas)) return
     if (event.type === 'mouseup' && event.button !== 0) return
     if (event.type === 'click' && !this.inputs.keyboard) return
     // Check if this input type is enabled
@@ -2952,7 +2952,7 @@ export class Zumly {
 
   onKeyDown (event) {
     if (this._destroyed || !this.inputs.keyboard || event.defaultPrevented || isEditable(event.target)) return
-    if (event.isComposing || modifiedLink(event) || fromNestedCanvas(event, this.canvas)) return
+    if (event.isComposing || modifiedLink(event) || fromNestedWidget(event, this.canvas)) return
     const trigger = activationTrigger(event.target, this.canvas)
     if (!trigger || isNativeControl(trigger) || trigger.closest('[inert]')) return
     if (event.key === ' ' || event.key === 'Enter') {
@@ -2964,7 +2964,7 @@ export class Zumly {
   onKeyUp (event) {
     if (this._destroyed) return
     if (!this.inputs.keyboard || event.defaultPrevented || isEditable(event.target) || event.target.closest?.('[inert]')) return
-    if (event.isComposing || modifiedLink(event) || fromNestedCanvas(event, this.canvas)) return
+    if (event.isComposing || modifiedLink(event) || fromNestedWidget(event, this.canvas)) return
     const trigger = activationTrigger(event.target, this.canvas)
     if (event.key === ' ' && trigger && !isNativeControl(trigger)) {
       event.preventDefault()
@@ -2985,7 +2985,7 @@ export class Zumly {
 
   onWheel (event) {
     if (this._destroyed || !this.inputs.wheel || event.defaultPrevented || event.ctrlKey || event.metaKey) return
-    if (fromNestedCanvas(event, this.canvas) || isLocalInput(event.target, this.canvas) || isEditable(event.target)) return
+    if (fromNestedWidget(event, this.canvas) || isLocalInput(event.target, this.canvas) || isEditable(event.target)) return
     // Don't intercept wheel if target is inside a scrollable element
     if (this._isInsideScrollable(event.target, event.deltaY)) return
     // Prevent browser scroll on the canvas — it causes jank during zoom transitions
@@ -3031,11 +3031,12 @@ export class Zumly {
   onTouchStart (event) {
     if (this._destroyed) return
     const count = event.touches?.length ?? 1
-    const nested = fromNestedCanvas(event, this.canvas)
+    const nested = fromNestedWidget(event, this.canvas)
     if (count === 1) {
+      // Remember the first contact even when subsequent touches only
+      // expose the shadow host. A fresh gesture also clears any stale tail.
+      this._pinchTail = nested
       if (nested) return
-      // The last finger of a mixed gesture may have lifted on another canvas.
-      this._pinchTail = false
     }
     const local = isLocalInput(event.target, this.canvas)
     // Both fingers must belong to this canvas. Once a swipe is following
@@ -3070,7 +3071,7 @@ export class Zumly {
    * @private
    */
   onTouchMove (event) {
-    if (this._destroyed || event.defaultPrevented || fromNestedCanvas(event, this.canvas)) return
+    if (this._destroyed || event.defaultPrevented || fromNestedWidget(event, this.canvas)) return
     const pinch = this._pinch
     if (pinch && event.touches.length >= 2) {
       event.preventDefault()
@@ -3168,7 +3169,7 @@ export class Zumly {
   }
 
   onTouchEnd (event) {
-    if (this._destroyed || fromNestedCanvas(event, this.canvas)) return
+    if (this._destroyed || fromNestedWidget(event, this.canvas)) return
     if (event.defaultPrevented) {
       this._onTouchCancel()
       return

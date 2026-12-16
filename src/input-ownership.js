@@ -2,18 +2,25 @@ import { isEditable, isNativeControl } from './view-accessibility.js'
 
 // A local widget owns its continuous input. Explicit Zumly triggers inside
 // the widget can still open a view with a click, a tap or the keyboard.
-const LOCAL = '[data-z-interactive], [data-orbit-interactive]'
+const LOCAL = '[data-z-interactive], [data-orbit-interactive], [role="checkbox"], [role="radio"], [role="switch"], [role="tab"]'
+
+function isControl (el) {
+  return isNativeControl(el) || isEditable(el) || el.matches?.('label, [role="button"], [role="link"], ' + LOCAL)
+}
 
 export function isLocalInput (target, canvas) {
   const owner = target?.closest?.(LOCAL)
   return !!owner && canvas.contains(owner)
 }
 
-export function fromNestedCanvas (event, canvas) {
-  // The event target outside an open shadow root is the host. The path
-  // still identifies the canvas that actually received the input.
-  const owner = event.composedPath?.().find(node => node.classList?.contains('zumly-canvas')) ??
-    event.target?.closest?.('.zumly-canvas')
+export function fromNestedWidget (event, canvas) {
+  // Outside an open shadow root the target is the host. Inspect the path
+  // up to that host for a control or canvas that owns the event.
+  for (const node of event.composedPath?.() ?? []) {
+    if (node === event.target) break
+    if (node.classList?.contains('zumly-canvas') || isControl(node)) return true
+  }
+  const owner = event.target?.closest?.('.zumly-canvas')
   return !!owner && owner !== canvas
 }
 
@@ -21,7 +28,7 @@ export function fromNestedCanvas (event, canvas) {
 export function ownsPinch (event, canvas) {
   return Array.from(event.touches).every(touch => {
     const target = touch.target ?? event.target
-    return canvas.contains(target) && !fromNestedCanvas(touch, canvas) &&
+    return canvas.contains(target) && !fromNestedWidget(touch, canvas) &&
       !isLocalInput(target, canvas) && !isEditable(target)
   })
 }
@@ -37,7 +44,7 @@ export function activationTrigger (target, canvas) {
   const trigger = target.closest?.('.zoom-me[data-to]')
   if (!trigger || !canvas.contains(trigger)) return null
   for (let el = target; el && el !== trigger; el = el.parentElement) {
-    if (isNativeControl(el) || el.matches('label, [role="button"], [role="link"], [contenteditable]:not([contenteditable="false"]), ' + LOCAL)) return null
+    if (isControl(el)) return null
   }
   return trigger
 }

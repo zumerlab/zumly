@@ -139,6 +139,45 @@ it('allows explicit zoom triggers inside an interactive region', async () => {
   await expect.poll(() => app.getCurrentViewName()).toBe('next')
 })
 
+it('leaves camera gestures and controls in an open shadow root to the widget', () => {
+  const card = detail.querySelector('div.zoom-me')
+  const host = document.createElement('div')
+  card.append(host)
+  const root = host.attachShadow({ mode: 'open' })
+  root.innerHTML = '<div data-orbit-interactive tabindex="0">Camera</div><input type="checkbox">'
+  const out = vi.spyOn(app, 'zoomOut').mockResolvedValue()
+  const into = vi.spyOn(app, 'zoomIn').mockResolvedValue()
+  const camera = root.firstElementChild
+  const options = { ...params, composed: true }
+  camera.dispatchEvent(new KeyboardEvent('keyup', { ...options, key: 'ArrowLeft' }))
+  camera.dispatchEvent(new WheelEvent('wheel', { ...options, deltaY: 100 }))
+  root.querySelector('input').click()
+  // On the second contact the browser exposes only the shadow host.
+  camera.dispatchEvent(Object.assign(new Event('touchstart', options), { touches: [{ target: camera }] }))
+  const background = detail.querySelector('p')
+  dispatchTouch(background, 'touchstart', [[100, 50, host], [200, 50]])
+  dispatchTouch(background, 'touchmove', [[100, 50, host], [145, 50]])
+  touch(background, 'touchend', 100, 145)
+  expect(out).not.toHaveBeenCalled()
+  expect(into).not.toHaveBeenCalled()
+})
+
+it('respects custom controls inside a zoomable card', () => {
+  const card = detail.querySelector('div.zoom-me')
+  const control = document.createElement('span')
+  card.append(control)
+  const into = vi.spyOn(app, 'zoomIn').mockResolvedValue()
+  const out = vi.spyOn(app, 'zoomOut').mockResolvedValue()
+  for (const role of ['checkbox', 'switch', 'slider', 'tab']) {
+    control.setAttribute('role', role)
+    expect(keyUp(control, ' ')).toBe(true)
+    expect(keyUp(control, 'ArrowLeft')).toBe(true)
+    click(control)
+  }
+  expect(into).not.toHaveBeenCalled()
+  expect(out).not.toHaveBeenCalled()
+})
+
 it('does not take over a nested canvas', () => {
   const inner = document.createElement('div')
   inner.className = 'zumly-canvas'
