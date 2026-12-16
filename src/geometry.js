@@ -13,12 +13,11 @@
  * @returns {{ scale: number, scaleInv: number }}
  */
 export function computeCoverScale (triggerWidth, triggerHeight, currentViewWidth, currentViewHeight, cover) {
-  const scaleByWidth = currentViewWidth / triggerWidth
-  const scaleByHeight = currentViewHeight / triggerHeight
-  if (cover === 'height') {
-    return { scale: scaleByHeight, scaleInv: 1 / scaleByHeight }
-  }
-  return { scale: scaleByWidth, scaleInv: 1 / scaleByWidth }
+  const scale = cover === 'height' ? currentViewHeight / triggerHeight : currentViewWidth / triggerWidth
+  // A hidden trigger or an unsized view has no usable cover ratio. Keep
+  // infinity and NaN out of the transforms stored for later navigation.
+  if (!(scale > 0) || !Number.isFinite(scale) || !Number.isFinite(1 / scale)) return { scale: 1, scaleInv: 1 }
+  return { scale, scaleInv: 1 / scale }
 }
 
 /**

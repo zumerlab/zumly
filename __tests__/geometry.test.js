@@ -15,6 +15,13 @@ import { readTransitionMatrix } from '../src/drivers/transform-matrix.js'
 
 describe('geometry helpers', () => {
   describe('computeCoverScale()', () => {
+    it('keeps a neutral scale for a hidden trigger or unsized view', () => {
+      const neutral = { scale: 1, scaleInv: 1 }
+      expect(computeCoverScale(0, 80, 300, 120, 'width')).toEqual(neutral)
+      expect(computeCoverScale(30, 60, 300, 0, 'height')).toEqual(neutral)
+      expect(computeCoverScale(0, 0, 0, 0, 'width')).toEqual(neutral)
+    })
+
     it('cover: "width" returns scale from width ratio', () => {
       const result = computeCoverScale(100, 50, 400, 200, 'width')
       expect(result.scale).toBe(4)
