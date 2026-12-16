@@ -310,6 +310,9 @@
         swipe and pinch gestures inside it. An explicit <code>.zoom-me[data-to]</code> trigger inside
         the widget still opens a view. Use <code>data-no-swipe</code> to reserve only horizontal drags.
         Zumly leaves modified link clicks and browser zoom shortcuts alone.</p>
+      <p>With <code>inputs.pinch</code> enabled, both fingers must start on the same canvas,
+        outside editable fields and interactive widgets. If a swipe is already moving the view,
+        adding a second finger cancels the swipe. Lift both fingers before starting another gesture.</p>
       <p>After zooming out, focus returns to the trigger that opens the view you just left.
         If that trigger cannot receive focus, Zumly tries the first available control and then the view itself.</p>
 

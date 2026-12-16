@@ -337,6 +337,9 @@ const views = {
         open the planet and go back. The camera keeps its orientation while mounted.
         Focus returns to the planet button. A custom viewer can opt in with
         <code>data-z-interactive</code> on its container.</p>
+      <p>If one finger starts on the camera and the other lands on the background,
+        Zumly stays in the current view. This also works inside an open shadow root.
+        For a closed shadow root, put <code>data-z-interactive</code> on the host.</p>
 
       <h2>Touch and gestures</h2>
       <p>
