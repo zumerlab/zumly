@@ -59,10 +59,13 @@
     "test:unit": "npx vitest run __tests__/utils.test.js --reporter=verbose",
     "test:coverage": "npx vitest run --browser.headless --coverage",
     "test:install-browsers": "npx playwright install chromium firefox webkit",
-    "bump": "npx @zumerbox/bump && npx @zumerbox/changelog",
+    "build": "npm pack",
     "prepack": "npm run compile",
-    "build": "npm run compile && npm pack",
-    "release:push": "git add . && git commit -m \"Bumped version\" && git push --follow-tags"
+    "bump:dry": "npx @zumerbox/bump -d",
+    "bump": "npx @zumerbox/bump",
+    "postversion": "npx @zumerbox/changelog",
+    "release": "git commit --only -m \"Bumped version\" -- CHANGELOG.md && git push --follow-tags",
+    "release:push": "npm run release"
   },
   "files": [
     "dist",
