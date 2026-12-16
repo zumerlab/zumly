@@ -27,6 +27,7 @@ import { createWebGL } from './webgl.js'
 import { hideViewContent, showViewContent, restoreViewContent } from './view-visibility.js'
 import { disposeView, activateView } from './view-lifecycle.js'
 import { ViewAccessibility, isNativeControl, isEditable } from './view-accessibility.js'
+import { activationTrigger, fromNestedCanvas, isLocalInput, modifiedLink } from './input-ownership.js'
 import { unknownViewMessage } from './diagnostics.js'
 import { identityParams, viewKey, parseViewKey } from './view-identity.js'
 
@@ -36,6 +37,15 @@ import { identityParams, viewKey, parseViewKey } from './view-identity.js'
  * @type {number}
  */
 const BLOCK_EVENTS_SAFETY_MS = 8000
+
+// A nested canvas may also have a zoomed trigger. Its path is independent.
+function zoomedTrigger (view) {
+  if (!view) return null
+  for (const trigger of view.querySelectorAll('.zoomed')) {
+    if (trigger.closest('.z-view') === view) return trigger
+  }
+  return null
+}
 
 /** Wheel distance (px) that takes a followed zoom-out from 0 to 1. */
 const WHEEL_FOLLOW_DISTANCE = 400
@@ -161,7 +171,8 @@ export class Zumly {
     this._onTouchStart = this.onTouchStart.bind(this)
     this._onTouchEnd = this.onTouchEnd.bind(this)
     this._onTouchMove = this.onTouchMove.bind(this)
-    this._onTouchCancel = () => {
+    this._onTouchCancel = (event) => {
+      if (event && fromNestedCanvas(event, this.canvas)) return
       this.touching = false
       this._swipe = null
       this._pinch = null
@@ -172,16 +183,20 @@ export class Zumly {
     this._onKeyDown = this.onKeyDown.bind(this)
     this._onKeyboardClick = (event) => {
       // Pointer activation is handled on mouseup/touchend for compatibility.
-      // Native keyboard and assistive-technology activation produces detail=0.
-      if (!event.target.closest?.('.zoom-me[data-to]')) return
-      if (event.detail === 0 ? !this.inputs.keyboard : !this.inputs.click) return
+      // Firefox can send a keyboard click on an anchor with detail=1.
+      // Its empty pointerType distinguishes it from a pointer release.
+      if (event.defaultPrevented || modifiedLink(event) || fromNestedCanvas(event, this.canvas)) return
+      if (!activationTrigger(event.target, this.canvas)) return
+      const keyboard = event.detail === 0 || event.pointerType === ''
+      if (keyboard ? !this.inputs.keyboard : !this.inputs.click) return
+      if (keyboard) this.onZoom(event)
       event.preventDefault()
-      if (event.detail === 0) this.onZoom(event)
     }
     this._onWheel = this.onWheel.bind(this)
     this._wheelCooldown = false
     this._onPrefetchTrigger = (e) => {
-      const trigger = e.target.closest?.('.zoom-me[data-to]')
+      if (fromNestedCanvas(e, this.canvas)) return
+      const trigger = activationTrigger(e.target, this.canvas)
       if (!this._destroyed && trigger && this.canvas.contains(trigger)) {
         this.prefetcher.prefetch(trigger.dataset.to, { trigger, context: this.componentContext, props: { ...trigger.dataset } })
       }
@@ -920,7 +935,7 @@ export class Zumly {
       viewName: this.getCurrentViewName(),
       from,
       zoomLevel: this.zoomLevel(),
-      node: this.canvas?.querySelector('.is-current-view') ?? null
+      node: this.canvas?.querySelector(':scope > .is-current-view') ?? null
     })
   }
 
@@ -1361,9 +1376,9 @@ export class Zumly {
     const cover = el ? (el.dataset.withCover || this.cover) : (triggerOrDescriptor.cover ?? this.cover)
     const stagger = el ? (parseInt(el.dataset.withStagger, 10) || this.stagger) : (triggerOrDescriptor.stagger ?? this.stagger)
 
-    const previousView = canvas.querySelector('.is-current-view')
-    const lastView = canvas.querySelector('.is-previous-view')
-    const removeView = canvas.querySelector('.is-last-view')
+    const previousView = canvas.querySelector(':scope > .is-current-view')
+    const lastView = canvas.querySelector(':scope > .is-previous-view')
+    const removeView = canvas.querySelector(':scope > .is-last-view')
     if (!previousView) {
       // No current view: init() was never run, or host code stripped the view
       // class markers. Zooming would dereference null — abort and undo the insert.
@@ -1415,7 +1430,7 @@ export class Zumly {
       let lastZoomedEl = null
       if (lastView) {
         lastViewRect = lastView.getBoundingClientRect()
-        lastZoomedEl = lastView.querySelector('.zoomed')
+        lastZoomedEl = zoomedTrigger(lastView)
         lastViewZoomedElementRect = (lastZoomedEl && lastZoomedEl.getBoundingClientRect)
           ? lastZoomedEl.getBoundingClientRect()
           : lastViewRect
@@ -1673,13 +1688,13 @@ export class Zumly {
     let params = isBack ? (options.params ?? null)
       : options.props !== undefined ? identityParams(options.props) : parsed.params
     let targetKey = viewKey(targetViewName, params)
-    const outgoingView = this.canvas.querySelector('.is-current-view')
+    const outgoingView = this.canvas.querySelector(':scope > .is-current-view')
     if (!outgoingView) return
     const currentName = outgoingView.dataset?.viewName
     const current = this._currentIdentity() ?? { name: currentName, params: null, key: currentName }
 
-    const backView = this.canvas.querySelector('.is-previous-view')
-    const lastView = this.canvas.querySelector('.is-last-view')
+    const backView = this.canvas.querySelector(':scope > .is-previous-view')
+    const lastView = this.canvas.querySelector(':scope > .is-last-view')
     // The triggers in the parent that lead to the current view and to the target.
     const triggerEntries = backView ? this._siblingEntries(backView.querySelectorAll('.zoom-me[data-to]'), false) : []
     const fromTrigger = triggerEntries[matchIdentity(triggerEntries, current)]?.trigger
@@ -1831,7 +1846,7 @@ export class Zumly {
     let incomingTransformBack = this._computeLateralBackTransform(outgoingEntry.backwardState.transform || '',
       (outgoingRect.width - incomingRect.width) * backwardScale / (2 * canvasScaleX),
       (outgoingRect.height - incomingRect.height) * backwardScale / (2 * canvasScaleY))
-    const oldTrigger = backView?.querySelector('.zoomed')
+    const oldTrigger = zoomedTrigger(backView)
 
     // Rebuild the target's zoom poses from the unchanged parent base state.
     // This also updates cover scale and the reverse path to the correct trigger.
@@ -2158,7 +2173,7 @@ export class Zumly {
       el.classList.remove('is-current-view', 'is-previous-view', 'is-last-view')
       el.classList.add('has-no-events')
     }
-    const zoomedEl = target.querySelector('.zoomed')
+    const zoomedEl = zoomedTrigger(target)
     if (zoomedEl) zoomedEl.classList.remove('zoomed')
     if (stage.hideTriggerMode && zoomedEl) this._restoreHideTrigger(zoomedEl, stage.hideTriggerMode, duration, ease)
     this._removeEffect(c1)
@@ -2242,14 +2257,14 @@ export class Zumly {
       try { return this._performZoomOut({ ...options, instant: false, duration: '0s', _instantSpec: true }) } finally { this.animateEffects = animateEffects }
     }
     const from = this.getCurrentViewName()
-    const to = this.canvas.querySelector('.is-previous-view')?.dataset.viewName ?? null
+    const to = this.canvas.querySelector(':scope > .is-previous-view')?.dataset.viewName ?? null
     this._emit('beforeZoomOut', { zoomLevel: this.zoomLevel(), viewName: to, from })
     if (this._destroyed) return
     this.tracing('zoomOut()')
     const canvas = this.canvas
     this._resetCanvasScroll(canvas)
-    const currentView = canvas.querySelector('.is-current-view')
-    const previousView = canvas.querySelector('.is-previous-view')
+    const currentView = canvas.querySelector(':scope > .is-current-view')
+    const previousView = canvas.querySelector(':scope > .is-previous-view')
     if (!currentView || !previousView) {
       this.notify('zoomOut: current or previous view not found (animation may still be running)', 'warn')
       return
@@ -2257,7 +2272,7 @@ export class Zumly {
     this._cleanupLateralKeepAlive()
     this.lateralHistory = []
     this.currentStage = this.storedViews[this.storedViews.length - 1]
-    const lastView = canvas.querySelector('.is-last-view')
+    const lastView = canvas.querySelector(':scope > .is-last-view')
     this.tracing('setCSSVariables()')
 
     const duration = options.duration !== undefined
@@ -2267,7 +2282,7 @@ export class Zumly {
       ? normalizeEase(options.ease, this.transitionDriverName, 'zoomOut() ease', this.ease)
       : this.currentStage.views[INDEX_CURRENT]?.forwardState?.ease ?? this.ease
 
-    const zoomedEl = previousView.querySelector('.zoomed')
+    const zoomedEl = zoomedTrigger(previousView)
     if (zoomedEl) zoomedEl.classList.remove('zoomed')
     // Restore trigger visibility if it was hidden/faded during zoom-in
     const htMode = this.currentStage.hideTriggerMode
@@ -2306,7 +2321,7 @@ export class Zumly {
     const detachedNode = getDetachedNode(this.currentStage)
     if (detachedNode) {
       canvas.prepend(detachedNode)
-      const newlastView = canvas.querySelector('.z-view:first-child')
+      const newlastView = canvas.querySelector(':scope > .z-view:first-child')
       if (newlastView) {
         showViewContent(newlastView)
         // Hidden while the zoom-out runs (no driver moves it); placed and shown when it ends.
@@ -2374,7 +2389,7 @@ export class Zumly {
       layers.push({ el, from, to: { transform: entry.backwardState.transform || 'none', ...to } })
     }
     // The current view shrinks into its trigger, taking the trigger's rounding.
-    const trigger = previous.querySelector('.zoomed')
+    const trigger = zoomedTrigger(previous)
     const radius = trigger ? getComputedStyle(trigger).borderTopLeftRadius : ''
     const round = {}
     if (radius && parseFloat(radius) > 0) {
@@ -2529,7 +2544,7 @@ export class Zumly {
   // ─── Event handling ──────────────────────────────────────────────
 
   onZoom (event) {
-    if (this._destroyed) return
+    if (this._destroyed || event.defaultPrevented || modifiedLink(event) || fromNestedCanvas(event, this.canvas)) return
     if (event.type === 'mouseup' && event.button !== 0) return
     if (event.type === 'click' && !this.inputs.keyboard) return
     // Check if this input type is enabled
@@ -2539,18 +2554,17 @@ export class Zumly {
     if (target.closest?.('[inert]')) return
     // Ignore events from navigation UI
     if (target.closest('.z-depth-nav') || target.closest('.z-lateral-nav')) return
-    const isZoomMe = target.classList.contains('zoom-me') || target.closest('.zoom-me')
-    if (!this.blockEvents && isZoomMe && !this.touching) {
+    const trigger = activationTrigger(target, this.canvas)
+    if (!this.blockEvents && trigger && !this.touching) {
       this.tracing('onZoom() → zoomIn')
       event.preventDefault()
       event.stopPropagation()
-      const trigger = target.classList.contains('zoom-me') ? target : target.closest('.zoom-me')
       this.zoomIn(trigger)
       return
     }
-    if (this.storedViews.length > 1 && !this.blockEvents && !isZoomMe && !this.touching) {
+    if (this.storedViews.length > 1 && !this.blockEvents && !trigger && !this.touching) {
       // If the click landed inside the current view, let interactive elements work
-      const currentView = this.canvas.querySelector('.is-current-view')
+      const currentView = this.canvas.querySelector(':scope > .is-current-view')
       if (currentView && currentView.contains(target)) return
 
       // Check if click lands on a sibling .zoom-me in the previous view
@@ -2595,7 +2609,7 @@ export class Zumly {
   _parentTriggers () {
     const siblings = []
     const entered = []
-    const previousView = this.canvas.querySelector('.is-previous-view')
+    const previousView = this.canvas.querySelector(':scope > .is-previous-view')
     const current = previousView && this._currentIdentity()
     if (!current) return { siblings, entered }
     const triggers = previousView.querySelectorAll('.zoom-me[data-to]:not([data-sibling="false"])')
@@ -2627,6 +2641,7 @@ export class Zumly {
     const entries = []
     const seen = new Set()
     for (const trigger of triggers) {
+      if (trigger.closest('.zumly-canvas') !== this.canvas) continue
       const name = trigger.dataset.to
       if (!name) continue
       const params = identityParams(trigger.dataset)
@@ -2656,7 +2671,7 @@ export class Zumly {
    */
   _siblingGroup () {
     const current = this._currentIdentity()
-    const previousView = this.canvas.querySelector('.is-previous-view')
+    const previousView = this.canvas.querySelector(':scope > .is-previous-view')
     // data-sibling="false" keeps a trigger (a settings button, say) out of the group
     const triggered = previousView
       ? this._siblingEntries(previousView.querySelectorAll('.zoom-me[data-to]:not([data-sibling="false"])'))
@@ -2699,7 +2714,7 @@ export class Zumly {
     let list = null
     if (Array.isArray(conf)) list = conf
     else {
-      const parentName = this.canvas.querySelector('.is-previous-view')?.dataset?.viewName
+      const parentName = this.canvas.querySelector(':scope > .is-previous-view')?.dataset?.viewName
       if (parentName && Array.isArray(conf[parentName])) list = conf[parentName]
     }
     if (!list) return null
@@ -2712,6 +2727,14 @@ export class Zumly {
 
   // ─── Navigation UI (separate depth + lateral components) ─────────
 
+  // Only an authored replacement in this canvas can suppress its back button.
+  _hasOwnDepthNav (view) {
+    for (const nav of view?.querySelectorAll('.z-depth-nav') ?? []) {
+      if (nav.closest('.zumly-canvas') === this.canvas) return true
+    }
+    return false
+  }
+
   /**
    * Create or update both navigation components.
    * Called after zoom-in, zoom-out, and lateral navigation.
@@ -2722,7 +2745,7 @@ export class Zumly {
     const depth = this.storedViews.length - 1
     const currentView = this.canvas.querySelector(':scope > .z-view.is-current-view')
     if (currentView?.dataset.title) this._titles.set(this._currentIdentity()?.key ?? currentView.dataset.viewName, currentView.dataset.title)
-    const showDepth = !!this.depthNav && depth >= 1 && !currentView?.querySelector('.z-depth-nav')
+    const showDepth = !!this.depthNav && depth >= 1 && !this._hasOwnDepthNav(currentView)
     let lateralData = this.lateralNav ? this._siblingGroup() : null
     if (lateralData?.siblings.length < 2) lateralData = null
     // Complete geometry reads before either component mutates the canvas.
@@ -2743,7 +2766,7 @@ export class Zumly {
   _updateDepthNav (visible) {
     if (visible === undefined) {
       const cv = this.canvas.querySelector(':scope > .z-view.is-current-view')
-      visible = !!this.depthNav && this.storedViews.length > 1 && !cv?.querySelector('.z-depth-nav')
+      visible = !!this.depthNav && this.storedViews.length > 1 && !this._hasOwnDepthNav(cv)
     }
     if (!visible) {
       this._depthNav?.close()
@@ -2918,7 +2941,7 @@ export class Zumly {
    */
   _cleanupLateralKeepAlive () {
     if (!this.canvas) return
-    const hidden = this.canvas.querySelectorAll('.is-lateral-hidden')
+    const hidden = this.canvas.querySelectorAll(':scope > .is-lateral-hidden')
     for (const el of hidden) {
       this._accessibility.restore(el)
       disposeView(el)
@@ -2928,7 +2951,8 @@ export class Zumly {
 
   onKeyDown (event) {
     if (this._destroyed || !this.inputs.keyboard || event.defaultPrevented || isEditable(event.target)) return
-    const trigger = event.target.closest?.('.zoom-me[data-to]')
+    if (event.isComposing || modifiedLink(event) || fromNestedCanvas(event, this.canvas)) return
+    const trigger = activationTrigger(event.target, this.canvas)
     if (!trigger || isNativeControl(trigger) || trigger.closest('[inert]')) return
     if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault()
@@ -2939,7 +2963,8 @@ export class Zumly {
   onKeyUp (event) {
     if (this._destroyed) return
     if (!this.inputs.keyboard || event.defaultPrevented || isEditable(event.target) || event.target.closest?.('[inert]')) return
-    const trigger = event.target.closest?.('.zoom-me[data-to]')
+    if (event.isComposing || modifiedLink(event) || fromNestedCanvas(event, this.canvas)) return
+    const trigger = activationTrigger(event.target, this.canvas)
     if (event.key === ' ' && trigger && !isNativeControl(trigger)) {
       event.preventDefault()
       if (!this.blockEvents) this.zoomIn(trigger)
@@ -2947,6 +2972,7 @@ export class Zumly {
     }
     this.tracing('onKeyUp()')
     if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+      if (event.ctrlKey || event.metaKey || event.altKey || isLocalInput(event.target, this.canvas)) return
       event.preventDefault()
       if (this.storedViews.length > 1 && !this.blockEvents) {
         this.zoomOut()
@@ -2957,8 +2983,8 @@ export class Zumly {
   }
 
   onWheel (event) {
-    if (this._destroyed) return
-    if (!this.inputs.wheel) return
+    if (this._destroyed || !this.inputs.wheel || event.defaultPrevented || event.ctrlKey || event.metaKey) return
+    if (fromNestedCanvas(event, this.canvas) || isLocalInput(event.target, this.canvas) || isEditable(event.target)) return
     // Don't intercept wheel if target is inside a scrollable element
     if (this._isInsideScrollable(event.target, event.deltaY)) return
     // Prevent browser scroll on the canvas — it causes jank during zoom transitions
@@ -2984,7 +3010,7 @@ export class Zumly {
    */
   _isInsideScrollable (target, deltaY) {
     let el = target
-    const currentView = this.canvas.querySelector('.is-current-view')
+    const currentView = this.canvas.querySelector(':scope > .is-current-view')
     while (el && el !== this.canvas) {
       // Only check elements inside the current view
       if (el === currentView || (currentView && currentView.contains(el))) {
@@ -3002,7 +3028,18 @@ export class Zumly {
   }
 
   onTouchStart (event) {
-    if (this._destroyed) return
+    if (this._destroyed || fromNestedCanvas(event, this.canvas)) return
+    const local = isLocalInput(event.target, this.canvas)
+    // A second finger can land on the background while the first still
+    // belongs to a camera or another canvas. Inspect both starting targets.
+    const localGesture = event.touches?.length > 1 && (local || Array.from(event.touches)
+      .some(touch => isLocalInput(touch.target, this.canvas) || fromNestedCanvas(touch, this.canvas)))
+    if (event.defaultPrevented || localGesture) {
+      // Ignore the remaining finger lifts as well. Neither is a fresh tap.
+      this._onTouchCancel()
+      this._pinchTail = true
+      return
+    }
     if (this.inputs.pinch && event.touches?.length === 2) {
       // A second finger turns the touch into a pinch: no tap, no swipe.
       this._pinch = { distance: touchDistance(event.touches), ratio: 1 }
@@ -3015,7 +3052,7 @@ export class Zumly {
     this.touching = true
     this.touchstartX = event.changedTouches[0].screenX
     this.touchstartY = event.changedTouches[0].screenY
-    this._swipeBlocked = this._ownsHorizontalDrag(event.target)
+    this._swipeBlocked = local || this._ownsHorizontalDrag(event.target)
     this._swipeBack = this._claimEdgeSwipe(event)
     const now = performance.now()
     this._swipe = { x: this.touchstartX, time: now, velocity: 0, lateral: !this._swipeBack && !!this._lateralSwipe() }
@@ -3026,7 +3063,7 @@ export class Zumly {
    * @private
    */
   onTouchMove (event) {
-    if (this._destroyed) return
+    if (this._destroyed || event.defaultPrevented || fromNestedCanvas(event, this.canvas)) return
     const pinch = this._pinch
     if (pinch && event.touches.length >= 2) {
       event.preventDefault()
@@ -3124,7 +3161,11 @@ export class Zumly {
   }
 
   onTouchEnd (event) {
-    if (this._destroyed) return
+    if (this._destroyed || fromNestedCanvas(event, this.canvas)) return
+    if (event.defaultPrevented) {
+      this._onTouchCancel()
+      return
+    }
     if (this._endTouchGesture(event)) return
     this._swipe = null
     if (!this.inputs.touch) return
@@ -3165,7 +3206,7 @@ export class Zumly {
         this.notify("is on level zero. Can't zoom out. Trigger: Swipe left")
       }
     }
-    const trigger = event.target.classList.contains('zoom-me') ? event.target : event.target.closest('.zoom-me')
+    const trigger = activationTrigger(event.target, this.canvas)
     if (isTap && !this.blockEvents && trigger && this.touching) {
       this.touching = false
       this.tracing('tap')

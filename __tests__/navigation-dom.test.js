@@ -129,13 +129,14 @@ describe('navigation DOM reuse', () => {
 
   it('updates and removes only owned navigation, keeping nested controls functional', async () => {
     const outer = await createApp()
+    const outerDepth = ownNav(outer, 'depth')
     const outerLateral = ownNav(outer, 'lateral')
     const current = outer.canvas.querySelector(':scope > .is-current-view')
     const inner = await createApp(current)
     const innerDepth = ownNav(inner, 'depth')
     const innerLateral = ownNav(inner, 'lateral')
     outer._updateNav()
-    expect(ownNav(outer, 'depth')).toBeNull()
+    expect(ownNav(outer, 'depth')).toBe(outerDepth)
     expect(ownNav(outer, 'lateral')).toBe(outerLateral)
     expect(ownNav(inner, 'depth')).toBe(innerDepth)
     expect(ownNav(inner, 'lateral')).toBe(innerLateral)

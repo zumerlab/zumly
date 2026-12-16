@@ -104,10 +104,10 @@ export function applyResizeCorrection (instance, prevWidth, prevHeight, newWidth
   }
 
   const canvas = instance.canvas
-  const currentView = canvas.querySelector('.is-current-view')
-  const previousView = canvas.querySelector('.is-previous-view')
-  const lastView = canvas.querySelector('.is-last-view')
-  const newCurrentView = canvas.querySelector('.is-new-current-view')
+  const currentView = canvas.querySelector(':scope > .is-current-view')
+  const previousView = canvas.querySelector(':scope > .is-previous-view')
+  const lastView = canvas.querySelector(':scope > .is-last-view')
+  const newCurrentView = canvas.querySelector(':scope > .is-new-current-view')
   const viewsToUpdate = [currentView, previousView, lastView, newCurrentView].filter(Boolean)
 
   for (const el of viewsToUpdate) {

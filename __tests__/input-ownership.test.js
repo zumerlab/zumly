@@ -1,0 +1,165 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { userEvent } from '@vitest/browser/context'
+import { Zumly } from '../src/zumly.js'
+import { dispatchTouch } from './touch.js'
+import '../src/style.css'
+
+const view = content => `<div class="z-view" style="width:400px;height:300px">${content}</div>`
+const views = {
+  home: view('<button class="zoom-me" data-to="detail">Open</button>'),
+  detail: view(`
+    <div data-orbit-interactive tabindex="0"><span>Camera</span></div>
+    <div data-z-interactive tabindex="0">
+      <span>Map</span>
+      <button class="zoom-me" data-to="next">Open next</button>
+    </div>
+    <div class="zoom-me" data-to="next">
+      <button id="action">Edit</button><input type="checkbox">
+    </div>
+    <a class="zoom-me" data-to="next" href="#next">Link</a>
+    <select><option>First</option><option>Second</option></select>
+    <p>Background</p>`),
+  next: view('Next'),
+}
+const params = { bubbles: true, cancelable: true }
+const wheel = (el, ctrlKey = false) => el.dispatchEvent(new WheelEvent('wheel', { ...params, deltaY: 100, ctrlKey }))
+const keyUp = (el, key) => el.dispatchEvent(new KeyboardEvent('keyup', { ...params, key }))
+const mouse = (el, type, options) => el.dispatchEvent(new MouseEvent(type, { ...params, detail: 1, ...options }))
+
+function click (el) {
+  mouse(el, 'mousedown')
+  mouse(el, 'mouseup')
+  mouse(el, 'click')
+}
+
+function touch (el, type, ...xs) {
+  dispatchTouch(el, type, xs.map(x => [x, 50]))
+}
+
+function swipe (el) {
+  touch(el, 'touchstart', 180)
+  touch(el, 'touchmove', 90)
+  touch(el, 'touchend', 90)
+}
+
+function pinch (el) {
+  touch(el, 'touchstart', 100)
+  touch(el, 'touchstart', 100, 200)
+  touch(el, 'touchmove', 100, 145)
+  touch(el, 'touchend', 100, 145)
+}
+
+let app, detail
+beforeEach(async () => {
+  document.body.innerHTML = '<div class="zumly-canvas" style="width:800px;height:600px"></div>'
+  app = new Zumly({
+    mount: '.zumly-canvas', initialView: 'home', views,
+    transitions: { driver: 'none' }, inputs: { pinch: true },
+  })
+  await app.init()
+  await app.zoomTo('detail')
+  detail = app.canvas.querySelector('.is-current-view')
+})
+
+afterEach(() => {
+  app.destroy()
+  vi.restoreAllMocks()
+  document.body.innerHTML = ''
+})
+
+it.each(['data-orbit-interactive', 'data-z-interactive'])('leaves arrows, wheel and gestures to %s', attr => {
+  const box = detail.querySelector(`[${attr}]`)
+  const mark = box.querySelector('span')
+  const out = vi.spyOn(app, 'zoomOut').mockResolvedValue()
+  box.focus()
+  expect(keyUp(box, 'ArrowLeft')).toBe(true)
+  expect(keyUp(box, 'ArrowDown')).toBe(true)
+  expect(wheel(mark)).toBe(true)
+  expect(wheel(mark, true)).toBe(true)
+  swipe(mark)
+  pinch(mark)
+  expect(out).not.toHaveBeenCalled()
+})
+
+it('keeps a pinch local when only the first finger starts on a camera', async () => {
+  const camera = detail.querySelector('[data-orbit-interactive]')
+  const background = detail.querySelector('p')
+  const out = vi.spyOn(app, 'zoomOut')
+  touch(camera, 'touchstart', 100)
+  dispatchTouch(background, 'touchstart', [[100, 50, camera], [200, 50]])
+  dispatchTouch(background, 'touchmove', [[100, 50, camera], [145, 50]])
+  touch(background, 'touchend', 100, 145)
+  expect(out).not.toHaveBeenCalled()
+  expect(app.getCurrentViewName()).toBe('detail')
+  pinch(background)
+  await expect.poll(() => app.getCurrentViewName()).toBe('home')
+})
+
+it('leaves a canceled wheel and an editable control alone', () => {
+  const out = vi.spyOn(app, 'zoomOut')
+  const text = detail.querySelector('p')
+  text.addEventListener('wheel', event => event.preventDefault(), { once: true })
+  wheel(text)
+  expect(wheel(detail.querySelector('select'))).toBe(true)
+  expect(out).not.toHaveBeenCalled()
+})
+
+it.each([
+  ['arrow', el => keyUp(el, 'ArrowLeft')],
+  ['wheel', wheel],
+  ['swipe', swipe],
+  ['pinch', pinch],
+])('still navigates on a background %s', async (_, send) => {
+  send(detail.querySelector('p'))
+  await expect.poll(() => app.getCurrentViewName()).toBe('home')
+})
+
+it('allows explicit zoom triggers inside an interactive region', async () => {
+  click(detail.querySelector('[data-z-interactive] .zoom-me'))
+  await expect.poll(() => app.getCurrentViewName()).toBe('next')
+})
+
+it('does not take over a nested canvas', () => {
+  const inner = document.createElement('div')
+  inner.className = 'zumly-canvas'
+  inner.innerHTML = '<button class="zoom-me" data-to="next">Nested</button>'
+  detail.append(inner)
+  const out = vi.spyOn(app, 'zoomOut').mockResolvedValue()
+  const into = vi.spyOn(app, 'zoomIn').mockResolvedValue()
+  keyUp(inner, 'ArrowDown')
+  wheel(inner)
+  swipe(inner)
+  mouse(inner.firstElementChild, 'mouseup')
+  inner.firstElementChild.click()
+  expect(out).not.toHaveBeenCalled()
+  expect(into).not.toHaveBeenCalled()
+})
+
+it('keeps Enter and checkbox activation inside controls nested in a trigger', async () => {
+  const into = vi.spyOn(app, 'zoomIn').mockResolvedValue()
+  const button = detail.querySelector('#action')
+  const activate = vi.fn()
+  button.addEventListener('click', activate)
+  button.focus()
+  await userEvent.keyboard('{Enter}')
+  expect(activate).toHaveBeenCalledTimes(1)
+  const checkbox = detail.querySelector('input')
+  click(checkbox)
+  expect(checkbox.checked).toBe(true)
+  expect(into).not.toHaveBeenCalled()
+})
+
+it('preserves modified links and respects a canceled native keyboard click', () => {
+  const into = vi.spyOn(app, 'zoomIn').mockResolvedValue()
+  const link = detail.querySelector('a')
+  const button = detail.querySelector('[data-z-interactive] button')
+  // Check the outcome after Zumly, then keep this test on the same page.
+  let canceled
+  app.canvas.addEventListener('click', e => { canceled = e.defaultPrevented; e.preventDefault() }, { once: true })
+  mouse(link, 'mouseup', { ctrlKey: true })
+  mouse(link, 'click', { ctrlKey: true })
+  expect(canceled).toBe(false)
+  button.addEventListener('click', e => e.preventDefault(), { once: true })
+  button.click()
+  expect(into).not.toHaveBeenCalled()
+})

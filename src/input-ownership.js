@@ -1,0 +1,31 @@
+import { isNativeControl } from './view-accessibility.js'
+
+// A local widget owns its continuous input. Explicit Zumly triggers inside
+// the widget can still open a view with a click, a tap or the keyboard.
+const LOCAL = '[data-z-interactive], [data-orbit-interactive]'
+
+export function isLocalInput (target, canvas) {
+  const owner = target?.closest?.(LOCAL)
+  return !!owner && canvas.contains(owner)
+}
+
+export function fromNestedCanvas (event, canvas) {
+  const owner = event.target?.closest?.('.zumly-canvas')
+  return !!owner && owner !== canvas
+}
+
+export function modifiedLink (event) {
+  return (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) &&
+    !!event.target?.closest?.('a[href]')
+}
+
+// A checkbox, link or editor inside a zoomable card keeps its own action.
+// A native button can itself be the trigger, so check the trigger first.
+export function activationTrigger (target, canvas) {
+  const trigger = target.closest?.('.zoom-me[data-to]')
+  if (!trigger || !canvas.contains(trigger)) return null
+  for (let el = target; el && el !== trigger; el = el.parentElement) {
+    if (isNativeControl(el) || el.matches('label, [role="button"], [role="link"], [contenteditable]:not([contenteditable="false"]), ' + LOCAL)) return null
+  }
+  return trigger
+}

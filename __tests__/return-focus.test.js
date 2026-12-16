@@ -90,3 +90,68 @@ it('uses the first control after zooming without a trigger', async () => {
   await app.back()
   expect(document.activeElement).toBe(first)
 })
+
+function nestedCanvasBefore (element) {
+  const mount = document.createElement('div')
+  mount.className = 'zumly-canvas'
+  mount.style.cssText = 'width:180px;height:140px'
+  element.before(mount)
+  return new Zumly({
+    mount,
+    initialView: 'inner',
+    transitions: { driver: 'none' },
+    views: {
+      inner: view('<button class="zoom-me" data-to="child">Inner trigger</button>'),
+      child: view('<button>Inner action</button>')
+    }
+  })
+}
+
+it('restores the outer trigger without changing a nested canvas or its zoom path', async () => {
+  const parent = current('[data-id="two"]')
+  const child = nestedCanvasBefore(parent)
+  try {
+    await child.init()
+    const innerTrigger = child.canvas.querySelector('.zoom-me')
+    await child.zoomIn(innerTrigger)
+    await app.zoomIn(parent)
+    expect(document.activeElement).toBe(current('button'))
+    expect(app.getCurrentViewName()).toBe('room')
+    expect(child.getCurrentViewName()).toBe('child')
+    await app.back()
+    expect(document.activeElement).toBe(parent)
+    expect(innerTrigger.classList.contains('zoomed')).toBe(true)
+    expect(child.getCurrentViewName()).toBe('child')
+    await child.back()
+    expect(document.activeElement).toBe(innerTrigger)
+    expect(app.getCurrentViewName()).toBe('home')
+  } finally {
+    child.destroy()
+  }
+})
+
+it('keeps both back buttons when returning to a view with a zoomed nested canvas', async () => {
+  await app.zoomIn(current('a'))
+  const trigger = current('[data-to="map"]')
+  const child = nestedCanvasBefore(trigger)
+  const back = instance => instance.canvas.querySelector(':scope > .z-depth-nav .z-nav-back')
+  try {
+    await child.init()
+    await child.zoomTo('child')
+    const outerBack = back(app)
+    const innerBack = back(child)
+    expect(outerBack).not.toBeNull()
+    expect(innerBack).not.toBeNull()
+    await app.zoomIn(trigger)
+    await app.back()
+    expect(back(app)).toBe(outerBack)
+    expect(back(child)).toBe(innerBack)
+    expect(document.activeElement).toBe(trigger)
+    innerBack.click()
+    await expect.poll(() => child.getCurrentViewName()).toBe('inner')
+    expect(app.getCurrentViewName()).toBe('room')
+    expect(back(app)).toBe(outerBack)
+  } finally {
+    child.destroy()
+  }
+})
