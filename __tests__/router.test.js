@@ -1,7 +1,7 @@
 /**
  * Tests for the hash router plugin (src/plugins/router.js).
  */
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterAll, vi } from 'vitest'
 import { Zumly } from '../src/zumly.js'
 import { ZumlyRouter } from '../src/plugins/router.js'
 import { getDriver } from '../src/drivers/index.js'
@@ -21,16 +21,21 @@ function createApp (opts = {}) {
 }
 
 describe('ZumlyRouter plugin', () => {
+  // WebKit limits history writes across the test runner's frames. The router
+  // sets its own starting URL. Only the installation tests need an empty hash.
+  const initialURL = window.location.href
+  const initialState = window.history.state
+
   beforeEach(() => {
     document.body.innerHTML = '<div class="canvas zumly-canvas"></div>'
-    window.history.replaceState(null, '', '#')
   })
 
-  afterEach(() => {
-    window.history.replaceState(null, '', '#')
+  afterAll(() => {
+    window.history.replaceState(initialState, '', initialURL)
   })
 
   it('sets the initial hash on init()', async () => {
+    if (window.location.hash) window.history.replaceState(null, '', '#')
     const app = createApp()
     app.use(ZumlyRouter)
     await app.init()
@@ -89,6 +94,7 @@ describe('ZumlyRouter plugin', () => {
   })
 
   it('installs immediately when used after init()', async () => {
+    if (window.location.hash) window.history.replaceState(null, '', '#')
     const app = createApp()
     await app.init()
     app.use(ZumlyRouter)

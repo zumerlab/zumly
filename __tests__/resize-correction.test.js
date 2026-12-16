@@ -221,21 +221,30 @@ describe('resize correction integration', () => {
   })
 
   it('if resize occurs during transition, correction is deferred and applied afterward', async () => {
-    const app = createApp({ transitions: { driver: 'css', duration: '500ms', ease: 'linear' } })
+    const app = createApp()
     await app.init()
     await app.goTo('detailA', { mode: 'depth' })
     const r0 = app.canvas.getBoundingClientRect()
-    app._lastCanvasWidth = r0.width
-    app._lastCanvasHeight = r0.height
-    app.back()
+    // Hold the transition until the debounced resize has actually run.
+    const driver = app.transitionDriver
+    let finish
+    app.transitionDriver = {
+      runTransition (spec, complete) {
+        finish = () => driver.runTransition(spec, complete)
+      }
+    }
+    const back = app.back()
+    await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
     app.canvas.style.width = `${r0.width + 100}px`
     app.canvas.style.height = `${r0.height + 50}px`
     app._handleResize()
-    await new Promise(r => setTimeout(r, 100))
-    expect(app._pendingResizeCorrection).toBe(true)
-    app.blockEvents = false
-    app._onTransitionComplete()
+    await vi.waitFor(() => expect(app._pendingResizeCorrection).toBe(true))
+    expect(app._lastCanvasWidth).toBe(r0.width)
+    finish()
+    await back
     expect(app._pendingResizeCorrection).toBe(false)
-    await new Promise(r => setTimeout(r, 700))
+    expect(app._lastCanvasWidth).toBe(r0.width + 100)
+    expect(app._lastCanvasHeight).toBe(r0.height + 50)
+    app.destroy()
   })
 })

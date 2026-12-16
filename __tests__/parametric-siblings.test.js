@@ -2,8 +2,9 @@
  * Parametric siblings: triggers with the same data-to and different data
  * params (data-id, …) are separate siblings; plain triggers work as before.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Zumly } from '../src/zumly.js'
+import { dispatchTouch } from './touch.js'
 import { ZumlyRouter } from '../src/plugins/router.js'
 import { identityParams, viewKey, parseViewKey } from '../src/view-identity.js'
 import '../src/style.css'
@@ -20,16 +21,22 @@ const room = ({ props }) => `<div class="z-view room" style="width:200px;height:
 
 let app
 
+// Only the router cases change the URL, and each installs its own initial hash.
+// Restore it once to avoid spending WebKit's shared history quota on resets.
+const initialURL = window.location.href
+const initialState = window.history.state
+afterAll(() => {
+  window.history.replaceState(initialState, '', initialURL)
+})
+
 beforeEach(() => {
   document.body.innerHTML = '<div style="position:relative;width:400px;height:300px"><div class="canvas zumly-canvas"></div></div>'
-  window.history.replaceState(null, '', '#')
 })
 
 afterEach(() => {
   app?.destroy()
   app = null
   vi.restoreAllMocks()
-  window.history.replaceState(null, '', '#')
   document.body.replaceChildren()
 })
 
@@ -184,19 +191,13 @@ describe('parametric siblings', () => {
     expect(app._lateralSwipe()).toEqual({ prev: 'room?id=kitchen', next: 'room?id=bath' })
   })
 
-  // Desktop Firefox and WebKit cannot construct Touch events.
-  const canTouch = (() => { try { return !!new Touch({ identifier: 0, target: document.documentElement }) } catch { return false } })()
-  it.skipIf(!canTouch)('swipes to the next parametric sibling', async () => {
+  it('swipes to the next parametric sibling', async () => {
     create({ lateralNav: { swipe: true } })
     await app.init()
     await app.zoomIn(trigger('bedroom'))
     const target = app.canvas.querySelector('.is-current-view')
-    const send = (type, x) => {
-      const t = new Touch({ identifier: 0, target, screenX: x, screenY: 200, clientX: x, clientY: 200 })
-      target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [t], changedTouches: [t] }))
-    }
-    send('touchstart', 300)
-    send('touchend', 200)
+    dispatchTouch(target, 'touchstart', [[300, 200]])
+    dispatchTouch(target, 'touchend', [[200, 200]])
     await vi.waitFor(() => expect(shown()).toBe('bath'))
   })
 
