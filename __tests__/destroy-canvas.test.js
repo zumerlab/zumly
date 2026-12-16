@@ -18,18 +18,21 @@ const views = {
 
 let apps = []
 let canvas
+const initialURL = window.location.href
+const initialState = window.history.state
 
 beforeEach(() => {
   document.body.innerHTML = '<div style="position:relative;width:400px;height:300px"><div class="canvas zumly-canvas"><p class="host-note">mine</p></div></div>'
   canvas = document.querySelector('.canvas')
-  window.history.replaceState(null, '', '#')
 })
 
 afterEach(() => {
   for (const app of apps) app.destroy()
   apps = []
   vi.restoreAllMocks()
-  window.history.replaceState(null, '', '#')
+  // Only the router case changes the URL. WebKit shares its history write
+  // quota across the test runner's frames.
+  if (window.location.href !== initialURL) window.history.replaceState(initialState, '', initialURL)
   document.body.replaceChildren()
 })
 
