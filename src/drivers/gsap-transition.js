@@ -33,7 +33,7 @@ export function runTransition (spec, onComplete, lib) {
   }
 
   const { type, currentView, previousView, lastView, currentStage, duration, ease, canvas } = spec
-  if (!currentView || !previousView || !currentStage) {
+  if (spec.signal?.aborted || !currentView || !previousView || !currentStage) {
     onComplete()
     return
   }
@@ -43,9 +43,9 @@ export function runTransition (spec, onComplete, lib) {
   if (type === 'lateral') {
     runLateral(gsap, spec, durationSec, ease, onComplete)
   } else if (type === 'zoomIn') {
-    runZoomIn(gsap, currentView, previousView, lastView, currentStage, durationSec, ease, onComplete)
+    runZoomIn(gsap, currentView, previousView, lastView, currentStage, durationSec, ease, onComplete, spec.signal)
   } else if (type === 'zoomOut') {
-    runZoomOut(gsap, currentView, previousView, lastView, currentStage, durationSec, ease, canvas, onComplete)
+    runZoomOut(gsap, currentView, previousView, lastView, currentStage, durationSec, ease, canvas, onComplete, spec.signal)
   } else {
     onComplete()
   }
@@ -53,7 +53,7 @@ export function runTransition (spec, onComplete, lib) {
 
 // ─── Zoom In ─────────────────────────────────────────────────────────
 
-function runZoomIn (gsap, currentView, previousView, lastView, currentStage, durationSec, ease, onComplete) {
+function runZoomIn (gsap, currentView, previousView, lastView, currentStage, durationSec, ease, onComplete, signal) {
   showViews(currentView, previousView, lastView)
 
   const v0 = currentStage.views[0]
@@ -66,7 +66,7 @@ function runZoomIn (gsap, currentView, previousView, lastView, currentStage, dur
   if (v2) setTransform(lastView, v2.backwardState)
 
   const staggerSec = (currentStage.stagger || 0) / 1000
-  const tl = guardedTimeline(gsap, (durationSec + staggerSec * (v2 ? 2 : 1)) * 1000, () => {
+  const tl = guardedTimeline(gsap, (durationSec + staggerSec * (v2 ? 2 : 1)) * 1000, signal, () => {
     applyZoomInEndState(currentView, currentStage)
     applyZoomInEndState(previousView, currentStage)
     if (lastView) applyZoomInEndState(lastView, currentStage)
@@ -83,7 +83,7 @@ function runZoomIn (gsap, currentView, previousView, lastView, currentStage, dur
 
 // ─── Zoom Out ────────────────────────────────────────────────────────
 
-function runZoomOut (gsap, currentView, previousView, lastView, currentStage, durationSec, ease, canvas, onComplete) {
+function runZoomOut (gsap, currentView, previousView, lastView, currentStage, durationSec, ease, canvas, onComplete, signal) {
   const v0 = currentStage.views[0]
   const v1 = currentStage.views[1]
   const v2 = lastView && currentStage.views[2] ? currentStage.views[2] : null
@@ -103,7 +103,7 @@ function runZoomOut (gsap, currentView, previousView, lastView, currentStage, du
   const gsapEase = normalizeEasing(ease)
 
   const staggerSec = (currentStage.stagger || 0) / 1000
-  const tl = guardedTimeline(gsap, (durationSec + staggerSec * (lastView && to2 ? 2 : 1)) * 1000, () => {
+  const tl = guardedTimeline(gsap, (durationSec + staggerSec * (lastView && to2 ? 2 : 1)) * 1000, signal, () => {
     removeViewFromCanvas(currentView, canvas)
     applyZoomOutPreviousState(previousView, to1)
     if (lastView && to2) applyZoomOutLastState(lastView, to2)
@@ -150,7 +150,7 @@ function runLateral (gsap, spec, durationSec, ease, onComplete) {
   incoming.classList.remove('zoom-current-view', 'has-no-events')
   incoming.style.transformOrigin = v0.forwardState.origin
 
-  const tl = guardedTimeline(gsap, durationSec * 1000, () => {
+  const tl = guardedTimeline(gsap, durationSec * 1000, spec.signal, () => {
     incoming.style.transform = incomingEnd
     incoming.style.removeProperty('opacity')
     if (backView && backViewState) backView.style.transform = backViewState.transformEnd
@@ -184,12 +184,12 @@ function runLateral (gsap, spec, durationSec, ease, onComplete) {
  * A timeline that finishes once: on completion, or at its deadline when GSAP's
  * ticker is paused (hidden tab). The deadline counts from the first frame.
  */
-function guardedTimeline (gsap, totalMs, finish) {
+function guardedTimeline (gsap, totalMs, signal, finish) {
   let tl
   const guard = createFinishGuard(() => {
     tl?.kill?.()
     finish()
-  }, totalMs + SAFETY_BUFFER_MS)
+  }, totalMs + SAFETY_BUFFER_MS, signal)
   tl = gsap.timeline({
     onStart: () => guard.extend(totalMs + SAFETY_BUFFER_MS),
     onComplete: () => guard.finish()

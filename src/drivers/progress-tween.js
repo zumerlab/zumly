@@ -126,7 +126,7 @@ function finishLateral (spec, incomingEnd) {
  */
 export function runProgressTransition (spec, onComplete, tween) {
   const { type, currentView, previousView, lastView, currentStage, duration, ease, canvas } = spec
-  if (!currentView || !previousView || !currentStage) {
+  if (spec.signal?.aborted || !currentView || !previousView || !currentStage) {
     onComplete()
     return
   }
@@ -172,7 +172,7 @@ export function runProgressTransition (spec, onComplete, tween) {
       if (lastView && v2) applyZoomOutLastState(lastView, v2.backwardState)
     }
     onComplete()
-  }, totalMs + SAFETY_BUFFER_MS)
+  }, totalMs + SAFETY_BUFFER_MS, spec.signal)
 
   const result = tween({
     durationMs: totalMs,
