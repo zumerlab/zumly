@@ -58,18 +58,27 @@
     // Each room and each device gets its own view, generated from the data.
     const roomView = id => ({ target, onActivate }) => {
       const room = home[id]
-      target.className = 'z-view dial' // target is the view; paint() fills its content
+      target.className = 'z-view dial'
       target.dataset.title = room.name
+      target.innerHTML = dial({
+        title: room.name,
+        sub: '',
+        gauge: 0,
+        items: Object.keys(room.devices).map(device => ({
+          label: `${device}<br><span data-level="${device}"></span>`,
+          attrs: `data-to="${id}-${device}"`
+        }))
+      })
+      // Keep the trigger nodes so the returning device retains keyboard focus.
       const paint = () => {
-        target.innerHTML = dial({
-          title: room.name,
-          sub: `${average(room)}% on`,
-          gauge: average(room),
-          items: Object.entries(room.devices).map(([device, value]) => ({ label: `${device}<br>${value}%`, attrs: `data-to="${id}-${device}"` }))
-        })
+        const level = average(room)
+        target.querySelector('o-progress').setAttribute('value', level)
+        target.querySelector('.face small').textContent = `${level}% on`
+        for (const label of target.querySelectorAll('[data-level]')) {
+          label.textContent = `${room.devices[label.dataset.level]}%`
+        }
       }
       paint()
-      // Views behind are not rendered again: repaint when the user comes back.
       onActivate(paint)
     }
 
