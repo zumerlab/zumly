@@ -113,7 +113,7 @@ describe('navigation coordination', () => {
     expect(app.storedViews).toHaveLength(0)
   })
 
-  it.each(['destroy', 'geometry failure'])('disposes detached deferred descendants after %s', async reason => {
+  it.each(['destroy', 'destroy on zoomInStart', 'geometry failure'])('disposes detached deferred descendants after %s', async reason => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const cleanup = vi.fn()
     const child = document.createElement('span')
@@ -130,6 +130,8 @@ describe('navigation coordination', () => {
         if (app.canvas.querySelector('[data-view-name="a"]')) app.destroy()
       })
       observer.observe(app.canvas, { childList: true })
+    } else if (reason === 'destroy on zoomInStart') {
+      app.on('zoomInStart', () => app.destroy())
     } else {
       vi.spyOn(app.canvas.querySelector('.is-current-view'), 'getBoundingClientRect')
         .mockImplementation(() => { throw new Error('geometry failure') })

@@ -1638,8 +1638,7 @@ export class Zumly {
     // The stack already has the new view: whatever follows the URL can write it now, so a
     // browser back during the motion has an entry of its own to go back from.
     this._emit('zoomInStart', { viewName: targetViewName, zoomLevel: this.zoomLevel() })
-    if (this._destroyed) return
-    await this._runNavigationTransition(spec, complete)
+    if (!this._destroyed) await this._runNavigationTransition(spec, complete)
     if (this._destroyed && deferredContent) disposeView(deferredContent)
   }
 
