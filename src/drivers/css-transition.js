@@ -18,9 +18,9 @@ import {
 } from './driver-helpers.js'
 
 export function runTransition (spec, onComplete) {
-  const { type, currentView, previousView, lastView, currentStage, duration, ease, canvas } = spec
+  const { type, currentView, previousView, lastView, currentStage, duration, ease, canvas, signal } = spec
 
-  if (!currentView || !previousView || !currentStage) {
+  if (spec.signal?.aborted || !currentView || !previousView || !currentStage) {
     onComplete()
     return
   }
@@ -28,9 +28,9 @@ export function runTransition (spec, onComplete) {
   if (type === 'lateral') {
     runLateral(spec, onComplete)
   } else if (type === 'zoomIn') {
-    runZoomIn(currentView, previousView, lastView, currentStage, duration, ease, onComplete)
+    runZoomIn(currentView, previousView, lastView, currentStage, duration, ease, onComplete, signal)
   } else if (type === 'zoomOut') {
-    runZoomOut(currentView, previousView, lastView, currentStage, duration, ease, canvas, onComplete)
+    runZoomOut(currentView, previousView, lastView, currentStage, duration, ease, canvas, onComplete, signal)
   } else {
     onComplete()
   }
@@ -109,7 +109,7 @@ function runLateral (spec, onComplete) {
     incomingView.classList.remove('zoom-lateral-in')
     incomingView.style.transform = incomingTransformEnd
     onComplete()
-  }, budgetMs)
+  }, budgetMs, spec.signal)
 
   // See runZoomIn: re-arm the deadline from the real animation start.
   function handleStart (event) {
@@ -134,7 +134,7 @@ function runLateral (spec, onComplete) {
 
 // ─── Zoom In ─────────────────────────────────────────────────────────
 
-function runZoomIn (currentView, previousView, lastView, currentStage, duration, ease, onComplete) {
+function runZoomIn (currentView, previousView, lastView, currentStage, duration, ease, onComplete, signal) {
   showViews(currentView, previousView, lastView)
 
   const stagger = currentStage.stagger || 0
@@ -182,7 +182,7 @@ function runZoomIn (currentView, previousView, lastView, currentStage, duration,
       }
     })
     onComplete()
-  }, budgetMs)
+  }, budgetMs, signal)
 
   // Animations begin on the next render frame, which can lag far behind this
   // JS call when the incoming view is heavy (iframes, large subtrees). Re-arm
@@ -214,7 +214,7 @@ function runZoomIn (currentView, previousView, lastView, currentStage, duration,
 
 // ─── Zoom Out ────────────────────────────────────────────────────────
 
-function runZoomOut (currentView, previousView, lastView, currentStage, duration, ease, canvas, onComplete) {
+function runZoomOut (currentView, previousView, lastView, currentStage, duration, ease, canvas, onComplete, signal) {
   const v0 = currentStage.views[0]
   const v1 = currentStage.views[1]
   const v2 = lastView && currentStage.views[2] ? currentStage.views[2] : null
@@ -270,7 +270,7 @@ function runZoomOut (currentView, previousView, lastView, currentStage, duration
       }
     })
     onComplete()
-  }, budgetMs)
+  }, budgetMs, signal)
 
   // See runZoomIn: re-arm the deadline from the real animation start.
   function handleStart (event) {

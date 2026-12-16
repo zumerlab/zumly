@@ -827,6 +827,9 @@ export class Zumly {
     this._clearBlockEventsSafety()
     this.blockEvents = false
     if (task) {
+      // Release the driver's animations, timers and listeners before a new
+      // instance can claim the same view elements.
+      task.transition?.abort()
       for (const target of task.pendingViews) disposeView(target)
       task.pendingViews.clear()
       task.releaseTransition?.()
@@ -902,6 +905,10 @@ export class Zumly {
       const transitionSpec = reducedMotion
         ? { ...spec, duration: '0s', currentStage: { ...spec.currentStage, stagger: 0 } }
         : spec
+      if (task && !reducedMotion) {
+        task.transition = new AbortController()
+        transitionSpec.signal = task.transition.signal
+      }
       // Long or staggered transitions must not trip the safety reset mid-animation.
       const stagger = transitionSpec.currentStage?.stagger || 0
       this._setBlockEvents(parseDurationMs(transitionSpec.duration) + stagger * 2)

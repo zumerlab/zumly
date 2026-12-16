@@ -31,7 +31,8 @@ export interface FinishGuard {
  */
 export function createFinishGuard(
   cleanup: () => void,
-  timeoutMs: number
+  timeoutMs: number,
+  signal?: AbortSignal
 ): FinishGuard
 export function identityMatrix(): MatrixComponents
 export function parseMatrixString(mStr: string): MatrixComponents

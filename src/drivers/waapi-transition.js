@@ -20,9 +20,9 @@ import {
 export { parseDurationMs }
 
 export function runTransition (spec, onComplete) {
-  const { type, currentView, previousView, lastView, currentStage, duration, ease, canvas } = spec
+  const { type, currentView, previousView, lastView, currentStage, duration, ease, canvas, signal } = spec
 
-  if (!currentView || !previousView || !currentStage) {
+  if (spec.signal?.aborted || !currentView || !previousView || !currentStage) {
     onComplete()
     return
   }
@@ -35,12 +35,12 @@ export function runTransition (spec, onComplete) {
   }
 
   if (type === 'zoomIn') {
-    runZoomIn(currentView, previousView, lastView, currentStage, durationMs, ease, onComplete)
+    runZoomIn(currentView, previousView, lastView, currentStage, durationMs, ease, onComplete, signal)
     return
   }
 
   if (type === 'zoomOut') {
-    runZoomOut(currentView, previousView, lastView, currentStage, durationMs, ease, canvas, onComplete)
+    runZoomOut(currentView, previousView, lastView, currentStage, durationMs, ease, canvas, onComplete, signal)
     return
   }
 
@@ -49,7 +49,7 @@ export function runTransition (spec, onComplete) {
 
 // ─── Zoom In ─────────────────────────────────────────────────────────
 
-function runZoomIn (currentView, previousView, lastView, currentStage, durationMs, ease, onComplete) {
+function runZoomIn (currentView, previousView, lastView, currentStage, durationMs, ease, onComplete, signal) {
   showViews(currentView, previousView, lastView)
 
   const v0 = currentStage.views[0]
@@ -93,14 +93,14 @@ function runZoomIn (currentView, previousView, lastView, currentStage, durationM
       if (lastView) applyZoomInEndState(lastView, currentStage)
     } catch (e) { /* DOM cleanup should not block onComplete */ }
     onComplete()
-  }, durationMs + maxDelay + SAFETY_BUFFER_MS)
+  }, durationMs + maxDelay + SAFETY_BUFFER_MS, signal)
 
   Promise.all(anims.map(a => a.finished)).then(finish).catch(finish)
 }
 
 // ─── Zoom Out ────────────────────────────────────────────────────────
 
-function runZoomOut (currentView, previousView, lastView, currentStage, durationMs, ease, canvas, onComplete) {
+function runZoomOut (currentView, previousView, lastView, currentStage, durationMs, ease, canvas, onComplete, signal) {
   const v0 = currentStage.views[0]
   const v1 = currentStage.views[1]
   const v2 = lastView && currentStage.views[2] ? currentStage.views[2] : null
@@ -150,7 +150,7 @@ function runZoomOut (currentView, previousView, lastView, currentStage, duration
       if (lastView && to2) applyZoomOutLastState(lastView, to2)
     } catch (e) { /* DOM cleanup should not block onComplete */ }
     onComplete()
-  }, durationMs + maxDelay + SAFETY_BUFFER_MS)
+  }, durationMs + maxDelay + SAFETY_BUFFER_MS, signal)
 
   Promise.all(anims.map(a => a.finished)).then(finish).catch(finish)
 }
@@ -224,7 +224,7 @@ function runLateralAnimated (spec, durationMs, ease, onComplete) {
       removeViewFromCanvas(outgoingView, canvas)
     }
     onComplete()
-  }, durationMs + SAFETY_BUFFER_MS)
+  }, durationMs + SAFETY_BUFFER_MS, spec.signal)
 
   Promise.all(anims.map(a => a.finished)).then(finish).catch(finish)
 }

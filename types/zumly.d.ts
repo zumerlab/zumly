@@ -45,6 +45,8 @@ export type DriverName = 'css' | 'waapi' | 'none' | 'anime' | 'gsap' | 'motion'
 
 /** Transition spec passed to custom driver functions. */
 export interface TransitionSpec {
+  /** Aborted if the instance is destroyed during this transition. */
+  signal?: AbortSignal
   type: 'zoomIn' | 'zoomOut' | 'lateral'
   currentView: HTMLElement
   previousView: HTMLElement
