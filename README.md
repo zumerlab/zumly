@@ -293,6 +293,17 @@ labels: { back: 'Volver a {title}', goTo: view => `Ir a ${view.title}`, prev: fa
 
 A swipe to the left zooms out, except when it starts on a text field, a slider, an element that scrolls horizontally, or inside an element with `data-no-swipe`. While there is a view to go back to, a touch in the 16px at either side of the screen belongs to Zumly instead of the browser's own swipe (Safari on iOS), unless it lands on a link or a control, and a swipe to the right from the left edge zooms out too. `inputs.touch: false` leaves those edges to the browser. Use `data-no-swipe` on your own drag areas (a knob, a carousel). `inputs: { wheel: false, touch: false, keyboard: false, click: false }` turns an input off, and `inputs: { pinch: true }` adds closing two fingers to zoom out.
 
+An interactive map, camera or chart can keep its own arrow keys, wheel, swipe and pinch gestures. Put `data-z-interactive` on the widget. A trigger inside still opens a view.
+
+```html
+<div data-z-interactive>
+  <canvas tabindex="0" aria-label="Map"></canvas>
+  <button type="button" class="zoom-me" data-to="station">Station details</button>
+</div>
+```
+
+Interactive Orbit cameras already carry `data-orbit-interactive` and receive the same treatment. Use `data-no-swipe` for a widget that only needs horizontal drags. Keep the back button available when an interactive area fills the view.
+
 By default a gesture fires the whole zoom-out at once. With `gestures: { follow: true }`, the trackpad, a swipe and a pinch move it as they go: the current view shrinks toward its trigger (rounding to its shape) while the one behind loses its blur. Releasing past `threshold` (default `0.5`) or flicking finishes it; otherwise everything returns. A mouse wheel notch still zooms out at once. `zoomOutProgress` reports the progress, so your own back button can follow along:
 
 ```js
@@ -435,6 +446,7 @@ The router writes the path to the hash as a zoom-in or a move to a sibling start
 | Zooms land displaced after a while | Something scrolled the canvas or an ancestor. Use `overflow: clip` on those containers. |
 | "unknown option 'x' is ignored" | A misspelled option; the message suggests the right one. |
 | A view looks stale after zooming out | Views behind are not rendered again. Repaint in `onActivate`. |
+| Using arrows or scrolling over a map zooms out | Use `data-z-interactive` to keep those gestures inside the widget. |
 | A slider or carousel zooms out when dragged | Add `data-no-swipe` to it, or turn off `inputs.touch`. |
 | The anime, gsap or motion driver does not animate | The library is not loaded as a global. Load it before Zumly, or pass it with `animeDriver(anime)`, `gsapDriver(gsap)` or `motionDriver({ animate })`. |
 
@@ -442,7 +454,7 @@ The router writes the path to the hash as a zoom-in or a move to a sibling start
 
 ## Accessibility
 
-Triggers are keyboard reachable. Background views are `inert` and hidden from assistive technology. After each navigation, focus moves to the first control of the new view. With `prefers-reduced-motion: reduce`, transitions are instant. If you build custom controls, give them labels and keyboard behavior.
+Triggers are keyboard reachable. Background views are `inert` and hidden from assistive technology. Entering a view focuses its first usable control. Zooming out returns focus to the opening trigger in the destination view, including after a sibling move. If that trigger is gone or unavailable, focus moves to the first usable control or to the view itself. With `prefers-reduced-motion: reduce`, transitions are instant. If you build custom controls, give them labels and keyboard behavior.
 
 ## Options
 

@@ -317,6 +317,27 @@ const views = {
     </section>
 
     <section>
+      <h2>Camera controls and navigation</h2>
+      <p>Orbit rotates and scales one scene. Zumly takes you to another view. In builds
+        with <code>o-camera</code>, an active camera sets <code>data-orbit-interactive</code>
+        automatically. Zumly leaves its arrow keys, wheel, swipes and pinch gestures alone.
+        A button inside a satellite can still open a detail view.</p>
+<pre><code>&lt;div class="bigbang" o-camera o-pitch="25" aria-label="Sky"&gt;
+  &lt;div class="gravity-spot depth"&gt;
+    &lt;div class="orbit-8"&gt;
+      &lt;div class="satellite orbit-billboard"&gt;
+        &lt;div class="capsule"&gt;
+          &lt;button type="button" class="zoom-me" data-to="planet"&gt;Planet&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      <p>Register <code>planet</code> in the Zumly view map. Drag the sky to rotate it,
+        open the planet and go back. The camera keeps its orientation while mounted.
+        Focus returns to the planet button. A custom viewer can opt in with
+        <code>data-z-interactive</code> on its container.</p>
+
       <h2>Touch and gestures</h2>
       <p>
         A swipe to the left zooms out. Knobs, dials you drag and rings you spin need that gesture

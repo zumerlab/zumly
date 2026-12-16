@@ -210,6 +210,8 @@ Kitchen and bedroom are siblings: the sibling bar, a click on the other door (vi
 | `data-title` | Name of its sibling dot, when triggers share a view. |
 | any other `data-*` | Reaches the view as `props` and identifies the sibling. |
 
+Mark a custom camera, map or chart with `data-z-interactive` to preserve its arrow keys, wheel, swipes and pinches. Interactive Orbit cameras supply `data-orbit-interactive` automatically. Explicit `.zoom-me[data-to]` triggers inside the widget still open views. Keep a reachable back control. On zoom-out, Zumly tries to focus the opening trigger before falling back to the first available control or view.
+
 On other elements: `data-title` on a view root names the view; `data-no-swipe` on a slider or drag area stops swipes there from zooming out; `data-rasterize="true|false"` on a view root with `rasterize`.
 
 ## Transition drivers
