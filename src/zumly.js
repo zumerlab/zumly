@@ -27,7 +27,7 @@ import { createWebGL } from './webgl.js'
 import { hideViewContent, showViewContent, restoreViewContent } from './view-visibility.js'
 import { disposeView, activateView } from './view-lifecycle.js'
 import { ViewAccessibility, isNativeControl, isEditable } from './view-accessibility.js'
-import { activationTrigger, fromNestedCanvas, isLocalInput, modifiedLink } from './input-ownership.js'
+import { activationTrigger, fromNestedCanvas, isLocalInput, modifiedLink, ownsPinch } from './input-ownership.js'
 import { unknownViewMessage } from './diagnostics.js'
 import { identityParams, viewKey, parseViewKey } from './view-identity.js'
 
@@ -3029,19 +3029,25 @@ export class Zumly {
   }
 
   onTouchStart (event) {
-    if (this._destroyed || fromNestedCanvas(event, this.canvas)) return
+    if (this._destroyed) return
+    const count = event.touches?.length ?? 1
+    const nested = fromNestedCanvas(event, this.canvas)
+    if (count === 1) {
+      if (nested) return
+      // The last finger of a mixed gesture may have lifted on another canvas.
+      this._pinchTail = false
+    }
     const local = isLocalInput(event.target, this.canvas)
-    // A second finger can land on the background while the first still
-    // belongs to a camera or another canvas. Inspect both starting targets.
-    const localGesture = event.touches?.length > 1 && (local || Array.from(event.touches)
-      .some(touch => isLocalInput(touch.target, this.canvas) || fromNestedCanvas(touch, this.canvas)))
-    if (event.defaultPrevented || localGesture) {
-      // Ignore the remaining finger lifts as well. Neither is a fresh tap.
+    // Both fingers must belong to this canvas. Once a swipe is following
+    // the finger, settle it before discarding its owner.
+    const canPinch = count === 2 && this.inputs.pinch && !nested && !local &&
+      !this._pinchTail && this._scrub?.source !== 'swipe' && ownsPinch(event, this.canvas)
+    if (event.defaultPrevented || (count > 1 && !canPinch)) {
       this._onTouchCancel()
       this._pinchTail = true
       return
     }
-    if (this.inputs.pinch && event.touches?.length === 2) {
+    if (canPinch) {
       // A second finger turns the touch into a pinch: no tap, no swipe.
       this._pinch = { distance: touchDistance(event.touches), ratio: 1 }
       this._swipe = null

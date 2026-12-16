@@ -185,6 +185,24 @@ describe('gestures.follow', () => {
 describe('inputs.pinch', () => {
   beforeEach(() => { document.body.innerHTML = '' })
 
+  it('releases a followed swipe when a second finger joins mid-drag', async () => {
+    const app = await atDetail({ inputs: { pinch: true } })
+    try {
+      touch(app, 'touchstart', [[400, 120]])
+      touch(app, 'touchmove', [[340, 120]])
+      expect(app._scrub?.source).toBe('swipe')
+      touch(app, 'touchstart', [[340, 120], [520, 120]])
+      touch(app, 'touchmove', [[340, 120], [492, 120]])
+      touch(app, 'touchend', [[340, 120], [492, 120]])
+      await until(() => expect(app.blockEvents).toBe(false))
+      expect(app.getCurrentViewName()).toBe('detail')
+      await app.back()
+      expect(app.getCurrentViewName()).toBe('home')
+    } finally {
+      app.destroy()
+    }
+  })
+
   it('is off by default', async () => {
     const app = await atDetail({ gestures: undefined })
     touch(app, 'touchstart', [[300, 300], [500, 300]])

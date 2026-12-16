@@ -1,4 +1,4 @@
-import { isNativeControl } from './view-accessibility.js'
+import { isEditable, isNativeControl } from './view-accessibility.js'
 
 // A local widget owns its continuous input. Explicit Zumly triggers inside
 // the widget can still open a view with a click, a tap or the keyboard.
@@ -15,6 +15,15 @@ export function fromNestedCanvas (event, canvas) {
   const owner = event.composedPath?.().find(node => node.classList?.contains('zumly-canvas')) ??
     event.target?.closest?.('.zumly-canvas')
   return !!owner && owner !== canvas
+}
+
+// Touch lists can include contacts from elsewhere on the page.
+export function ownsPinch (event, canvas) {
+  return Array.from(event.touches).every(touch => {
+    const target = touch.target ?? event.target
+    return canvas.contains(target) && !fromNestedCanvas(touch, canvas) &&
+      !isLocalInput(target, canvas) && !isEditable(target)
+  })
 }
 
 export function modifiedLink (event) {

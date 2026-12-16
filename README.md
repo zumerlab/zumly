@@ -304,6 +304,8 @@ An interactive map, camera or chart can keep its own arrow keys, wheel, swipe an
 
 Interactive Orbit cameras already carry `data-orbit-interactive` and receive the same treatment. Use `data-no-swipe` for a widget that only needs horizontal drags. Keep the back button available when an interactive area fills the view.
 
+For a pinch to zoom out, both fingers must start in the same canvas, outside interactive widgets and editable fields. Adding a finger during a swipe that is already moving the view cancels the swipe and restores the view. Lift both fingers to start a new gesture.
+
 By default a gesture fires the whole zoom-out at once. With `gestures: { follow: true }`, the trackpad, a swipe and a pinch move it as they go: the current view shrinks toward its trigger (rounding to its shape) while the one behind loses its blur. Releasing past `threshold` (default `0.5`) or flicking finishes it; otherwise everything returns. A mouse wheel notch still zooms out at once. `zoomOutProgress` reports the progress, so your own back button can follow along:
 
 ```js

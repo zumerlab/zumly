@@ -81,18 +81,38 @@ it.each(['data-orbit-interactive', 'data-z-interactive'])('leaves arrows, wheel 
   expect(out).not.toHaveBeenCalled()
 })
 
-it('keeps a pinch local when only the first finger starts on a camera', async () => {
-  const camera = detail.querySelector('[data-orbit-interactive]')
+it.each(['[data-orbit-interactive]', 'input', 'select'])('keeps a pinch local when the first finger starts on %s', async selector => {
+  const control = detail.querySelector(selector)
   const background = detail.querySelector('p')
   const out = vi.spyOn(app, 'zoomOut')
-  touch(camera, 'touchstart', 100)
-  dispatchTouch(background, 'touchstart', [[100, 50, camera], [200, 50]])
-  dispatchTouch(background, 'touchmove', [[100, 50, camera], [145, 50]])
+  touch(control, 'touchstart', 100)
+  dispatchTouch(background, 'touchstart', [[100, 50, control], [200, 50]])
+  dispatchTouch(background, 'touchmove', [[100, 50, control], [145, 50]])
   touch(background, 'touchend', 100, 145)
   expect(out).not.toHaveBeenCalled()
   expect(app.getCurrentViewName()).toBe('detail')
   pinch(background)
   await expect.poll(() => app.getCurrentViewName()).toBe('home')
+})
+
+it.each([true, false])('ignores contacts split between canvases and accepts the next tap (outer first: %s)', async outerFirst => {
+  const inner = document.createElement('div')
+  inner.className = 'zumly-canvas'
+  detail.append(inner)
+  const background = detail.querySelector('p')
+  const trigger = detail.querySelector('[data-z-interactive] button')
+  const out = vi.spyOn(app, 'zoomOut').mockResolvedValue()
+  const first = outerFirst ? background : inner
+  const second = outerFirst ? inner : background
+  touch(first, 'touchstart', 180)
+  dispatchTouch(second, 'touchstart', [[180, 50, first], [230, 50]])
+  // The final lift belongs to the inner canvas, out of reach of the outer one.
+  app.onTouchEnd({ target: background, touches: [{ target: inner }], changedTouches: [{ screenX: 90, screenY: 50 }] })
+  touch(inner, 'touchend', 230)
+  expect(out).not.toHaveBeenCalled()
+  touch(trigger, 'touchstart', 80)
+  touch(trigger, 'touchend', 80)
+  await expect.poll(() => app.getCurrentViewName()).toBe('next')
 })
 
 it('leaves a canceled wheel and an editable control alone', () => {
