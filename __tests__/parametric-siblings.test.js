@@ -59,6 +59,7 @@ describe('view identity helpers', () => {
   it('keeps data params and leaves out Zumly attributes, empty and non-scalar values', () => {
     expect(identityParams({ to: 'room', id: 'kitchen', title: 'Kitchen', withDuration: '1s', sibling: 'true', hideTrigger: '', v1a2b: '', item: { a: 1 } })).toEqual({ id: 'kitchen' })
     expect(identityParams({ to: 'room' })).toBe(null)
+    expect(identityParams({ to: 'room', zInteractive: 'true', orbitInteractive: 'true', noSwipe: 'true' })).toBe(null)
     expect(identityParams({ id: 3, open: true })).toEqual({ id: '3', open: 'true' })
   })
 
