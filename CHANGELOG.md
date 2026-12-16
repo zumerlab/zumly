@@ -2,6 +2,45 @@
 
 All notable changes to this project will be documented in this file. 
 
+#### [v1.3.0](https://github.com/zumerlab/zumly/compare/v1.2.4...v1.3.0)
+
+> 16 December 2026
+
+**Fixes**
+
+- keep gestures, focus and back controls local to their canvas [`728295e`](https://github.com/zumerlab/zumly/commit/728295e90913af4f6eb58f99f920b70cfe7c1284)
+- restore encoded routes on Back and preserve unrelated hashes [`476c269`](https://github.com/zumerlab/zumly/commit/476c26970cd0649214278b93c64196392af45d5c)
+- return focus to the opening trigger on zoom-out [`1c2a479`](https://github.com/zumerlab/zumly/commit/1c2a4799283fc77e3f69852b8cbf71eb6c6b8ec3)
+- finish pending CSS and WAAPI transitions before remount [`8d0d5f1`](https://github.com/zumerlab/zumly/commit/8d0d5f1eab14abe1997cc5c6e7a92eb374f65d83)
+- respect shadow widgets and ARIA controls inside zoomable cards [`d5bf116`](https://github.com/zumerlab/zumly/commit/d5bf1168f061cf8c9c49dbe13f29388a9dfe93b6)
+- release interrupted swipes and isolate mixed touch gestures [`ac7d499`](https://github.com/zumerlab/zumly/commit/ac7d499bf819dbfb4d460707e03f215f9645b58a)
+- keep focus and keyboard navigation in the active shadow canvas [`1d31572`](https://github.com/zumerlab/zumly/commit/1d31572a4c3f9ea924634e38c9d8d10c7057b640)
+- keep independent canvases alive when a parent unmounts [`1f3b80c`](https://github.com/zumerlab/zumly/commit/1f3b80c03a2cd464f3e3ea48ee6be128c6c35e8c)
+- keep incoming views measurable during rapid navigation [`7cf1ce8`](https://github.com/zumerlab/zumly/commit/7cf1ce8d55ecc8ccfccc5e2216e216a4e674c44a)
+- stop library transitions when a canvas is destroyed [`2300d4c`](https://github.com/zumerlab/zumly/commit/2300d4cb26dd0606b73ca12ba4b74a633c257706)
+- resume route updates after rejected browser history writes [`44c6df7`](https://github.com/zumerlab/zumly/commit/44c6df7ca9a8c8ad3d1e60fd41f115aa591d209b)
+- dispose deferred content when zoom start destroys the view [`8fb1c1c`](https://github.com/zumerlab/zumly/commit/8fb1c1cecbc01d94bac2131b34eb6c44cdb9f59a)
+- exclude gesture attributes from view identity and URL params [`8417678`](https://github.com/zumerlab/zumly/commit/84176782c6f57c392aa3c4abad2bfdd82b6b49c7)
+
+**Docs**
+
+- keep Orbit triggers focused when refreshing a Zumly view [`2ec4e86`](https://github.com/zumerlab/zumly/commit/2ec4e86b55c937ae7cfd94812e408e46b630090e)
+- explain interactive regions, nested navigation and focus with Orbit [`d451d94`](https://github.com/zumerlab/zumly/commit/d451d948bd4d2e4558dd5c6e9056d5f357caee55)
+- clarify gesture ownership and URL encoding [`93efbb2`](https://github.com/zumerlab/zumly/commit/93efbb2eb2a0596008ed257f2a3e45b751ac8d57)
+- install the plugin in one command, and name the versions now published [`40e93c6`](https://github.com/zumerlab/zumly/commit/40e93c69b6e6a3bca02088a0236bfd133d843e58)
+- SnapDOM joins the agent skills [`6e4ee43`](https://github.com/zumerlab/zumly/commit/6e4ee43aeaf45cdfb873db14bf322cda1f41a4fa)
+- drop the never-star line from the agent skill and its page [`00a3f2c`](https://github.com/zumerlab/zumly/commit/00a3f2c9fff42b9ad1c9b18e631c7f7f0d7bfd7d)
+
+**Tests**
+
+- exercise gestures, resize and history reliably across browser engines [`6732c6d`](https://github.com/zumerlab/zumly/commit/6732c6da94505b31bec9baa2e836a814ede6cd3c)
+- avoid redundant history writes in unrelated canvas cases [`294cbbb`](https://github.com/zumerlab/zumly/commit/294cbbbc4a78c2a49a06baadb6a78cf851cbdd34)
+
+**Other**
+
+- Merge pull request #20 from zumerlab/fix/declarative-navigation [`cff8360`](https://github.com/zumerlab/zumly/commit/cff836021dffb6ace35e9148ea2e99b7e7788ff8)
+- zoomIn() with a sibling's trigger in the parent moves to that sibling [`f3c590d`](https://github.com/zumerlab/zumly/commit/f3c590df7bae03a00ff06aa94e670a5f1e8a9570)
+
 #### [v1.2.4](https://github.com/zumerlab/zumly/compare/v1.2.3...v1.2.4)
 
 > 12 November 2026
