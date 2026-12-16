@@ -46,11 +46,15 @@
   content-visibility: auto;
 }
 
+/* An incoming view may be activated and entered again before the next
+   paint. Starting it at auto can leave Firefox reporting zero-size children
+   for that second navigation. Background views keep the auto policy. */
+.z-view.is-new-current-view, .z-view.is-current-view {
+  content-visibility: visible;
+}
+
 .z-view.is-current-view {
   cursor: default;
-  /* Keep the active surface live. Background views retain auto so their
-     offscreen contents can be skipped. */
-  content-visibility: visible;
 }
 
 .z-view.is-previous-view, .z-view.is-last-view, .z-view.has-no-events  {

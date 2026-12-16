@@ -274,7 +274,7 @@
           <span class="api-type">boolean | object</span>
           <span class="api-default">default: true</span>
         </div>
-        <div class="api-desc">Controls the depth navigation UI: a back button shown from depth 1 onwards. Pass <code>false</code> to disable it, or an object to choose its position and style. A view that brings its own <code>.z-depth-nav</code> replaces the built-in one. When the back button and the sibling bar share an edge, the bar moves aside, or above the button when there is no room (<code>--z-nav-shift-x</code> / <code>--z-nav-shift-y</code> on <code>.z-lateral-nav</code>).</div>
+        <div class="api-desc">Controls the depth navigation UI: a back button shown from depth 1 onwards. Pass <code>false</code> to disable it, or an object to choose its position and style. A custom <code>.z-depth-nav</code> replaces the built-in button on the same canvas. Nested instances keep their own controls. When the back button and the sibling bar share an edge, the bar moves aside, or above the button when there is no room (<code>--z-nav-shift-x</code> / <code>--z-nav-shift-y</code> on <code>.z-lateral-nav</code>).</div>
       </div>
 
       <div class="api-entry" id="opt-depthnav-rings">
@@ -305,6 +305,16 @@
           </tbody>
         </table>
       </div>
+
+      <p>Use <code>data-z-interactive</code> on a map, camera or chart to keep arrow keys, wheel,
+        swipe and pinch gestures inside it. An explicit <code>.zoom-me[data-to]</code> trigger inside
+        the widget still opens a view. Use <code>data-no-swipe</code> to reserve only horizontal drags.
+        Zumly leaves modified link clicks and browser zoom shortcuts alone.</p>
+      <p>With <code>inputs.pinch</code> enabled, both fingers must start on the same canvas,
+        outside editable fields and interactive widgets. If a swipe is already moving the view,
+        adding a second finger cancels the swipe. Lift both fingers before starting another gesture.</p>
+      <p>After zooming out, focus returns to the trigger that opens the view you just left.
+        If that trigger cannot receive focus, Zumly tries the first available control and then the view itself.</p>
 
       <div class="api-entry" id="opt-inputs">
         <div class="api-entry-header">

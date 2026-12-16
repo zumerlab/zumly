@@ -216,6 +216,20 @@ describe('gsap driver: lateral', () => {
   })
 })
 
+it.each([
+  ['anime', stop => animeDriver({ animate: () => ({ pause: stop }) })],
+  ['motion', stop => motionDriver({ animate: () => ({ then () {}, stop }) })],
+  ['gsap', stop => gsapDriver({ timeline: () => ({ fromTo () { return this }, kill: stop }) })],
+])('stops a pending %s transition on destroy', async (_, driver) => {
+  const stop = vi.fn()
+  const started = await atA(driver(stop), { duration: '5s' })
+  const leaving = app.goTo('b', { mode: 'lateral' })
+  await vi.waitFor(() => expect(started).toHaveBeenCalledTimes(1))
+  app.destroy()
+  await leaving
+  expect(stop).toHaveBeenCalledTimes(1)
+})
+
 describe('library drivers and reduced motion', () => {
   it.each([
     ['anime', record => animeDriver(animeV4(record))],

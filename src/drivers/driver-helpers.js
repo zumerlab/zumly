@@ -217,6 +217,7 @@ export const SAFETY_BUFFER_MS = 150
  *
  * @param {function} cleanup - The actual cleanup + onComplete work
  * @param {number} timeoutMs - Safety timeout duration
+ * @param {AbortSignal} [signal] - Finish immediately when the owner is destroyed
  * @returns {{ finish: function, extend: function, safetyTimer: number }}
  *
  * @example
@@ -234,25 +235,25 @@ export const SAFETY_BUFFER_MS = 150
  *   // deadline from that moment (styles flush on the next render frame,
  *   // which can lag far behind the JS call on heavy views).
  */
-export function createFinishGuard (cleanup, timeoutMs) {
+export function createFinishGuard (cleanup, timeoutMs, signal) {
   let completed = false
-  let safetyTimer = setTimeout(() => {
-    if (!completed) { completed = true; cleanup() }
-  }, timeoutMs)
+  let safetyTimer = setTimeout(finish, timeoutMs)
+  function finish () {
+    if (completed) return
+    completed = true
+    clearTimeout(safetyTimer)
+    signal?.removeEventListener('abort', finish)
+    cleanup()
+  }
+  if (signal?.aborted) finish()
+  else signal?.addEventListener('abort', finish, { once: true })
 
   return {
-    finish () {
-      if (completed) return
-      completed = true
-      clearTimeout(safetyTimer)
-      cleanup()
-    },
+    finish,
     extend (ms) {
       if (completed) return
       clearTimeout(safetyTimer)
-      safetyTimer = setTimeout(() => {
-        if (!completed) { completed = true; cleanup() }
-      }, ms)
+      safetyTimer = setTimeout(finish, ms)
     },
     safetyTimer
   }

@@ -113,7 +113,35 @@ describe('navigation coordination', () => {
     expect(app.storedViews).toHaveLength(0)
   })
 
-  it.each(['destroy', 'geometry failure'])('disposes detached deferred descendants after %s', async reason => {
+  it.each(['css', 'waapi'])('does not let a late %s transition remove a remounted view', async driver => {
+    const reused = document.createElement('div')
+    const cleanup = vi.fn()
+    const views = {
+      home: view, b: view,
+      a: ({ onCleanup }) => {
+        reused.className = 'z-view'
+        reused.style.cssText = 'width:400px;height:300px'
+        onCleanup(cleanup)
+        return reused
+      },
+    }
+    createApp({ views, transitions: { driver, duration: '100ms' } })
+    await app.init()
+    await app.zoomTo('a')
+    const leaving = app.goTo('b', { mode: 'lateral' })
+    await vi.waitFor(() => expect(app._pendingTransitionComplete).toBeTruthy(), { interval: 5 })
+    app.destroy()
+    await leaving
+    expect(cleanup).toHaveBeenCalledTimes(1)
+    createApp({ views, initialView: 'a' })
+    await app.init()
+    // Both the animation and its safety timeout have had time to finish.
+    await new Promise(resolve => setTimeout(resolve, 450))
+    expect(app.canvas.querySelector('.is-current-view')).toBe(reused)
+    expect(cleanup).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['destroy', 'destroy on zoomInStart', 'geometry failure'])('disposes detached deferred descendants after %s', async reason => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const cleanup = vi.fn()
     const child = document.createElement('span')
@@ -130,6 +158,8 @@ describe('navigation coordination', () => {
         if (app.canvas.querySelector('[data-view-name="a"]')) app.destroy()
       })
       observer.observe(app.canvas, { childList: true })
+    } else if (reason === 'destroy on zoomInStart') {
+      app.on('zoomInStart', () => app.destroy())
     } else {
       vi.spyOn(app.canvas.querySelector('.is-current-view'), 'getBoundingClientRect')
         .mockImplementation(() => { throw new Error('geometry failure') })

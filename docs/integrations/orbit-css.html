@@ -148,8 +148,8 @@
     <section>
       <h2>How they divide the work</h2>
       <p>
-        Neither library knows about the other, and no glue code is needed. Orbit lays out and draws
-        what is inside a view. Zumly moves between views.
+        Orbit lays out and draws what is inside a view. Zumly moves between views
+        and leaves camera gestures to Orbit.
       </p>
       <table>
         <thead><tr><th>Who</th><th>Does</th></tr></thead>
@@ -261,35 +261,34 @@ app.init()</pre>
     <section>
       <h2>State and repainting</h2>
       <p>
-        Views behind the current one stay in the DOM and are not rendered again. If a value changes
-        while the user is in a detail view, the gauge in the parent still shows the old value when they
-        come back. Keep the values outside the views and repaint when a view becomes current again:
+        When a user returns from a detail view, Zumly reuses the parent view. Keep the values
+        outside the views and update the gauge and its label in <code>onActivate</code>.
+        Keeping the original trigger lets Zumly return keyboard focus to it.
       </p>
       <pre>const state = { battery: 72 }
 
 const views = {
   car: ({ target, onActivate }) =&gt; {
-    target.className = 'z-view dial'   // target is the view; paint() fills its content
+    target.className = 'z-view dial'
+    target.innerHTML = `
+      &lt;div class="bigbang"&gt;&lt;div class="gravity-spot"&gt;
+        &lt;div class="orbit-10" style="--o-size-ratio: 2"&gt;
+          &lt;o-progress shape="rounded"&gt;&lt;/o-progress&gt;
+        &lt;/div&gt;
+        &lt;div class="orbit-0" style="--o-size-ratio: 6"&gt;&lt;div class="satellite at-center"&gt;
+          &lt;div class="capsule zoom-me" data-to="battery"&gt;&lt;/div&gt;
+        &lt;/div&gt;&lt;/div&gt;
+      &lt;/div&gt;&lt;/div&gt;`
     const paint = () =&gt; {
-      target.innerHTML = `
-        &lt;div class="bigbang"&gt;&lt;div class="gravity-spot"&gt;
-          &lt;div class="orbit-10" style="--o-size-ratio: 2"&gt;
-            &lt;o-progress value="${state.battery}" shape="rounded"&gt;&lt;/o-progress&gt;
-          &lt;/div&gt;
-          &lt;div class="orbit-0" style="--o-size-ratio: 6"&gt;&lt;div class="satellite at-center"&gt;
-            &lt;div class="capsule zoom-me" data-to="battery"&gt;${state.battery}%&lt;/div&gt;
-          &lt;/div&gt;&lt;/div&gt;
-        &lt;/div&gt;&lt;/div&gt;`
+      target.querySelector('o-progress').setAttribute('value', state.battery)
+      target.querySelector('.zoom-me').textContent = state.battery + '%'
     }
     paint()
     onActivate(paint)
   },
   battery: ({ target }) =&gt; { /* a slider that writes state.battery */ }
 }</pre>
-      <p>
-        To update only the value, change the attribute instead of the markup:
-        <code>target.querySelector('o-progress').setAttribute('value', state.battery)</code>. Orbit redraws it.
-      </p>
+      <p>Orbit redraws the gauge when its <code>value</code> changes.</p>
       <p>
         To open a view from code, for example when an alert arrives, call <code>app.zoomIn(element)</code>
         with the satellite: the view opens from it. <code>app.zoomTo(name)</code> opens from the center
@@ -317,6 +316,30 @@ const views = {
     </section>
 
     <section>
+      <h2>Camera controls and navigation</h2>
+      <p>Orbit rotates and scales one scene. Zumly takes you to another view. In builds
+        with <code>o-camera</code>, an active camera sets <code>data-orbit-interactive</code>
+        automatically. Zumly leaves its arrow keys, wheel, swipes and pinch gestures alone.
+        A button inside a satellite can still open a detail view.</p>
+<pre><code>&lt;div class="bigbang" o-camera o-pitch="25" aria-label="Sky"&gt;
+  &lt;div class="gravity-spot depth"&gt;
+    &lt;div class="orbit-8"&gt;
+      &lt;div class="satellite orbit-billboard"&gt;
+        &lt;div class="capsule"&gt;
+          &lt;button type="button" class="zoom-me" data-to="planet"&gt;Planet&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+      <p>Register <code>planet</code> in the Zumly view map. Drag the sky to rotate it,
+        open the planet and go back. The camera keeps its orientation while mounted.
+        Focus returns to the planet button. A custom viewer can opt in with
+        <code>data-z-interactive</code> on its container.</p>
+      <p>If one finger starts on the camera and the other lands on the background,
+        Zumly stays in the current view. This also works inside an open shadow root.
+        For a closed shadow root, put <code>data-z-interactive</code> on the host.</p>
+
       <h2>Touch and gestures</h2>
       <p>
         A swipe to the left zooms out. Knobs, dials you drag and rings you spin need that gesture

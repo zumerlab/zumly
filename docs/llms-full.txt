@@ -274,7 +274,7 @@ Declared sibling order for lateral navigation. Takes precedence over inferring o
 
 #### `depthNav`
 
-Depth navigation is the back button. It only appears when depth > 0 (i.e., you've zoomed in at least once). If the current view already contains a `.z-depth-nav` (e.g., from a nested Zumly instance, or a back button of your own), the built-in one is suppressed.
+The back button appears after the first zoom in. A custom `.z-depth-nav` in the current view replaces the built-in button for that canvas. Each nested Zumly instance keeps its own navigation. Set `depthNav: false` on the parent if only the inner button should appear.
 
 Styles:
 - `'button'` (default): a dot in its ring (the sibling bar keeps the chevrons).
@@ -650,7 +650,9 @@ From code: `goTo('room', { mode: 'lateral', props: { id: 'bedroom' } })`. Plain 
 | ArrowLeft / ArrowDown | Zoom out | `inputs.keyboard` |
 | Wheel scroll down | Zoom out; trackpad scrolling follows with `gestures.follow` | `inputs.wheel` |
 
-Wheel events inside scrollable containers are not intercepted.
+Wheel events remain local when a container has room to scroll in that direction. Zumly also respects canceled wheel events, editable controls and browser zoom shortcuts.
+
+Use `data-z-interactive` on a widget to reserve arrow keys, wheel, swipes and pinches. Explicit `.zoom-me[data-to]` triggers inside still navigate. Interactive Orbit cameras set `data-orbit-interactive` automatically, which has the same effect.
 
 ---
 
@@ -1087,7 +1089,7 @@ Zumly includes built-in accessibility support:
 - Canvas gets `role="application"`, `aria-roledescription="zoomable interface"`, `aria-live="polite"`, `tabindex="0"`
 - Each view gets `aria-label="View: {viewName}"` (unless already set)
 - Navigation buttons have `aria-label` attributes
-- Focus is managed after transitions: moves to first focusable element in current view, or the view itself
+- A zoom-out restores the opening trigger in the destination when possible. Otherwise focus goes to the first usable control or the view itself.
 - Keyboard navigation: Enter/Space activate triggers; ArrowLeft/ArrowDown zoom out outside text fields and editable controls
 - Generic triggers receive tabindex; native controls retain their semantics and navigation buttons use click activation
 - Background views are inert and aria-hidden until active again

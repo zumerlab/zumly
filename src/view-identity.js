@@ -5,7 +5,7 @@
  */
 
 /** Zumly's own data attributes on a trigger: they never tell views apart. */
-const RESERVED = new Set(['to', 'sibling', 'title', 'deferred', 'hideTrigger', 'noSwipe'])
+const RESERVED = new Set(['to', 'sibling', 'title', 'deferred', 'hideTrigger', 'noSwipe', 'zInteractive', 'orbitInteractive'])
 
 /**
  * The params that identify a view, from a trigger's dataset or from the props

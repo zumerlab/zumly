@@ -71,7 +71,7 @@ describe('navigation work and rendering policy', () => {
       await app.zoomOut()
       expect(app.canvas.querySelector('.is-current-view')).toBe(a)
       expect(input.value).toBe('edited')
-      expect(document.activeElement).toBe(input)
+      expect(document.activeElement).toBe(a.querySelector('.zoom-me'))
       expect(a.style.getPropertyPriority('content-visibility')).toBe('important')
       await app.zoomOut()
       expect(getComputedStyle(home).contentVisibility).toBe('visible')

@@ -3,6 +3,7 @@
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { Zumly } from '../src/zumly.js'
+import { dispatchTouch } from './touch.js'
 
 const views = {
   home: `<div class="z-view" style="width:400px;height:300px">
@@ -38,17 +39,7 @@ const wheel = (app, deltaY) => app.canvas.dispatchEvent(new WheelEvent('wheel', 
 const until = (fn, timeout = 2000) => vi.waitFor(fn, { timeout, interval: 10 })
 
 function touch (app, type, points) {
-  const target = app.canvas.querySelector('.is-current-view') || app.canvas
-  const touches = points.map(([x, y], identifier) => new Touch({ identifier, target, screenX: x, screenY: y, clientX: x, clientY: y }))
-  const event = new TouchEvent(type, {
-    bubbles: true,
-    cancelable: true,
-    touches: type === 'touchend' ? [] : touches,
-    targetTouches: type === 'touchend' ? [] : touches,
-    changedTouches: touches
-  })
-  target.dispatchEvent(event)
-  return event
+  return dispatchTouch(app.canvas.querySelector('.is-current-view') || app.canvas, type, points)
 }
 
 describe('gestures.follow', () => {
@@ -194,6 +185,24 @@ describe('gestures.follow', () => {
 describe('inputs.pinch', () => {
   beforeEach(() => { document.body.innerHTML = '' })
 
+  it('releases a followed swipe when a second finger joins mid-drag', async () => {
+    const app = await atDetail({ inputs: { pinch: true } })
+    try {
+      touch(app, 'touchstart', [[400, 120]])
+      touch(app, 'touchmove', [[340, 120]])
+      expect(app._scrub?.source).toBe('swipe')
+      touch(app, 'touchstart', [[340, 120], [520, 120]])
+      touch(app, 'touchmove', [[340, 120], [492, 120]])
+      touch(app, 'touchend', [[340, 120], [492, 120]])
+      await until(() => expect(app.blockEvents).toBe(false))
+      expect(app.getCurrentViewName()).toBe('detail')
+      await app.back()
+      expect(app.getCurrentViewName()).toBe('home')
+    } finally {
+      app.destroy()
+    }
+  })
+
   it('is off by default', async () => {
     const app = await atDetail({ gestures: undefined })
     touch(app, 'touchstart', [[300, 300], [500, 300]])
@@ -302,10 +311,7 @@ describe('lateralNav.swipe', () => {
     const views = { ...siblingViews, b: '<div class="z-view" style="width:400px;height:300px"><div data-no-swipe style="position:absolute;inset:0"></div></div>' }
     const app = await atSibling({ views, lateralNav: { swipe: true } })
     const area = app.canvas.querySelector('[data-no-swipe]')
-    const at = (type, x) => {
-      const t = new Touch({ identifier: 0, target: area, screenX: x, screenY: 300, clientX: x, clientY: 300 })
-      area.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [t], changedTouches: [t] }))
-    }
+    const at = (type, x) => dispatchTouch(area, type, [[x, 300]])
     at('touchstart', 600); at('touchmove', 500); at('touchend', 400)
     await new Promise(r => setTimeout(r, 30))
     expect(app.getCurrentViewName()).toBe('b')
@@ -350,9 +356,7 @@ describe('swipe from a screen edge', () => {
     const detail = '<div class="z-view" style="width:400px;height:300px"><button style="position:absolute;inset:0">ok</button></div>'
     const app = await atDetail({ views: { ...views, detail } })
     const button = app.canvas.querySelector('button')
-    const t = new Touch({ identifier: 0, target: button, screenX: 5, screenY: 300, clientX: 5, clientY: 300 })
-    const event = new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [t], changedTouches: [t] })
-    button.dispatchEvent(event)
+    const event = dispatchTouch(button, 'touchstart', [[5, 300]])
     expect(event.defaultPrevented).toBe(false)
     app.destroy()
   })

@@ -169,6 +169,7 @@ await app.back()</code></pre>
       <p><code>viewChanged</code> fires after every navigation, including the first render. There are also <code>beforeZoomIn</code>, <code>afterZoomOut</code>, <code>afterLateral</code> and others; the <a href="../api.html#events">API reference</a> lists them all.</p>
       <h2>Router</h2>
       <p><code>app.use(Zumly.Router)</code> writes the path to the hash (<code>#/home/settings/profile</code>) and makes the browser back button go back. A view opened from a trigger with data keeps it in the path: <code>#/house/room?id=kitchen</code>. Opening a deep URL directly is not supported: a zoom needs the trigger it comes from.</p>
+      <p>Use the original view name in <code>data-to</code>. The router encodes each name in the URL, so <code>Floor 2</code> becomes <code>Floor%202</code> and a slash inside a name becomes <code>%2F</code>. Gesture settings such as <code>data-z-interactive</code> stay out of the URL.</p>
       <div class="tip"><img src="../fish-160.png" alt="" width="44" height="44"><div><p>With a bundler there is no global <code>Zumly</code>: <code>import { ZumlyRouter } from 'zumly'</code> and <code>app.use(ZumlyRouter)</code>.</p></div></div>
     </section>
 

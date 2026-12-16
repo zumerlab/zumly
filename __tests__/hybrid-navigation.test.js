@@ -169,7 +169,7 @@ function structural () {
 
 async function chaos (seed, cfg, steps = 60) {
   document.body.innerHTML = `<div id="cv" class="zumly-canvas" style="position:fixed;left:${L}px;top:${T}px;width:${W}px;height:${H}px"></div>`
-  history.pushState(null, '', '#start')
+  if (cfg.router) history.pushState(null, '', '#start')
   app = new Zumly({ mount: '#cv', initialView: 'home', views: cfg.sized ? sizedViews(seed) : views,
     transitions: { driver: cfg.driver, duration: '60ms', ease: 'linear', effects: ['none', 'none'] },
     lateralNav: { mode: 'always', keepAlive: cfg.keepAlive ?? false }, inputs: { wheel: false } })

@@ -56,6 +56,7 @@ Your `runTransition(spec, onComplete)` receives a spec with everything needed:
 | `lastView` | `HTMLElement \| null` | Grandparent view (null at depth ≤ 2) |
 | `currentStage` | `object` | Snapshot with computed states (see below) |
 | `duration` | `string` | e.g. `'500ms'`, `'1s'` |
+| `signal` | `AbortSignal` (optional) | Aborts on destroy. Pass it as the third argument to `createFinishGuard` to run cleanup before a view can be mounted again. |
 | `ease` | `string` | CSS easing, e.g. `'ease-in-out'` |
 | `canvas` | `HTMLElement` | The canvas container (zoom-out and lateral only) |
 

@@ -42,6 +42,17 @@ async function zoomThrough (...names) {
 const role = name => app.canvas.querySelector(`.is-${name}-view`)
 const filterOf = name => getComputedStyle(role(name)).filter
 
+it('can measure the next trigger immediately after an instant transition', async () => {
+  await createApp('none')
+  for (const name of ['a', 'b', 'c']) {
+    const button = role('current').querySelector('.zoom-me')
+    expect(button.getBoundingClientRect().width).toBe(80)
+    await app.zoomIn(button)
+    expect(app.getCurrentViewName()).toBe(name)
+    expect(app.storedViews.at(-1).scale).toBe(5)
+  }
+})
+
 it.each(['none', 'css', 'waapi'])('keeps background effects after zoom-out with the %s driver', async driver => {
   await createApp(driver)
   await zoomThrough('a', 'b', 'c')

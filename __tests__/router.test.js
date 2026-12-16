@@ -1,7 +1,7 @@
 /**
  * Tests for the hash router plugin (src/plugins/router.js).
  */
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterAll, vi } from 'vitest'
 import { Zumly } from '../src/zumly.js'
 import { ZumlyRouter } from '../src/plugins/router.js'
 import { getDriver } from '../src/drivers/index.js'
@@ -21,16 +21,21 @@ function createApp (opts = {}) {
 }
 
 describe('ZumlyRouter plugin', () => {
+  // WebKit limits history writes across the test runner's frames. The router
+  // sets its own starting URL. Only the installation tests need an empty hash.
+  const initialURL = window.location.href
+  const initialState = window.history.state
+
   beforeEach(() => {
     document.body.innerHTML = '<div class="canvas zumly-canvas"></div>'
-    window.history.replaceState(null, '', '#')
   })
 
-  afterEach(() => {
-    window.history.replaceState(null, '', '#')
+  afterAll(() => {
+    window.history.replaceState(initialState, '', initialURL)
   })
 
   it('sets the initial hash on init()', async () => {
+    if (window.location.hash) window.history.replaceState(null, '', '#')
     const app = createApp()
     app.use(ZumlyRouter)
     await app.init()
@@ -49,6 +54,26 @@ describe('ZumlyRouter plugin', () => {
     app.zoomOut()
     expect(window.location.hash).toBe('#/home')
     app.destroy()
+  })
+
+  it('resumes syncing after the browser temporarily rejects history writes', async () => {
+    const app = createApp()
+    app.use(ZumlyRouter)
+    await app.init()
+    const reject = () => { throw new DOMException('History write limit', 'SecurityError') }
+    const push = vi.spyOn(window.history, 'pushState').mockImplementationOnce(reject)
+    const replace = vi.spyOn(window.history, 'replaceState').mockImplementationOnce(reject)
+    try {
+      await app.zoomTo('detail')
+      expect(push).toHaveBeenCalled()
+      expect(window.location.hash).toBe('#/home')
+      await app.zoomTo('other')
+      expect(window.location.hash).toBe('#/home/detail/other')
+    } finally {
+      push.mockRestore()
+      replace.mockRestore()
+      app.destroy()
+    }
   })
 
   it('updates the hash on lateral navigation', async () => {
@@ -71,6 +96,82 @@ describe('ZumlyRouter plugin', () => {
     app.destroy()
   })
 
+  it('returns to a sibling with an encoded name and params on browser back', async () => {
+    const name = 'habitación A/B'
+    const app = createApp({
+      initialView: 'menú',
+      views: { menú: homeView.replace('detail', name), [name]: detailView, other: otherView },
+    })
+    app.use(ZumlyRouter)
+    await app.init()
+    try {
+      const params = { id: 'café/%2F?x=1&y=2' }
+      await app.zoomTo(name, { props: params })
+      const hash = '#/men%C3%BA/habitaci%C3%B3n%20A%2FB?id=caf%C3%A9%2F%252F%3Fx%3D1%26y%3D2'
+      expect(window.location.hash).toBe(hash)
+      await app.goTo('other', { mode: 'lateral' })
+      window.history.back()
+      await vi.waitFor(() => expect(app.getCurrentViewName()).toBe(name))
+      expect(window.location.hash).toBe(hash)
+      expect(app.getViewStack()[1]).toMatchObject({ name, params })
+      expect(app.lateralHistory).toHaveLength(0)
+    } finally { app.destroy() }
+  })
+
+  it('recognizes a separator escaped by the browser, including inside params', async () => {
+    const app = createApp()
+    app.use(ZumlyRouter, { prefix: '!', separator: '>' })
+    await app.init()
+    try {
+      await app.zoomTo('detail', { props: { id: '1>0' } })
+      const hash = window.location.hash
+      expect(hash).toMatch(/^#!home%3Edetail\?id=/)
+      await app.zoomTo('other')
+      window.history.back()
+      await vi.waitFor(() => expect(app.getCurrentViewName()).toBe('detail'))
+      expect(window.location.hash).toBe(hash)
+      expect(app.getViewStack()[1].params).toEqual({ id: '1>0' })
+    } finally { app.destroy() }
+  })
+
+  it('leaves an unrelated hash alone when a browser back finishes', async () => {
+    const app = createApp()
+    app.use(ZumlyRouter)
+    await app.init()
+    await app.zoomTo('detail')
+    const pending = []
+    const none = getDriver('none')
+    app.transitionDriver = {
+      runTransition (spec, complete) { pending.push(() => none.runTransition(spec, complete)) },
+    }
+    try {
+      window.history.back()
+      await vi.waitFor(() => expect(pending).toHaveLength(1))
+      window.history.replaceState(null, '', '#settings')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+      pending.shift()()
+      await vi.waitFor(() => expect(app.getCurrentViewName()).toBe('home'))
+      expect(window.location.hash).toBe('#settings')
+    } finally { app.destroy() }
+  })
+
+  it('ignores a malformed escape even when a view has that literal name', async () => {
+    const app = createApp({
+      views: { home: homeView, detail: detailView, other: otherView, 'bad%': detailView },
+    })
+    app.use(ZumlyRouter)
+    await app.init()
+    try {
+      await app.zoomTo('detail')
+      window.history.replaceState(null, '', '#/home/bad%')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+      await Promise.resolve()
+      await app._navigationTask?.promise
+      expect(app.getCurrentViewName()).toBe('detail')
+      expect(window.location.hash).toBe('#/home/bad%')
+    } finally { app.destroy() }
+  })
+
   it('stops updating the hash after destroy()', async () => {
     const app = createApp()
     app.use(ZumlyRouter)
@@ -89,6 +190,7 @@ describe('ZumlyRouter plugin', () => {
   })
 
   it('installs immediately when used after init()', async () => {
+    if (window.location.hash) window.history.replaceState(null, '', '#')
     const app = createApp()
     await app.init()
     app.use(ZumlyRouter)
