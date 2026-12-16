@@ -118,6 +118,35 @@ it('respects existing canvas accessibility attributes on destroy', async () => {
   expect(canvas.getAttribute('tabindex')).toBe('-1')
 })
 
+it('cleans its own views in reverse order without disposing a host-provided canvas', async () => {
+  const cleaned = []
+  const tracked = name => ({ onCleanup }) => {
+    onCleanup(() => cleaned.push(name))
+    return view(name)
+  }
+  createApp({ views: { home: tracked('home'), detail: tracked('detail') } })
+  const mount = document.createElement('div')
+  mount.className = 'zumly-canvas'
+  app.canvas.append(mount)
+  const inner = new Zumly({ mount, initialView: 'widget', views: { widget: tracked('widget') } })
+  try {
+    await inner.init()
+    await app.init()
+    await app.zoomTo('detail')
+    // Frameworks may wrap a view after insertion.
+    const parent = app.canvas.querySelector(':scope > .is-previous-view')
+    const wrapper = document.createElement('div')
+    parent.replaceWith(wrapper)
+    wrapper.append(parent)
+    app.destroy()
+    expect([...app.canvas.children]).toEqual([mount])
+    expect(cleaned).toEqual(['detail', 'home'])
+  } finally {
+    inner.destroy()
+  }
+  expect(cleaned).toEqual(['detail', 'home', 'widget'])
+})
+
 it('skips hidden controls when moving focus into the current view', async () => {
   createApp({ views: { home, detail: view('<input type="hidden"><button hidden>Hidden</button><button>Visible</button>') } })
   await app.init()

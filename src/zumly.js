@@ -1245,7 +1245,11 @@ export class Zumly {
     this._removeNav()
     this._cleanupLateralKeepAlive()
     this._accessibility.destroy()
-    if (this.canvas) disposeView(this.canvas)
+    // Snapshot only our roots (including framework wrappers) before cleanup
+    // can move them. A host-provided sibling can own an independent canvas.
+    const roots = [...(this.canvas?.children ?? [])].filter(child =>
+      this._ownedViews.has(child) || [...child.children].some(node => this._ownedViews.has(node)))
+    for (let i = roots.length - 1; i >= 0; i--) disposeView(roots[i])
     for (const snapshot of this.storedViews) {
       const detached = getDetachedNode(snapshot)
       if (detached) disposeView(detached)
@@ -1269,9 +1273,7 @@ export class Zumly {
     // (also one a framework wrapped in its own element) and the attributes
     // and class it added. Content the host put in the canvas stays.
     if (this.canvas) {
-      for (const child of [...this.canvas.children]) {
-        if (this._ownedViews.has(child) || [...child.children].some(node => this._ownedViews.has(node))) child.remove()
-      }
+      for (const root of roots) if (root.parentNode === this.canvas) root.remove()
       for (const [name, value] of this._canvasAttributes || []) {
         if (value === null) this.canvas.removeAttribute(name)
         else this.canvas.setAttribute(name, value)
