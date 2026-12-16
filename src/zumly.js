@@ -407,7 +407,7 @@ export class Zumly {
     }, this._RESIZE_DEBOUNCE_MS)
   }
 
-  _onTransitionComplete () {
+  _onTransitionComplete (returnTrigger) {
     this._clearBlockEventsSafety()
     if (this._pendingResizeCorrection && !this.blockEvents) {
       this._pendingResizeCorrection = false
@@ -431,23 +431,21 @@ export class Zumly {
     }
     // Restore the incoming view before focusing it (it may have been inert, or a photo whose
     // hidden content cannot take focus: the view itself would get it, with a focus ring).
-    const current = this.canvas?.querySelector('.is-current-view')
+    const current = this.canvas?.querySelector(':scope > .is-current-view')
     if (current) {
       this._accessibility.restore(current)
       this._flattener?.reveal(current)
     }
-    this._manageFocus()
+    this._manageFocus(returnTrigger, current)
     if (this.canvas) this._accessibility.sync(this.canvas)
   }
 
   /**
    * Move focus to the current view after a transition completes.
-   * Finds the first focusable element inside the view, or the view itself.
+   * On zoom-out, try the trigger we landed on before the usual first control.
    * @private
    */
-  _manageFocus () {
-    if (!this.canvas) return
-    const currentView = this.canvas.querySelector('.is-current-view')
+  _manageFocus (returnTrigger, currentView = this.canvas?.querySelector(':scope > .is-current-view')) {
     if (!currentView) return
     const selector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
     const focus = element => {
@@ -455,6 +453,9 @@ export class Zumly {
       element.focus({ preventScroll: true })
       return document.activeElement === element || element.contains(document.activeElement)
     }
+    // A sibling move changes the zoomed trigger. It may also have been
+    // removed or moved to another view while the transition was running.
+    if (returnTrigger?.closest('.z-view') === currentView && focus(returnTrigger)) return
     // Most views accept the first candidate. Avoid collecting a whole large
     // form unless hidden/inert controls require the fallback search.
     const first = currentView.querySelector(selector)
@@ -2222,7 +2223,7 @@ export class Zumly {
       this.lateralHistory = parent?.lateralHistory ?? []
       if (parent) delete parent.lateralHistory
       this._placeReturnedLast(targetGrand)
-      this._onTransitionComplete()
+      this._onTransitionComplete(zoomedEl)
       this._updateNav()
       activateView(target)
       this._emit('afterZoomOut', { zoomLevel: this.zoomLevel(), viewName: to, from, levels })
@@ -2328,7 +2329,7 @@ export class Zumly {
     if (htMode !== 'fade' && !spec.instant) this._fadeIntoTrigger([currentView], duration)
     const complete = () => {
       this.blockEvents = false
-      this._onTransitionComplete()
+      this._onTransitionComplete(zoomedEl)
       // Pop storedViews inside callback so nav update sees correct depth
       // (with sync drivers like 'none', the callback runs before code after runTransition)
       this.storedViews.pop()
