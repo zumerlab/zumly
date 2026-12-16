@@ -12,5 +12,6 @@ For repository examples, see the [application guide](.claude/skills/zumly-guide/
 
 ## Verification
 
-- Follow [CONTRIBUTING.md](CONTRIBUTING.md). Run `npm ci`, then `npm run test:pack` for exports. Run `BROWSER=chromium npm test -- --maxWorkers=2 --minWorkers=1` and repeat with `firefox` and `webkit` when installed.
+- Follow [CONTRIBUTING.md](CONTRIBUTING.md). Run `npm ci`, then `npm run test:pack` for exports. Run `BROWSER=chromium npm test -- --maxWorkers=2 --minWorkers=1` and repeat with `firefox` when installed.
+- Run `BROWSER=webkit npm test -- --maxWorkers=1 --minWorkers=1` for WebKit. Its shared history write limit can interrupt router tests running in parallel.
 - Run `node scripts/build-docs.mjs` after changing the docs or skill, then `node scripts/build-docs.mjs --check` and `npm run test:skill`. Keep the skill, reference, download and `docs/llms*.txt` aligned with the actual API.
