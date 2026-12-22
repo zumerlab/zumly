@@ -35,12 +35,12 @@ export function runTransition (spec, onComplete) {
   }
 
   if (type === 'zoomIn') {
-    runZoomIn(currentView, previousView, lastView, currentStage, durationMs, ease, onComplete, signal)
+    runZoomIn(currentView, previousView, lastView, currentStage, durationMs, ease, onComplete, signal, spec.trackAnimation)
     return
   }
 
   if (type === 'zoomOut') {
-    runZoomOut(currentView, previousView, lastView, currentStage, durationMs, ease, canvas, onComplete, signal)
+    runZoomOut(currentView, previousView, lastView, currentStage, durationMs, ease, canvas, onComplete, signal, spec.trackAnimation)
     return
   }
 
@@ -49,7 +49,7 @@ export function runTransition (spec, onComplete) {
 
 // ─── Zoom In ─────────────────────────────────────────────────────────
 
-function runZoomIn (currentView, previousView, lastView, currentStage, durationMs, ease, onComplete, signal) {
+function runZoomIn (currentView, previousView, lastView, currentStage, durationMs, ease, onComplete, signal, trackAnimation) {
   showViews(currentView, previousView, lastView)
 
   const v0 = currentStage.views[0]
@@ -95,12 +95,13 @@ function runZoomIn (currentView, previousView, lastView, currentStage, durationM
     onComplete()
   }, durationMs + maxDelay + SAFETY_BUFFER_MS, signal)
 
+  trackAnimation?.(anims[0])
   Promise.all(anims.map(a => a.finished)).then(finish).catch(finish)
 }
 
 // ─── Zoom Out ────────────────────────────────────────────────────────
 
-function runZoomOut (currentView, previousView, lastView, currentStage, durationMs, ease, canvas, onComplete, signal) {
+function runZoomOut (currentView, previousView, lastView, currentStage, durationMs, ease, canvas, onComplete, signal, trackAnimation) {
   const v0 = currentStage.views[0]
   const v1 = currentStage.views[1]
   const v2 = lastView && currentStage.views[2] ? currentStage.views[2] : null
@@ -152,12 +153,14 @@ function runZoomOut (currentView, previousView, lastView, currentStage, duration
     onComplete()
   }, durationMs + maxDelay + SAFETY_BUFFER_MS, signal)
 
+  trackAnimation?.(anims[0])
   Promise.all(anims.map(a => a.finished)).then(finish).catch(finish)
 }
 
 // ─── Lateral ────────────────────────────────────────────────────────
 
 function runLateralAnimated (spec, durationMs, ease, onComplete) {
+  const { trackAnimation } = spec
   const {
     currentView: incomingView,
     previousView: outgoingView,
@@ -226,6 +229,7 @@ function runLateralAnimated (spec, durationMs, ease, onComplete) {
     onComplete()
   }, durationMs + SAFETY_BUFFER_MS, spec.signal)
 
+  trackAnimation?.(anims[0])
   Promise.all(anims.map(a => a.finished)).then(finish).catch(finish)
 }
 

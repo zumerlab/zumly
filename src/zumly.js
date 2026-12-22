@@ -20,6 +20,7 @@ import { createViewEntry, createRemovedViewEntry, createZoomSnapshot, getDetache
 import { ViewPrefetcher } from './view-prefetcher.js'
 import { getDriver, parseDurationMs } from './drivers/index.js'
 import { removeViewFromCanvas } from './drivers/driver-helpers.js'
+import { normalizedOrigin, transitionProgress } from './transition-progress.js'
 import { DepthNav } from './depth-nav.js'
 import { applyResizeCorrection } from './resize-correction.js'
 import { createFlattener } from './flatten.js'
@@ -876,11 +877,14 @@ export class Zumly {
   _runNavigationTransition (spec, onComplete) {
     if (this._destroyed) return Promise.resolve()
     const task = this._navigationTask
+    let progress
     return new Promise(resolve => {
       if (task) task.releaseTransition = resolve
       const complete = () => {
         if (this._pendingTransitionComplete !== complete) return
         this._pendingTransitionComplete = null
+        if (this._destroyed) { resolve(); return }
+        progress?.finish()
         if (this._destroyed) { resolve(); return }
         // Run synchronous drivers' completion synchronously as well; callers
         // using the none driver can still inspect its completed DOM immediately.
@@ -901,7 +905,7 @@ export class Zumly {
       const reducedMotion = this._prefersReducedMotion?.() || spec.instant
       const chosen = reducedMotion ? getDriver('none') : this.transitionDriver
       // With webgl, WebGL draws the zoom, or hands it to the driver with the views back in the DOM.
-      const driver = this._webgl ? this._webgl.wrap(chosen) : chosen
+      const driver = this._webgl ? this._webgl.wrap(chosen, () => progress?.fallback()) : chosen
       const transitionSpec = reducedMotion
         ? { ...spec, duration: '0s', currentStage: { ...spec.currentStage, stagger: 0 } }
         : spec
@@ -914,8 +918,17 @@ export class Zumly {
       this._setBlockEvents(parseDurationMs(transitionSpec.duration) + stagger * 2)
       this._flattener?.before(transitionSpec)
       this._pendingTransitionComplete = complete
+      // A committed scrub has already reported the whole path.
+      if (!spec.scrubbed) progress = transitionProgress(this, transitionSpec)
+      if (this._destroyed) { resolve(); return }
+      if (progress) {
+        transitionSpec.reportProgress = progress.reportProgress
+        transitionSpec.trackAnimation = progress.trackAnimation
+        transitionSpec.signal?.addEventListener('abort', progress.stop, { once: true })
+      }
       try {
         driver.runTransition(transitionSpec, complete)
+        if (!this._webgl) progress?.fallback()
       } catch (error) {
         this.notify(`transition driver failed: ${error.message}. Finishing without animation.`, 'error')
         try { getDriver('none').runTransition(transitionSpec, complete) } catch (fallbackError) { complete() }
@@ -1223,6 +1236,8 @@ export class Zumly {
     this._flattener?.destroy()
     this._flattener = null
     this._cancelNavigation()
+    this._gestureProgress?.stop()
+    this._gestureProgress = null
     this._stopScrubAnimations()
     if (this._followFrame != null) {
       cancelAnimationFrame(this._followFrame)
@@ -1598,6 +1613,7 @@ export class Zumly {
       lastEntry,
       removedEntry
     )
+    snapShoot.origin = normalizedOrigin(triggerRect, canvasRect)
     snapShoot.scale = coverScale
     snapShoot.stagger = stagger || 0
     this.storeViews(snapShoot)
@@ -1614,6 +1630,7 @@ export class Zumly {
     if (htMode) snapShoot.hideTriggerMode = htMode
     const spec = {
       type: 'zoomIn',
+      canvas,
       currentView,
       previousView,
       lastView,
@@ -1868,6 +1885,7 @@ export class Zumly {
         backViewState.transformEnd = geometry.previousEnd
         if (lastViewState && geometry.lastEnd) lastViewState.transformEnd = geometry.lastEnd
         topSnapshot.scale = geometry.scale
+        topSnapshot.origin = geometry.origin
       }
     }
 
@@ -2026,6 +2044,7 @@ export class Zumly {
     const inverse = computeCoverScale(restoredTarget.width, restoredTarget.height, incoming.width, incoming.height, cover).scaleInv
     const result = {
       currentEnd: `translate(${current.x - incoming.x + (current.width - incoming.width) / 2}px, ${current.y - incoming.y + (current.height - incoming.height) / 2}px)`,
+      origin: normalizedOrigin(restoredTarget, { x: 0, y: 0, width: canvasRect.width / sx, height: canvasRect.height / sy }),
       currentBack: computeCurrentViewStartTransform(restoredTarget, { left: incoming.x, top: incoming.y }, incoming, inverse),
       previousEnd: serialize(next),
       scale
@@ -2227,6 +2246,8 @@ export class Zumly {
     const spec = {
       type: 'zoomOut',
       currentView: c1,
+      outgoingLeaf: passengers[passengers.length - 1],
+      levels,
       previousView: target,
       lastView: targetParent,
       currentStage: synthetic,
@@ -2347,6 +2368,7 @@ export class Zumly {
       duration,
       ease,
       canvas,
+      scrubbed: !!options._scrubbed,
       instant: !!options._instantSpec
     }
     // hideTrigger: 'fade' already crossfades the view with its trigger over the whole zoom-out.
@@ -2389,6 +2411,7 @@ export class Zumly {
     const returning = this.storedViews[this.storedViews.length - 2]
     const lastEffect = (returning?.effects ?? this._resolveEffects(null))[0]
 
+    const spec = { type: 'zoomOut', canvas, currentView: current, previousView: previous, currentStage: stage }
     const layers = []
     const layer = (el, entry, to) => {
       if (!el || !entry) return
@@ -2429,6 +2452,8 @@ export class Zumly {
     const from = this.getCurrentViewName()
     const to = returning?.views[INDEX_CURRENT]?.viewName ?? null
     this._scrub = { source, layers, progress: 0, from, to, delta: 0 }
+    this._gestureProgress = transitionProgress(this, spec, source)
+    if (this._destroyed) return false
     this._emit('zoomOutProgress', { phase: 'start', progress: 0, viewName: to, from, source })
     return true
   }
@@ -2441,6 +2466,8 @@ export class Zumly {
     if (p === scrub.progress) return
     scrub.progress = p
     for (const { animation } of scrub.layers) animation.currentTime = p * 1000
+    this._gestureProgress?.reportProgress(p)
+    if (this._destroyed) return
     this._webgl?.scrubTo(p)
     this._depthNav?.setProgress(p, this.gestures.threshold)
     this._emit('zoomOutProgress', { phase: 'move', progress: p, viewName: scrub.to, from: scrub.from, source: scrub.source })
@@ -2465,6 +2492,7 @@ export class Zumly {
     this._depthNav?.setProgress(commit ? 1 : null, this.gestures.threshold)
 
     // Continue from where each view is now, decelerating like a released drag.
+    const settleEase = 'cubic-bezier(.2,.8,.2,1)'
     const settle = scrub.layers.map((entry, i) => {
       const cs = getComputedStyle(entry.el)
       const now = { transform: cs.transform, filter: cs.filter }
@@ -2479,19 +2507,23 @@ export class Zumly {
         now.opacity = cs.opacity
         frames[2] = { ...target, opacity: 0 }
       }
-      const animation = entry.el.animate(frames, { duration, fill: 'both', easing: 'cubic-bezier(.2,.8,.2,1)' })
+      const animation = entry.el.animate(frames, { duration, fill: 'both', easing: settleEase })
       entry.animation.cancel()
       entry.animation = animation
       return animation.finished.catch(() => {})
     })
+    this._gestureProgress?.trackAnimation(scrub.layers[0].animation, p, commit ? 1 : 0, settleEase)
     if (this._webgl) settle.push(this._webgl.endScrub(commit, duration))
     this._scrubLayers = scrub.layers
     return Promise.all(settle).then(async () => {
       if (this._destroyed || this._scrubLayers !== scrub.layers) return
+      this._gestureProgress?.finish(commit)
+      this._gestureProgress = null
+      if (this._destroyed) return
       this.blockEvents = false
       this.prefetcher?.resume()
       if (commit) {
-        const navigation = this.zoomOut({ instant: true })
+        const navigation = this.zoomOut({ instant: true, _scrubbed: true })
         this._stopScrubAnimations()
         await navigation
       } else {

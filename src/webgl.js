@@ -1090,6 +1090,7 @@ export function createWebGL (app, { snapdom, effects: more = {}, glass: keepGlas
       finished = true
       cancelAnimationFrame(raf)
       clearTimeout(deadline)
+      if (app._destroyed) return done()
       try {
         end()
       } catch (error) {
@@ -1105,7 +1106,10 @@ export function createWebGL (app, { snapdom, effects: more = {}, glass: keepGlas
       if (start === null) start = now
       const elapsed = now - start
       if (elapsed >= total) return finish()
-      draw(at(elapsed))
+      const frame = at(elapsed)
+      // A progress subscriber may have destroyed the canvas during at().
+      if (app._destroyed) return finish()
+      draw(frame)
       raf = requestAnimationFrame(tick)
     }
     draw(at(0))
@@ -1149,6 +1153,7 @@ export function createWebGL (app, { snapdom, effects: more = {}, glass: keepGlas
     const motion = ancestors ? deepMotion(layers.find(l => l.view === backView)) : null
     const at = (elapsed) => {
       const t = curve(clamp01(elapsed / ms))
+      if (elapsed < ms) spec.reportProgress?.(t)
       const drawn = layers.map(l => layer(l.view, l.rec, interpolateMatrix(l.from, l.to, t), l.origin, l.effect, l.fade ? lerp(l.fade[0], l.fade[1], t) : 1))
       return motion ? [motion.at(t), ...drawn] : drawn
     }
@@ -1227,6 +1232,7 @@ export function createWebGL (app, { snapdom, effects: more = {}, glass: keepGlas
     const motion = ancestors ? deepMotion(layers.find(l => l.role === 1)) : null
     const at = (elapsed) => {
       const fxT = curve(clamp01(elapsed / ms))
+      if (elapsed < total) spec.reportProgress?.(fxT)
       const drawn = layers.map(l => {
         const t = curve(clamp01((elapsed - l.role * stagger) / ms))
         const alpha = !forward && l.role === 0 ? clamp01((1 - clamp01(elapsed / ms)) / FADE) : 1
@@ -1436,7 +1442,7 @@ export function createWebGL (app, { snapdom, effects: more = {}, glass: keepGlas
    * their textures and WebGL draws them. Anything else (no animation, keepAlive 'visible', a
    * texture it could not get) runs on the driver, with every view back to DOM until it ends.
    */
-  function wrap (driver) {
+  function wrap (driver, onDOMStart) {
     return {
       runTransition (spec, done) {
         const dom = () => {
@@ -1447,11 +1453,13 @@ export function createWebGL (app, { snapdom, effects: more = {}, glass: keepGlas
             done()
             requestAnimationFrame(sync)
           })
+          onDOMStart?.()
         }
         dropEarly()
         const kinds = ['zoomIn', 'zoomOut', 'lateral']
         if (lost || !kinds.includes(spec.type) || !(parseDurationMs(spec.duration) > 0)) return dom()
         ready(spec).then((prepared) => {
+          if (app._destroyed) return done()
           if (!prepared || lost) return dom()
           motion?.('start', spec, prepared.info)
           run(spec, prepared, () => {

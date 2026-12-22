@@ -33,6 +33,11 @@ export function runTransition (spec, onComplete) {
     runZoomOut(currentView, previousView, lastView, currentStage, duration, ease, canvas, onComplete, signal)
   } else {
     onComplete()
+    return
+  }
+  if (spec.trackAnimation) {
+    const name = type === 'lateral' ? 'zoom-lateral-in' : 'zoom-current-view'
+    spec.trackAnimation(currentView.getAnimations?.().find(a => a.animationName === name))
   }
 }
 

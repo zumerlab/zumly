@@ -122,6 +122,20 @@ describe.runIf(!hasWebGL2)('webgl without WebGL2', () => {
 })
 
 describe.runIf(hasWebGL2)('webgl', () => {
+  it('reports the WebGL timeline even with an instant DOM driver', async () => {
+    await start({ transitions: { driver: 'none', duration: '240ms', ease: 'linear' } })
+    const frames = []
+    app.on('transitionProgress', e => frames.push(e))
+    await app.zoomIn(role('current').querySelector('[data-to="a"]'))
+    expect(frames[0]).toMatchObject({ phase: 'start', depth: 0 })
+    expect(frames.some(e => e.depth > 0 && e.depth < 1)).toBe(true)
+    expect(frames.at(-1)).toMatchObject({ phase: 'end', depth: 1 })
+    frames.length = 0
+    await app.goTo('b', { mode: 'lateral' })
+    expect(frames.some(e => e.type === 'lateral' && e.progress > 0 && e.progress < 1)).toBe(true)
+    expect(frames.at(-1)).toMatchObject({ phase: 'end', to: 'b', depth: 1 })
+  })
+
   it('draws the views behind, hidden in the DOM, and only the current view stays DOM', async () => {
     await start()
     expect(app.canvas.querySelector(':scope > canvas.z-gl')).not.toBeNull()

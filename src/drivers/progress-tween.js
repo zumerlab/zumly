@@ -174,6 +174,7 @@ export function runProgressTransition (spec, onComplete, tween) {
     onComplete()
   }, totalMs + SAFETY_BUFFER_MS, spec.signal)
 
+  spec.reportProgress?.(0)
   const result = tween({
     durationMs: totalMs,
     nativeEase: curve ? null : ease,
@@ -186,6 +187,10 @@ export function runProgressTransition (spec, onComplete, tween) {
         guard.extend(totalMs + SAFETY_BUFFER_MS)
       }
       paint(pairs, progress * totalMs, durationMs, stagger, curve)
+      if (spec.reportProgress) {
+        const primary = durationMs ? Math.min(1, progress * totalMs / durationMs) : 1
+        spec.reportProgress(curve ? curve(primary) : primary)
+      }
     },
     onComplete: () => guard.finish()
   })

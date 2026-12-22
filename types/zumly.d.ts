@@ -47,6 +47,13 @@ export type DriverName = 'css' | 'waapi' | 'none' | 'anime' | 'gsap' | 'motion'
 export interface TransitionSpec {
   /** Aborted if the instance is destroyed during this transition. */
   signal?: AbortSignal
+  /** Optional when a transitionProgress subscriber exists. Supply an already eased 0–1 value. */
+  reportProgress?: (progress: number) => void
+  /** Alternatively follow the foreground animation's clock using spec.ease. */
+  trackAnimation?: (animation: Animation) => void
+  /** Visible leaf of a multi-level return. */
+  outgoingLeaf?: HTMLElement
+  levels?: number
   type: 'zoomIn' | 'zoomOut' | 'lateral'
   currentView: HTMLElement
   previousView: HTMLElement
@@ -90,6 +97,8 @@ export interface ViewEntry {
 
 /** Zoom snapshot stored in the storedViews stack. */
 export interface ZoomSnapshot {
+  /** Normalized trigger center, relative to the canvas. */
+  origin?: { x: number; y: number }
   zoomLevel: number
   views: [ViewEntry, ViewEntry, ViewEntry | null, ViewEntry | null]
   scale?: number
@@ -361,7 +370,24 @@ export interface ZumlyOptions {
 
 // ─── Events ─────────────────────────────────────────────────────────
 
+export interface TransitionProgress {
+  type: TransitionSpec['type']
+  phase: 'start' | 'move' | 'end' | 'cancel'
+  source: 'driver' | 'wheel' | 'swipe' | 'pinch'
+  from: string
+  to: string
+  /** Zero-based depths, with a fractional depth during motion. */
+  fromDepth: number
+  toDepth: number
+  depth: number
+  progress: number
+  direction: number
+  /** Trigger center in normalized canvas coordinates, null for siblings. */
+  origin: { x: number; y: number } | null
+}
+
 export interface ZumlyEventMap {
+  transitionProgress: TransitionProgress
   viewMounted: { viewName: string; node: HTMLElement }
   beforeZoomIn: { viewName: string }
   /** The new view is in the stack and starts to move in (getCurrentViewName() names it). */
