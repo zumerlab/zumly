@@ -3,9 +3,10 @@
 import type { TransitionSpec, DriverFunction } from '../../types/zumly.js'
 
 export * from './driver-helpers.js'
-export { animeDriver, gsapDriver, motionDriver } from '../../types/zumly.js'
+export { flyDriver, animeDriver, gsapDriver, motionDriver } from '../../types/zumly.js'
 
 export function getDriver(driver: string | DriverFunction): { runTransition: (spec: TransitionSpec, onComplete: () => void) => void }
+export function flyTransition(spec: TransitionSpec, onComplete: () => void): void
 export function cssTransition(spec: TransitionSpec, onComplete: () => void): void
 export function waapiTransition(spec: TransitionSpec, onComplete: () => void): void
 export function noneTransition(spec: TransitionSpec, onComplete: () => void): void

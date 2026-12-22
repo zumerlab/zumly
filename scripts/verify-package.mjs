@@ -56,7 +56,7 @@ try {
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
-import Zumly, { Zumly as NamedZumly, ZumlyRouter } from 'zumly'
+import Zumly, { Zumly as NamedZumly, ZumlyRouter, flyDriver } from 'zumly'
 import * as drivers from 'zumly/drivers'
 import * as helpers from 'zumly/driver-helpers'
 
@@ -64,7 +64,9 @@ assert.equal(typeof Zumly, 'function')
 assert.equal(Zumly, NamedZumly)
 assert.equal(typeof ZumlyRouter.install, 'function')
 assert.equal(Zumly.Router, ZumlyRouter)
-for (const name of ['css', 'none', 'waapi', 'anime', 'gsap', 'motion']) {
+assert.equal(typeof flyDriver(), 'function')
+assert.equal(typeof drivers.flyDriver, 'function')
+for (const name of ['fly', 'css', 'none', 'waapi', 'anime', 'gsap', 'motion']) {
   assert.equal(typeof drivers[name + 'Transition'], 'function', name)
   assert.equal(typeof drivers.getDriver(name).runTransition, 'function', name)
 }
@@ -79,11 +81,12 @@ console.log('Packaged ESM, drivers, helpers, and CSS exports passed.')
 `)
   writeFileSync(join(temporaryDirectory, 'consumer.cjs'), `
 const assert = require('node:assert/strict')
-const { default: Zumly, Zumly: NamedZumly, ZumlyRouter } = require('zumly')
+const { default: Zumly, Zumly: NamedZumly, ZumlyRouter, flyDriver } = require('zumly')
 assert.equal(typeof Zumly, 'function')
 assert.equal(Zumly, NamedZumly)
 assert.equal(typeof ZumlyRouter.install, 'function')
 assert.equal(Zumly.Router, ZumlyRouter)
+assert.equal(typeof flyDriver(), 'function')
 console.log('Packaged CommonJS export passed.')
 `)
 

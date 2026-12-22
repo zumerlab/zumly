@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Zumly } from '../src/zumly.js'
-import { noneTransition, animeDriver, gsapDriver, motionDriver } from '../src/drivers/index.js'
+import { flyDriver, noneTransition, animeDriver, gsapDriver, motionDriver } from '../src/drivers/index.js'
 import '../src/style.css'
 
 let app, canvas, events
@@ -30,7 +30,7 @@ async function start (driver, duration = 140, listen = true) {
 }
 
 describe('transitionProgress', () => {
-  for (const driver of ['css', 'waapi']) {
+  for (const driver of ['css', 'waapi', 'fly']) {
     it(driver + ' tracks the primary clock, sibling and reverse', async () => {
       await start(driver, 200)
       await enter()
@@ -56,10 +56,11 @@ describe('transitionProgress', () => {
     expect(phases()).toEqual(['start', 'end'])
     app.destroy()
     events = []
-    await start('waapi')
+    await start('fly')
     vi.spyOn(app, '_prefersReducedMotion').mockReturnValue(true)
     await enter()
     expect(phases()).toEqual(['start', 'end'])
+    expect(getComputedStyle(canvas.querySelector('.is-previous-view')).visibility).toBe('hidden')
   })
 
   it('does not attach progress machinery without subscribers', async () => {
@@ -110,5 +111,86 @@ describe('transitionProgress', () => {
       expect(phases().at(-1)).toBe('end')
       app.destroy()
     }
+  })
+
+  it('uses the visible leaf and actual depth on direct returns', async () => {
+    await start(flyDriver({ blur: 2, origin: { x: 0.1, y: 0.6 } }), 0)
+    for (let i = 0; i < 4; i++) await enter()
+    events = []
+    await app.zoomOut({ levels: 4, duration: 180 })
+    expect(events[0]).toMatchObject({ from: 'e', to: 'home', fromDepth: 4, toDepth: 0, origin: { x: 0.1, y: 0.6 } })
+    expect(events.at(-1).depth).toBe(0)
+    expect(canvas.querySelectorAll('.z-view')).toHaveLength(1)
+    expect(canvas.querySelector('.z-flying')).toBeNull()
+    app.destroy()
+    expect(canvas.classList.contains('zumly-fly')).toBe(false)
+  })
+
+  for (const commit of [true, false]) {
+    it('tracks a followed gesture and its release, commit=' + commit, async () => {
+      await start('fly', 160)
+      await enter()
+      events = []
+      expect(app._beginZoomOutScrub('swipe')).toBe(true)
+      app._scrubZoomOut(0.4)
+      expect(events.at(-1)).toMatchObject({ depth: 0.6, source: 'swipe', phase: 'move' })
+      await app._endZoomOutScrub(commit)
+      expect(phases().filter(p => p === 'start')).toHaveLength(1)
+      expect(events.at(-1)).toMatchObject({ phase: commit ? 'end' : 'cancel', depth: commit ? 0 : 1 })
+      expect(app.getCurrentViewName()).toBe(commit ? 'home' : 'a')
+      expect(canvas.querySelector('.z-flying')).toBeNull()
+    })
+  }
+
+  it('keeps Fly panels free of background filters and restores the sibling origin', async () => {
+    await start('fly', 90)
+    const trigger = canvas.querySelector('.is-current-view button')
+    trigger.dataset.withEffects = 'blur(10px)'
+    trigger.dataset.withStagger = '120'
+    const sibling = trigger.cloneNode(true)
+    sibling.dataset.to = 'b'
+    sibling.style.left = '280px'
+    trigger.after(sibling)
+    await enter()
+    expect(canvas.querySelector('.has-effect')).toBeNull()
+    expect(app.currentStage.stagger).toBe(0)
+    await app.goTo('b', { mode: 'lateral' })
+    expect(events.at(-1).direction).toBe(1)
+    await app.zoomOut()
+    expect(events.at(-1).origin).toEqual({ x: 0.75, y: 0.15 })
+  })
+
+  it('restores a kept sibling and reverses the flight on back', async () => {
+    await start('fly', 120)
+    app.lateralNav = { keepAlive: true, siblings: ['a', 'b'] }
+    await enter()
+    const first = canvas.querySelector('.is-current-view')
+    await app.goTo('b', { mode: 'lateral' })
+    expect(events.at(-1).direction).toBe(1)
+    expect(getComputedStyle(first).display).toBe('none')
+    await app.back()
+    expect(events.at(-1)).toMatchObject({ direction: -1, from: 'b', to: 'a' })
+    expect(canvas.querySelector('.is-current-view')).toBe(first)
+    expect(getComputedStyle(first).visibility).toBe('visible')
+    expect(canvas.querySelector('.z-flying')).toBeNull()
+  })
+
+  it('settles once when the second panel cannot animate', async () => {
+    await start('fly')
+    vi.spyOn(canvas.querySelector('.is-current-view'), 'animate').mockImplementation(() => { throw Error('unsupported') })
+    await enter()
+    expect(phases()).toEqual(['start', 'end'])
+    expect(canvas.querySelector('.z-flying')).toBeNull()
+    expect(canvas.getAnimations({ subtree: true })).toHaveLength(0)
+    expect(app.getCurrentViewName()).toBe('a')
+  })
+
+  it('tears down Fly and stops observation when destroyed from a hook', async () => {
+    await start('fly', 300)
+    app.on('transitionProgress', e => { if (e.phase === 'move') app.destroy() })
+    await enter()
+    expect(phases().at(-1)).toBe('move')
+    expect(canvas.childElementCount).toBe(0)
+    expect(canvas.classList.contains('zumly-fly')).toBe(false)
   })
 })

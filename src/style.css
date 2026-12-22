@@ -579,3 +579,20 @@
     height: 36px;
   }
 }
+
+/* Fly moves full panels. Preserve stored poses for the engine but let the
+   current view fill the host and keep its ancestors out of the composition. */
+.zumly-canvas.zumly-fly { perspective: none; }
+.zumly-fly > .z-view {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center !important;
+}
+.zumly-fly > .z-view:not(.z-flying) { transform: none !important; }
+.zumly-fly > .z-view:not(.is-current-view, .z-flying),
+.zumly-fly > .z-view.z-fly-skip {
+  visibility: hidden;
+  pointer-events: none;
+}
+.zumly-fly > .z-view.z-flying { pointer-events: none; visibility: visible; }

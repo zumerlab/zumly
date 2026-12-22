@@ -41,7 +41,7 @@ export type ViewSource = string | ViewFunction | ViewObject | HTMLElement
 // ─── Options ────────────────────────────────────────────────────────
 
 /** Built-in transition driver names. */
-export type DriverName = 'css' | 'waapi' | 'none' | 'anime' | 'gsap' | 'motion'
+export type DriverName = 'fly' | 'css' | 'waapi' | 'none' | 'anime' | 'gsap' | 'motion'
 
 /** Transition spec passed to custom driver functions. */
 export interface TransitionSpec {
@@ -447,6 +447,16 @@ export interface RouterOptions {
 export const ZumlyRouter: ZumlyPlugin<RouterOptions>
 
 // ─── Library drivers (for bundlers) ─────────────────────────────────
+
+export interface FlyOptions {
+  grow?: number
+  seed?: number
+  blur?: number
+  roll?: number
+  perspective?: number
+  origin?: { x: number; y: number }
+}
+export function flyDriver(options?: FlyOptions): DriverFunction
 
 /** Anime.js driver bound to a library instance: `import * as anime from 'animejs'` (v4) or the v3 default export. */
 export function animeDriver(anime: unknown): DriverFunction

@@ -177,7 +177,7 @@ export function normalizeEase (value, driver, label, fallback = 'ease-in-out') {
     return fallback
   }
   const ease = value.trim()
-  const cssOnly = driver === 'css' || driver === 'waapi'
+  const cssOnly = driver === 'css' || driver === 'waapi' || driver === 'fly'
   if ((cssOnly || isCssEasingSyntax(ease)) && !isValidCssEasing(ease)) {
     const hint = cssOnly ? ` The "${driver}" driver needs a CSS timing function.` : ''
     notification(false, `'${label}' "${ease}" is not a valid CSS easing.${hint} Falling back to "${fallback}".`, 'warn')
@@ -291,15 +291,15 @@ export function checkParameters (parameters, instance) {
     notification(false, '\'transitions.animateEffects\' must be a boolean. Falling back to true.', 'warn')
   }
 
-  // Transition driver: 'css' | 'waapi' | 'none' | 'anime' | 'gsap' | 'motion' or custom function(spec, onComplete)
+  // Transition driver: 'css' | 'fly' | 'waapi' | 'none' | 'anime' | 'gsap' | 'motion' or custom function(spec, onComplete)
   const driverIn = t && t.driver
   const driverStr = typeof driverIn === 'string' ? driverIn.toLowerCase() : null
   const driverFn = typeof driverIn === 'function' ? driverIn : null
   if (driverStr !== null) {
-    const allowed = ['css', 'waapi', 'none', 'anime', 'gsap', 'motion']
+    const allowed = ['css', 'fly', 'waapi', 'none', 'anime', 'gsap', 'motion']
     instance.transitionDriver = allowed.includes(driverStr) ? driverStr : 'css'
     if (!allowed.includes(driverStr)) {
-      notification(false, `'transitions.driver' must be "css", "waapi", "none", "anime", "gsap", "motion", or a function. Got "${driverIn}". Falling back to "css".`, 'warn')
+      notification(false, `'transitions.driver' must be "css", "fly", "waapi", "none", "anime", "gsap", "motion", or a function. Got "${driverIn}". Falling back to "css".`, 'warn')
     }
   } else if (driverFn !== null) {
     instance.transitionDriver = driverFn

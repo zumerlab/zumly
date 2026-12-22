@@ -21,6 +21,7 @@ import { ViewPrefetcher } from './view-prefetcher.js'
 import { getDriver, parseDurationMs } from './drivers/index.js'
 import { removeViewFromCanvas } from './drivers/driver-helpers.js'
 import { normalizedOrigin, transitionProgress } from './transition-progress.js'
+import { flyFrames } from './drivers/fly-transition.js'
 import { DepthNav } from './depth-nav.js'
 import { applyResizeCorrection } from './resize-correction.js'
 import { createFlattener } from './flatten.js'
@@ -166,6 +167,12 @@ export class Zumly {
     /** Built-in driver name, or 'custom' for a driver function. */
     this.transitionDriverName = typeof this.transitionDriver === 'string' ? this.transitionDriver : 'custom'
     this.transitionDriver = getDriver(this.transitionDriver)
+    this._fly = this.transitionDriver.fly
+    if (this._fly) {
+      this.transitionDriverName = 'fly'
+      this._addedFlyClass = !this.canvas.classList.contains('zumly-fly')
+      this.canvas.classList.add('zumly-fly')
+    }
 
     // Event bindings (stored for cleanup in destroy())
     this._onZoom = this.onZoom.bind(this)
@@ -500,7 +507,7 @@ export class Zumly {
    * @private
    */
   _resolveEffects (triggerEl) {
-    if (this._prefersReducedMotion()) return ['none', 'none']
+    if (this._fly || this._prefersReducedMotion()) return ['none', 'none']
     const perTrigger = triggerEl?.dataset?.withEffects
     if (perTrigger && typeof perTrigger === 'string') {
       const parts = perTrigger.split('|').map(s => s.trim())
@@ -1205,7 +1212,8 @@ export class Zumly {
     this.currentStage = this.storedViews[this.storedViews.length - 1]
     this._recordCanvasSize()
     this._accessibility.sync(this.canvas)
-    if (this.rasterize) {
+    // Fly owns the full panel. There are no visible ancestors to rasterize.
+    if (this.rasterize && !this._fly) {
       this._flattener = createFlattener(this, this.rasterize)
       this._flattener?.settle()
     }
@@ -1300,6 +1308,7 @@ export class Zumly {
         if (value === null) this.canvas.removeAttribute(name)
         else this.canvas.setAttribute(name, value)
       }
+      if (this._addedFlyClass) this.canvas.classList.remove('zumly-fly')
       if (this._addedCanvasClass) this.canvas.classList.remove('zumly-canvas')
     }
 
@@ -1613,9 +1622,9 @@ export class Zumly {
       lastEntry,
       removedEntry
     )
-    snapShoot.origin = normalizedOrigin(triggerRect, canvasRect)
+    snapShoot.origin = this._fly?.origin ?? normalizedOrigin(triggerRect, canvasRect)
     snapShoot.scale = coverScale
-    snapShoot.stagger = stagger || 0
+    snapShoot.stagger = this._fly ? 0 : stagger || 0
     this.storeViews(snapShoot)
     this.currentStage = this.storedViews[this.storedViews.length - 1]
     this.tracing('setCSSVariables()')
@@ -1885,7 +1894,7 @@ export class Zumly {
         backViewState.transformEnd = geometry.previousEnd
         if (lastViewState && geometry.lastEnd) lastViewState.transformEnd = geometry.lastEnd
         topSnapshot.scale = geometry.scale
-        topSnapshot.origin = geometry.origin
+        topSnapshot.origin = this._fly?.origin ?? geometry.origin
       }
     }
 
@@ -2044,7 +2053,9 @@ export class Zumly {
     const inverse = computeCoverScale(restoredTarget.width, restoredTarget.height, incoming.width, incoming.height, cover).scaleInv
     const result = {
       currentEnd: `translate(${current.x - incoming.x + (current.width - incoming.width) / 2}px, ${current.y - incoming.y + (current.height - incoming.height) / 2}px)`,
-      origin: normalizedOrigin(restoredTarget, { x: 0, y: 0, width: canvasRect.width / sx, height: canvasRect.height / sy }),
+      origin: this._fly
+        ? normalizedOrigin(measure(trigger), canvasRect)
+        : normalizedOrigin(restoredTarget, { x: 0, y: 0, width: canvasRect.width / sx, height: canvasRect.height / sy }),
       currentBack: computeCurrentViewStartTransform(restoredTarget, { left: incoming.x, top: incoming.y }, incoming, inverse),
       previousEnd: serialize(next),
       scale
@@ -2177,7 +2188,7 @@ export class Zumly {
       el.style.transform = poseToTransform(pose, origin)
       return { ...entry, forwardState: { ...entry.forwardState, origin, transform: el.style.transform } }
     }
-    const passengerStart = passengers.map(el => ({ el, pose: stylePose(el) }))
+    const passengerStart = this._fly ? [] : passengers.map(el => ({ el, pose: stylePose(el) }))
 
     const duration = options.duration !== undefined
       ? normalizeDuration(options.duration, 'zoomOut() duration', this.duration)
@@ -2226,7 +2237,7 @@ export class Zumly {
       showViewContent(targetGrand)
     }
 
-    // Passengers follow c1 whatever the driver: read its pose every frame. Their scale changes
+    // Outside Fly, passengers follow c1: read its pose every frame. Their scale changes
     // from the main thread each frame; with will-change, Chrome scales what it already
     // rastered instead of rastering them again every frame.
     let frame = null
@@ -2241,7 +2252,7 @@ export class Zumly {
       }
       frame = this._followFrame = requestAnimationFrame(follow)
     }
-    if (passengers.length) frame = this._followFrame = requestAnimationFrame(follow)
+    if (passengerStart.length) frame = this._followFrame = requestAnimationFrame(follow)
 
     const spec = {
       type: 'zoomOut',
@@ -2256,7 +2267,7 @@ export class Zumly {
       canvas
     }
     // c1 lands on its trigger with the deeper views riding on it: all of them fade into it.
-    this._fadeIntoTrigger([c1, ...passengers], duration)
+    if (!this._fly) this._fadeIntoTrigger([c1, ...passengers], duration)
     const complete = () => {
       if (frame !== null) cancelAnimationFrame(frame)
       this._followFrame = null
@@ -2372,7 +2383,7 @@ export class Zumly {
       instant: !!options._instantSpec
     }
     // hideTrigger: 'fade' already crossfades the view with its trigger over the whole zoom-out.
-    if (htMode !== 'fade' && !spec.instant) this._fadeIntoTrigger([currentView], duration)
+    if (!this._fly && htMode !== 'fade' && !spec.instant) this._fadeIntoTrigger([currentView], duration)
     const complete = () => {
       this.blockEvents = false
       this._onTransitionComplete(zoomedEl)
@@ -2412,31 +2423,37 @@ export class Zumly {
     const lastEffect = (returning?.effects ?? this._resolveEffects(null))[0]
 
     const spec = { type: 'zoomOut', canvas, currentView: current, previousView: previous, currentStage: stage }
+    const flight = this._fly && flyFrames(spec, this._fly)
     const layers = []
-    const layer = (el, entry, to) => {
-      if (!el || !entry) return
-      const cs = getComputedStyle(el)
-      el.style.transformOrigin = entry.forwardState.origin
-      const from = { transform: el.style.transform || 'none', filter: cs.filter }
-      layers.push({ el, from, to: { transform: entry.backwardState.transform || 'none', ...to } })
+    if (flight) {
+      layers.push({ el: current }, { el: previous })
+    } else {
+      const layer = (el, entry, to) => {
+        if (!el || !entry) return
+        const cs = getComputedStyle(el)
+        el.style.transformOrigin = entry.forwardState.origin
+        const from = { transform: el.style.transform || 'none', filter: cs.filter }
+        layers.push({ el, from, to: { transform: entry.backwardState.transform || 'none', ...to } })
+      }
+      // The current view shrinks into its trigger, taking the trigger's rounding.
+      const trigger = zoomedTrigger(previous)
+      const radius = trigger ? getComputedStyle(trigger).borderTopLeftRadius : ''
+      const round = {}
+      if (radius && parseFloat(radius) > 0) {
+        round.borderRadius = radius.endsWith('%')
+          ? radius
+          : `${parseFloat(radius) / trigger.offsetWidth * 100}% / ${parseFloat(radius) / trigger.offsetHeight * 100}%`
+      }
+      layer(current, stage.views[INDEX_CURRENT], { filter: 'none', ...round })
+      if (round.borderRadius) layers[0].from.borderRadius = getComputedStyle(current).borderRadius
+      layer(previous, stage.views[INDEX_PREVIOUS], { filter: 'none' })
+      if (last && !last.classList.contains('hide')) {
+        layer(last, stage.views[INDEX_LAST], { filter: lastEffect !== 'none' ? lastEffect : 'none' })
+      }
     }
-    // The current view shrinks into its trigger, taking the trigger's rounding.
-    const trigger = zoomedTrigger(previous)
-    const radius = trigger ? getComputedStyle(trigger).borderTopLeftRadius : ''
-    const round = {}
-    if (radius && parseFloat(radius) > 0) {
-      round.borderRadius = radius.endsWith('%')
-        ? radius
-        : `${parseFloat(radius) / trigger.offsetWidth * 100}% / ${parseFloat(radius) / trigger.offsetHeight * 100}%`
-    }
-    layer(current, stage.views[INDEX_CURRENT], { filter: 'none', ...round })
-    if (round.borderRadius) layers[0].from.borderRadius = getComputedStyle(current).borderRadius
-    layer(previous, stage.views[INDEX_PREVIOUS], { filter: 'none' })
-    if (last && !last.classList.contains('hide')) {
-      layer(last, stage.views[INDEX_LAST], { filter: lastEffect !== 'none' ? lastEffect : 'none' })
-    }
-    for (const entry of layers) {
-      entry.animation = entry.el.animate([entry.from, entry.to], { duration: 1000, fill: 'both', easing: 'linear' })
+    for (const [i, entry] of layers.entries()) {
+      if (flight) entry.el.classList.add('z-flying')
+      entry.animation = entry.el.animate(flight ? flight[i] : [entry.from, entry.to], { duration: 1000, fill: 'both', easing: 'linear' })
       entry.animation.pause()
       entry.animation.currentTime = 0
     }
@@ -2451,7 +2468,7 @@ export class Zumly {
     this._flattener?.beginGesture()
     const from = this.getCurrentViewName()
     const to = returning?.views[INDEX_CURRENT]?.viewName ?? null
-    this._scrub = { source, layers, progress: 0, from, to, delta: 0 }
+    this._scrub = { source, layers, progress: 0, from, to, delta: 0, spec }
     this._gestureProgress = transitionProgress(this, spec, source)
     if (this._destroyed) return false
     this._emit('zoomOutProgress', { phase: 'start', progress: 0, viewName: to, from, source })
@@ -2492,20 +2509,24 @@ export class Zumly {
     this._depthNav?.setProgress(commit ? 1 : null, this.gestures.threshold)
 
     // Continue from where each view is now, decelerating like a released drag.
+    const flight = this._fly && flyFrames(scrub.spec, this._fly, p, commit ? 1 : 0)
     const settleEase = 'cubic-bezier(.2,.8,.2,1)'
     const settle = scrub.layers.map((entry, i) => {
-      const cs = getComputedStyle(entry.el)
-      const now = { transform: cs.transform, filter: cs.filter }
-      if (entry.to.borderRadius) now.borderRadius = cs.borderRadius
-      const target = commit ? entry.to : entry.from
-      const frames = [now, target]
-      // The view under the gesture fades into its trigger over the last part of the way, as a
-      // zoom-out does. Offsets follow the eased progress, the same one the transform follows.
-      if (commit && i === 0 && p < 1) {
-        const offset = Math.min(1, Math.max(0, (1 - ZOOM_OUT_FADE - p) / (1 - p)))
-        frames.splice(1, 0, { opacity: cs.opacity, offset })
-        now.opacity = cs.opacity
-        frames[2] = { ...target, opacity: 0 }
+      let frames = flight?.[i]
+      if (!frames) {
+        const cs = getComputedStyle(entry.el)
+        const now = { transform: cs.transform, filter: cs.filter }
+        if (entry.to.borderRadius) now.borderRadius = cs.borderRadius
+        const target = commit ? entry.to : entry.from
+        frames = [now, target]
+        // The view under the gesture fades into its trigger over the last part of the way, as a
+        // zoom-out does. Offsets follow the eased progress, the same one the transform follows.
+        if (commit && i === 0 && p < 1) {
+          const offset = Math.min(1, Math.max(0, (1 - ZOOM_OUT_FADE - p) / (1 - p)))
+          frames.splice(1, 0, { opacity: cs.opacity, offset })
+          now.opacity = cs.opacity
+          frames[2] = { ...target, opacity: 0 }
+        }
       }
       const animation = entry.el.animate(frames, { duration, fill: 'both', easing: settleEase })
       entry.animation.cancel()
@@ -2542,7 +2563,10 @@ export class Zumly {
     if (this._scrub) clearTimeout(this._scrub.idleTimer)
     this._scrub = null
     this._scrubLayers = null
-    for (const { animation } of layers ?? []) animation?.cancel()
+    for (const { animation, el } of layers ?? []) {
+      animation?.cancel()
+      if (this._fly) el.classList.remove('z-flying')
+    }
     this._webgl?.stopScrub()
   }
 
