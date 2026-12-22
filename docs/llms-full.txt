@@ -48,7 +48,7 @@ It is NOT:
 
 It IS:
 - Framework-agnostic: works with React, Vue, Svelte, Angular, or plain HTML
-- Pluggable transition drivers: CSS, WAAPI, Anime.js, GSAP, Motion, none, or custom
+- Pluggable transition drivers: CSS, WAAPI, Fly, Anime.js, GSAP, Motion, none, or custom
 - Plugin system with hash router included
 - Touch, keyboard, mouse, and wheel input support
 
@@ -150,7 +150,7 @@ new Zumly({
 
   // ─── Transitions ─────────────────────────
   transitions: {
-    driver: 'css',            // 'css' | 'waapi' | 'none' | 'anime' | 'gsap' | 'motion' | Function
+    driver: 'css',            // 'css' | 'waapi' | 'fly' | 'none' | 'anime' | 'gsap' | 'motion' | Function
     cover: 'width',           // 'width' | 'height' — which dimension to use for cover scale
     duration: '1s',           // CSS time ('600ms') or number of ms (600)
     ease: 'ease-in-out',      // CSS easing; all drivers follow the same curve. anime/gsap/motion also accept their own ease names
@@ -223,6 +223,7 @@ new Zumly({
 | Value | Description |
 |-------|-------------|
 | `'css'` | CSS transitions (default). Zero JS animation overhead. |
+| `'fly'` | Full panels. Use `flyDriver({ grow: 2.6, seed: 0.38, blur: 0, roll: 3, perspective: 1200 })` from `zumly` for customization. |
 | `'waapi'` | Web Animations API. JS-controlled with CSS performance. |
 | `'none'` | Instant transitions. Great for testing. |
 | `'anime'` | Anime.js v4 or v3 from the global `anime`. With a bundler: `animeDriver(anime)` from `'zumly'`. |
@@ -483,6 +484,7 @@ Subscribe with `instance.on(event, callback)`. Unsubscribe with `instance.off(ev
 | `beforeLateral` | `{ viewName, from, isBack }` | Before lateral navigation starts |
 | `lateralStart` | `{ viewName, from, isBack }` | The sibling is in place and starts to move in |
 | `afterLateral` | `{ viewName, from, isBack }` | After lateral navigation completes |
+| `transitionProgress` | `{ type, phase, progress, depth, fromDepth, toDepth, from, to, origin, direction, source }` | All drivers and followed gestures. Eased foreground fraction from 0 to 1 and fractional zero-based depth. Phases start, move, end or cancel. |
 | `zoomOutProgress` | `{ phase, progress, duration?, viewName, from, source }` | Gesture-driven zoom-out (gestures.follow): phase 'start' \| 'move' \| 'commit' \| 'cancel' \| 'end'; source 'wheel' \| 'swipe' \| 'pinch' |
 | `destroy` | `{}` | When instance is destroyed |
 
@@ -680,13 +682,14 @@ function runTransition(spec, onComplete) {
 | Name | Description |
 |------|-------------|
 | `css` | Pure CSS transitions. Default. Zero JS animation overhead. |
+| `fly` | Full panels with a trigger-centered zoom and banked lateral motion. |
 | `waapi` | Web Animations API. JS-controlled timing with CSS-grade performance. |
 | `none` | Instant. Applies final state synchronously. Great for testing. |
 | `anime` | Anime.js integration. Requires anime.js loaded globally. |
 | `gsap` | GSAP integration. Requires gsap loaded globally. |
 | `motion` | Motion library integration. Requires motion loaded globally. |
 
-Every driver except `none` slides between siblings with the same motion (the library drivers match `css` and `waapi`: same transforms, duration, easing and fade).
+Fly uses the standard CSS and skips background effects, stagger, rasterization and WebGL. Custom drivers can call `spec.reportProgress?.(easedFraction)` or `spec.trackAnimation?.(foregroundAnimation)`. The core estimates timing for older drivers.
 
 ### Custom Driver
 
@@ -1299,7 +1302,7 @@ import type {
 ### DriverName
 
 ```ts
-type DriverName = 'css' | 'waapi' | 'none' | 'anime' | 'gsap' | 'motion'
+type DriverName = 'css' | 'waapi' | 'fly' | 'none' | 'anime' | 'gsap' | 'motion'
 ```
 
 ### DriverFunction

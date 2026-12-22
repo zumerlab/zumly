@@ -330,6 +330,7 @@ app.on('viewChanged', ({ type, viewName, from, zoomLevel, node }) => {
 | `viewMounted` | A view was inserted: `viewName`, `node`. |
 | `beforeZoomIn` / `zoomInStart` / `afterZoomIn` | `viewName`, and `zoomLevel` from the start of the motion. `zoomInStart` fires when the new view is in place and starts to move. |
 | `beforeZoomOut` / `afterZoomOut` | `viewName` (the view returned to), `from`, `zoomLevel`, and `levels` when climbing several. |
+| `transitionProgress` | Every driver and followed gesture. `phase` is `start`, `move`, `end` or `cancel`. `progress` runs from 0 to 1 and `depth` interpolates between zero-based levels. |
 | `zoomOutProgress` | A followed gesture: `phase` (`'start'`, `'move'`, `'commit'`, `'cancel'`, `'end'`), `progress` 0–1, `duration` on release, `viewName`, `from`, `source`. |
 | `beforeLateral` / `lateralStart` / `afterLateral` | `viewName`, `from`, `isBack`. `lateralStart` fires when the sibling starts to move in. |
 | `destroy` | The instance is being destroyed. |
@@ -356,6 +357,7 @@ The driver animates the transforms that Zumly computes. Every driver follows the
 | Driver | Notes |
 | --- | --- |
 | `'css'` (default) | CSS keyframes. |
+| `'fly'` | Full panels. Zoom through the trigger and bank between siblings with the Web Animations API. |
 | `'waapi'` | Web Animations API. |
 | `'none'` | No animation. Used automatically when the user prefers reduced motion. |
 | `'anime'` | [Anime.js](https://animejs.com/) v4 or v3, from the global `anime`. Also accepts Anime.js ease names (`'outExpo'`). |
@@ -372,7 +374,25 @@ import { gsapDriver } from 'zumly'      // also animeDriver, motionDriver
 new Zumly({ /* … */ transitions: { driver: gsapDriver(gsap) } })
 ```
 
-Every driver but `none` slides between siblings, with the same motion as `css` and `waapi`.
+### Fly and transition progress
+
+Choose `transitions: { driver: 'fly' }` for panels that fill the canvas. Import the usual `zumly/style.css`. Fly hides ancestors at rest, so it skips background filters, stagger, rasterization and WebGL. Use `flyDriver` to tune the flight.
+
+```js
+import Zumly, { flyDriver } from 'zumly'
+import 'zumly/style.css'
+
+const app = new Zumly({
+  mount: '#app', initialView: 'home', views,
+  transitions: { driver: flyDriver({ grow: 2.6, seed: 0.38, roll: 3 }) }
+})
+app.on('transitionProgress', ({ depth }) => {
+  document.querySelector('#altitude').textContent = Math.round(12000 - depth * 3000) + ' m'
+})
+await app.init()
+```
+
+Subscribe before navigation. The event follows the foreground layer with easing applied. A direct return can run from depth 4 to 0. A lateral move holds depth constant, so use `progress` and `direction` to follow it. Instant transitions emit just `start` and `end`. A cancelled gesture settles at `cancel` with progress 0. See the [driver contract](docs/DRIVER_API.md#transition-progress) for the payload and custom timing.
 
 ### Heavy views
 

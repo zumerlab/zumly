@@ -4,7 +4,9 @@ For Zumly 1.3. The full guide is `docs/DRIVER_API.md` in the package (https://gi
 
 ## Do you need one?
 
-The built-in drivers cover CSS, the Web Animations API, GSAP, Anime.js and Motion. Set duration, easing, background filters and stagger with `transitions` or per-trigger attributes. Write a driver for custom motion such as a crossfade or to wrap a built-in one.
+The built-in drivers cover CSS, the Web Animations API, Fly (full panels), GSAP, Anime.js and Motion. Set duration, easing, background filters and stagger with `transitions` or per-trigger attributes. Write a driver for custom motion such as a crossfade or to wrap a built-in one.
+
+Use `transitions: { driver: 'fly' }` to zoom between full panels or import `flyDriver` from `zumly` for options such as `flyDriver({ roll: 0, blur: 0 })`. Fly uses the standard stylesheet and skips rasterization, WebGL and background effects. Subscribe with `app.on('transitionProgress', ({ progress, depth }) => ...)` before navigation to synchronize a background or indicator with any driver.
 
 ## Contract
 
@@ -34,6 +36,8 @@ Under `prefers-reduced-motion: reduce` Zumly uses the `none` driver and does not
 | `currentStage` | The snapshot: `{ zoomLevel, views: [current, previous, last, …] }` |
 | `duration`, `ease` | Strings: `'400ms'`, `'ease-in-out'` (or a library ease name the user chose) |
 | `canvas` | The canvas element |
+| `reportProgress` | Call `spec.reportProgress?.(p)` with the eased foreground fraction on each update for `transitionProgress`. |
+| `trackAnimation` | Alternatively call `spec.trackAnimation?.(animation)` on the primary Web Animation. Older drivers get a duration-based estimate. |
 | `signal` | Optional `AbortSignal` that aborts if the instance is destroyed during the transition |
 
 Each entry of `currentStage.views` has `viewName`, `backwardState` and `forwardState`, each `{ origin, transform, duration, ease }`. Zoom-in animates a view from `backwardState.transform` to `forwardState.transform`; zoom-out goes the other way.
@@ -111,7 +115,7 @@ export function fadeDriver (spec, onComplete) {
 
 ## Wrapping a built-in driver
 
-`zumly/drivers` exports the built-in ones as `cssTransition`, `waapiTransition`, `noneTransition`, `animeTransition`, `gsapTransition`, `motionTransition`, plus `getDriver(name)` which returns `{ runTransition }`.
+`zumly/drivers` exports the built-in ones as `cssTransition`, `waapiTransition`, `flyTransition`, `noneTransition`, `animeTransition`, `gsapTransition`, `motionTransition`, plus `getDriver(name)` which returns `{ runTransition }`.
 
 ```js
 import { cssTransition } from 'zumly/drivers'

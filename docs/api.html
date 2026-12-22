@@ -150,7 +150,7 @@
           <span class="api-type">string | function</span>
           <span class="api-default">default: 'css'</span>
         </div>
-        <div class="api-desc">The animation engine used for zoom transitions. Built-in: <code>'css'</code>, <code>'waapi'</code>, <code>'none'</code>. Library drivers read a global: <code>'anime'</code> (Anime.js v4 or v3), <code>'gsap'</code>, <code>'motion'</code>. With a bundler, pass the library: <code>animeDriver(anime)</code>, <code>gsapDriver(gsap)</code>, <code>motionDriver({ animate })</code> from <code>'zumly'</code>. Or pass a custom <code>(spec, onComplete) => void</code> function. Every driver follows the same curve for a CSS <code>ease</code>, and finishes even when the tab is hidden.</div>
+        <div class="api-desc">The animation engine used for zoom transitions. Built-in: <code>'css'</code>, <code>'waapi'</code>, <code>'fly'</code> (full panels), <code>'none'</code>. Library drivers read a global: <code>'anime'</code> (Anime.js v4 or v3), <code>'gsap'</code>, <code>'motion'</code>. With a bundler, pass the library: <code>animeDriver(anime)</code>, <code>gsapDriver(gsap)</code>, <code>motionDriver({ animate })</code> from <code>'zumly'</code>. Or pass a custom <code>(spec, onComplete) => void</code> function. Every driver follows the same curve for a CSS <code>ease</code>, and finishes even when the tab is hidden.</div>
       </div>
 
       <div class="api-entry" id="opt-duration">
@@ -450,6 +450,7 @@ console.log(app.getCurrentViewName());  // 'detail'
             <tr><td><code>afterZoomIn</code></td><td><code>{ viewName, zoomLevel }</code></td><td>After zoom-in animation completes</td></tr>
             <tr><td><code>beforeZoomOut</code></td><td><code>{ zoomLevel, viewName, from, levels? }</code></td><td>Just before zoom-out starts; <code>viewName</code> is the view returned to, <code>levels</code> when climbing several</td></tr>
             <tr><td><code>afterZoomOut</code></td><td><code>{ zoomLevel, viewName, from, levels? }</code></td><td>After zoom-out completes</td></tr>
+            <tr><td><code>transitionProgress</code></td><td><code>{ type, phase, progress, depth, fromDepth, toDepth, from, to, origin, direction, source }</code></td><td>All drivers and followed gestures. Subscribe before navigating. The foreground fraction goes from 0 to 1 with easing applied. Depth starts at zero and stays constant for siblings. Phases are start, move, end and cancel. Cancel returns to 0.</td></tr>
             <tr><td><code>zoomOutProgress</code></td><td><code>{ phase, progress, duration?, viewName, from, source }</code></td><td>A zoom-out driven by a gesture (<code>gestures.follow</code>): <code>'start'</code> and <code>'move'</code> carry the 0–1 progress, <code>'commit'</code> or <code>'cancel'</code> fire on release with the <code>duration</code> left, <code>'end'</code> when the views settle. <code>source</code> is <code>'wheel'</code>, <code>'swipe'</code> or <code>'pinch'</code></td></tr>
             <tr><td><code>beforeLateral</code></td><td><code>{ viewName, from, isBack }</code></td><td>Before lateral navigation animation</td></tr>
             <tr><td><code>lateralStart</code></td><td><code>{ viewName, from, isBack }</code></td><td>The sibling is in place and starts to move in</td></tr>

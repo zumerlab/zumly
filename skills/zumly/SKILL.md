@@ -97,7 +97,7 @@ Tab to the card and press Enter. Use the back button or ArrowLeft to zoom out. F
 
 | Option | Default | Notes |
 | --- | --- | --- |
-| `transitions.driver` | `'css'` | `'css'`, `'waapi'`, `'none'`, `'anime'`, `'gsap'`, `'motion'`, or a function. |
+| `transitions.driver` | `'css'` | `'css'`, `'waapi'`, `'fly'` (full panels), `'none'`, `'anime'`, `'gsap'`, `'motion'`, or a function. |
 | `transitions.duration` | `'1s'` | CSS time or a number of ms. |
 | `transitions.ease` | `'ease-in-out'` | CSS timing function; library drivers also take their own ease names. |
 | `transitions.cover` | `'width'` | `'width'` or `'height'`: the side of the trigger that covers the new view. |
@@ -146,6 +146,7 @@ All navigation methods return a promise that resolves when the transition ends.
 | `zoomInStart`, `afterZoomIn` | `{ viewName, zoomLevel }` |
 | `beforeZoomOut`, `afterZoomOut` | `{ zoomLevel, viewName, from, levels? }` (`viewName` is the view returned to) |
 | `beforeLateral`, `lateralStart`, `afterLateral` | `{ viewName, from, isBack }` |
+| `transitionProgress` | Every driver and followed gesture. `phase` is `start`, `move`, `end` or `cancel`. `progress` runs from 0 to 1 and `depth` interpolates between zero-based levels. |
 | `zoomOutProgress` | With `gestures.follow`: `{ phase: 'start' \| 'move' \| 'commit' \| 'cancel' \| 'end', progress, duration?, viewName, from, source: 'wheel' \| 'swipe' \| 'pinch' }` |
 | `destroy` | `{}` |
 

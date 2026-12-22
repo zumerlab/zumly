@@ -202,6 +202,9 @@ await app.init()</pre>
     </section>
 
     <section>
+      <h2>Reporting progress</h2>
+      <p>For <code>transitionProgress</code> subscribers, call <code>spec.reportProgress?.(p)</code> with the eased foreground fraction on each update. For Web Animations, pass the primary animation to <code>spec.trackAnimation?.(animation)</code> instead. The core estimates timing for older drivers.</p>
+
       <h2>Two rules</h2>
       <p><strong>1. Always call <code>onComplete()</code>, once.</strong> Navigation stays locked until you do. <code>createFinishGuard</code> calls it for you if your animation never ends:</p>
       <pre>import {

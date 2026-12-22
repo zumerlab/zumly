@@ -56,6 +56,9 @@ Your `runTransition(spec, onComplete)` receives a spec with everything needed:
 | `lastView` | `HTMLElement \| null` | Grandparent view (null at depth ≤ 2) |
 | `currentStage` | `object` | Snapshot with computed states (see below) |
 | `duration` | `string` | e.g. `'500ms'`, `'1s'` |
+| `reportProgress` | optional function | Report the already eased foreground fraction from your tween. |
+| `trackAnimation` | optional function | Pass the foreground Animation for clock sampling with `spec.ease`. |
+| `outgoingLeaf`, `levels` | optional element, number | Visible leaf and number of levels on a multi-level return. |
 | `signal` | `AbortSignal` (optional) | Aborts on destroy. Pass it as the third argument to `createFinishGuard` to run cleanup before a view can be mounted again. |
 | `ease` | `string` | CSS easing, e.g. `'ease-in-out'` |
 | `canvas` | `HTMLElement` | The canvas container (zoom-out and lateral only) |
@@ -108,6 +111,22 @@ Each entry has:
 | `slideDeltaY` | `number` | Vertical slide distance |
 
 ---
+
+## Transition progress
+
+Subscribe with `app.on('transitionProgress', listener)` before starting navigation. The core sends `start` at 0, `move` as the foreground changes, then `end` at 1. A followed gesture may reverse, with `cancel` at 0 after it settles. Instant transitions send only the endpoints. The separate `zoomOutProgress` event still describes gesture release and its duration.
+
+- `type` is `zoomIn`, `zoomOut` or `lateral`. `from` and `to` are view names.
+- `depth` equals `fromDepth + (toDepth - fromDepth) * progress`. Depth starts at zero. Lateral transitions keep it constant.
+- `direction` is 1 into a view or toward the next sibling and −1 on return or toward the previous sibling. Declare `lateralNav.siblings` to define sibling order.
+- `origin` gives the trigger center as normalized canvas coordinates `{ x, y }`, also stored on `currentStage.origin` for reverse navigation. Lateral events use `null`.
+- `source` is `driver`, `wheel`, `swipe` or `pinch`.
+
+Call `spec.reportProgress?.(fraction)` on each update, or pass a foreground Web Animation to `spec.trackAnimation?.(animation)`. The core applies `spec.ease` to the animation clock. For a delayed or custom timeline, report the eased fraction directly. Both callbacks are optional. The core estimates intermediate values from duration and easing for older drivers and sends `end` on completion. Without a subscriber at the start, it skips sampling.
+
+## Fly
+
+Use `driver: 'fly'` or import `flyDriver` from `zumly` or `zumly/drivers`. Fly animates two full panels and hides other layers. It uses the standard stylesheet and ignores background effects, stagger, rasterization and WebGL. A followed zoom-out retraces the same flight. Use `flyDriver({ grow: 2.6, seed: 0.38, roll: 3, perspective: 1200, blur: 0 })` for the defaults. The scales control the departing and arriving views. Roll is in degrees, perspective and blur in pixels. Set `origin: { x: 0.5, y: 0.5 }` for a fixed center. Leave blur at zero for large canvases.
 
 ## What your driver MUST do
 
@@ -351,7 +370,7 @@ expect(app.getCurrentViewName()).toBe('home')
 
 ## Registering with `getDriver()`
 
-Built-in drivers are resolved by name (`'css'`, `'waapi'`, `'none'`, etc.) in [`src/drivers/index.js`](../src/drivers/index.js). Community drivers are passed as functions — no registration needed:
+Built-in drivers are resolved by name (`'css'`, `'waapi'`, `'fly'`, `'none'`, etc.) in [`src/drivers/index.js`](../src/drivers/index.js). Community drivers are passed as functions — no registration needed:
 
 ```js
 // Direct function — works out of the box:
