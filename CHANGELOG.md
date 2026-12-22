@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. 
 
+#### [v1.4.0](https://github.com/zumerlab/zumly/compare/v1.3.0...v1.4.0)
+
+> 22 December 2026
+
+**Features**
+
+- **drivers:** add Fly for full-panel zooms and lateral transitions [`0606d5a`](https://github.com/zumerlab/zumly/commit/0606d5a159c7ef01f284dd12c1544dc46eecfff6)
+- **core:** emit transitionProgress across drivers, WebGL and gestures [`14f93e1`](https://github.com/zumerlab/zumly/commit/14f93e13c03a8fc6fda96aa4d9db6fbe0374f2e3)
+
+**Docs**
+
+- update Zumly 1.3 skills for Claude, Codex and ChatGPT [`e5efe93`](https://github.com/zumerlab/zumly/commit/e5efe936e810667ee3cf354b0c5cc107021cedac)
+- describe transitionProgress and Fly configuration [`f9527da`](https://github.com/zumerlab/zumly/commit/f9527dabd2bd36c1e1548ec70245ccf445ee4a56)
+- recommend a single worker for WebKit history tests [`f432ec6`](https://github.com/zumerlab/zumly/commit/f432ec62e4c012dca198e53cd03cab40eb44d85c)
+
+**Chores**
+
+- align bump and release with SnapDOM and avoid duplicate compilation [`#21`](https://github.com/zumerlab/zumly/pull/21)
+- align release scripts with SnapDOM and compile once per package [`de90619`](https://github.com/zumerlab/zumly/commit/de906198769a411414ad31e1a03da752da0c5bb3)
+
+**Other**
+
+- Update the Zumly 1.3 skill for Claude Code, Codex and chat assistants [`#22`](https://github.com/zumerlab/zumly/pull/22)
+
 #### [v1.3.0](https://github.com/zumerlab/zumly/compare/v1.2.4...v1.3.0)
 
 > 16 December 2026
