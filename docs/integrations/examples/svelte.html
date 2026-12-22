@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zumly · Svelte</title>
-  <link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css">
+  <link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css">
   <link rel="stylesheet" href="../../css/example.css">
-  <script src="https://unpkg.com/zumly/dist/zumly.js"></script>
+  <script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"></script>
   <script type="importmap">{ "imports": { "svelte": "https://esm.sh/svelte@5.16.0", "svelte/": "https://esm.sh/svelte@5.16.0/" } }</script>
 </head>
 <body>
@@ -18,16 +18,16 @@
   <script type="text/svelte" id="List">
     <script>
       let { planets, version } = $props()
-      let likes = $state(0)
+      let count = $state(0)
     <\/script>
-    <h1>Planets</h1>
+    <h1>Observation log</h1>
     <div class="row">
       {#each planets as p (p.id)}
         <div class="zoom-me planet {p.id}" data-to={p.id}>{p.name}</div>
       {/each}
     </div>
-    <button onclick={() => likes++}>♥ {likes}</button>
-    <p class="hint">Like a few times, open a planet and come back: the list stays mounted, so Svelte keeps the count.</p>
+    <button onclick={() => count++}>Log observation · {count}</button>
+    <p class="hint">Log an observation, open a planet and come back. The counter keeps its value.</p>
     <span class="tag">rendered by Svelte {version}</span>
   </script>
   <script type="text/svelte" id="Planet">

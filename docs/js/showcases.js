@@ -1,7 +1,7 @@
-// The showcases: three small apps written as plain Zumly views. The demo
-// (index.html) adds them to its own views; showcases/*.html run them alone.
+// The showcases: three small apps written as plain Zumly views. The gallery
+// (showcases.html) adds them to its own views; showcases/*.html run them alone.
 //
-// window.ZumlyShowcases[name] = { title, tag, blurb, page, root, views, preview() }
+// window.ZumlyShowcases[name] = { title, blurb, page, root, views, preview() }
 //   root      name of the first view
 //   views     the views map to merge into a Zumly instance
 //   preview() the root view's markup without triggers, for a card thumbnail
@@ -15,7 +15,7 @@
   var titled = function (title, fn) { fn.title = title; return fn }
   var plain = function (html) { return html.replace(/\b(zoom-me|z-view)\b/g, '').replace(/\sdata-(to|title)="[^"]*"/g, '') }
 
-  // ── Assembly line: tiles 4:3, panels 4:3, issues 16:10 ──────────────
+  // ── Assembly line: station, issue and checklist ──────────────
 
   var stations = [
     { id: 'frame', name: 'Frame' }, { id: 'axles', name: 'Axles' },
@@ -36,48 +36,107 @@
   var flagged = stations.filter(function (s) { return s.status })
   var checked = {}
 
-  function assemblyRoot () {
-    return '<div class="z-view sx sx-assembly sx-root" data-title="Assembly line">' +
-      '<header class="sx-head"><div><h1>Assembly line</h1><p>Line 2 · Shift B</p></div>' +
-      '<div class="sx-kpis"><span><b>142</b> units today</span><span><b>87%</b> efficiency</span><span class="is-alert"><b>' + flagged.length + '</b> stations need attention</span></div></header>' +
-      '<div class="sx-stations">' + stations.map(function (s, i) {
-        return '<div class="sx-station' + (s.status ? ' zoom-me is-' + s.status + '" data-to="assembly-' + s.id : '') + '">' +
-          '<small>' + String(i + 1).padStart(2, '0') + '</small><b>' + s.name + '</b><i>' + (s.status === 'fail' ? 'Stopped' : s.status === 'warn' ? 'Slow' : 'Running') + '</i></div>'
-      }).join('') + '</div>' +
-      '<p class="sx-hint">Open a highlighted station. The arrows then move between the stations that need attention.</p></div>'
+  // Each dashboard redraws from its own state when the user comes back.
+  // Gallery previews use the same render function with no event handlers.
+  function dashboard (title, classes, render) {
+    return titled(title, function (ctx) {
+      if (!ctx) return `<div class="sx ${classes}">${render()}</div>`
+      ctx.target.className = 'z-view sx ' + classes
+      ctx.target.dataset.title = title
+      function paint () { ctx.target.innerHTML = render() }
+      paint()
+      ctx.onActivate(paint)
+    })
   }
 
-  var assemblyViews = { assembly: assemblyRoot }
-  flagged.forEach(function (s) {
-    assemblyViews['assembly-' + s.id] = titled(s.name, function () {
-      return '<div class="z-view sx sx-assembly sx-panel is-' + s.status + '" data-title="' + s.name + '">' +
-        '<header class="sx-head"><div><h2>' + s.name + '</h2><p>' + (s.status === 'fail' ? 'Stopped' : 'Running slow') + '</p></div><span class="sx-pill">' + s.rate + '% of target</span></header>' +
-        '<div class="sx-split"><div class="sx-chart"><p>Output, last 8 hours</p><div class="sx-bars">' +
-        s.bars.map(function (v) { return '<i style="--v:' + v + '%"></i>' }).join('') + '</div></div>' +
-        '<div class="sx-issues"><p>Issues</p>' + s.issues.map(function (issue) {
-          return '<div class="sx-issue zoom-me" data-to="assembly-' + s.id + '-' + issue.id + '"><b>' + issue.title + '</b><span>' + issue.text + '</span></div>'
-        }).join('') + '</div></div></div>'
+  const machines = {
+    frame: 'M5 7h30v18H5z M12 7v18 M28 7v18 M12 7l16 18 M28 7L12 25',
+    axles: 'M4 7h6v18H4z M30 7h6v18h-6z M10 14h6a5 5 0 018 0h6 M10 18h6a5 5 0 008 0h6',
+    engine: 'M3 11h7l4-5h13v5h5v5h5v8h-6v-3h-4v5H13l-4-5H3z M15 11v4m5-4v4m5-4v4',
+    gearbox: 'M6 10h8l3-5h11l7 9v6l-7 7H16l-4-5H6z M25 16a5 5 0 11-10 0a5 5 0 1110 0',
+    wiring: 'M4 4v8m6-8v8m6-8v8M2 12h16v7H2z M10 19v3c0 7 18 7 18 0v-6 M22 8h12v8H22z M25 4v4m6-4v4',
+    cab: 'M4 24V13l9-8h13l6 10h4v9H4z M10 15l6-7h8l4 7z M18 9v6',
+    paint: 'M6 8h16v6H6z M10 14l-3 12h6l3-12 M13 8V3h8v5 M26 9l10-4m-10 7h10m-10 3l10 5',
+    glass: 'M3 25L9 7Q20 3 31 7l6 18Q20 21 3 25z M13 17l6-7m-2 10l7-9',
+    wheels: 'M32 16a12 12 0 11-24 0a12 12 0 1124 0 M26 16a6 6 0 11-12 0a6 6 0 1112 0 M20 10v12m-6-6h12',
+    brakes: 'M29 21a11 11 0 11-9-16 M23 16a4 4 0 11-8 0a4 4 0 118 0 M23 3q10 1 11 13h-7q0-5-6-7z',
+    test: 'M4 5h32v19H4z M8 16h6l3-6 4 10 3-6h8 M15 28h10',
+    ship: 'M2 21V7h22v14H13m11 0v-9h7l6 6v3h-3 M13 23a4 4 0 11-8 0a4 4 0 118 0 M34 23a4 4 0 11-8 0a4 4 0 118 0'
+  }
+
+  function machine (id) {
+    return `<svg viewBox="0 0 40 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${machines[id]}"/></svg>`
+  }
+
+  function completed (station, issue) {
+    return issue.steps.filter((_, i) => checked[station.id + '-' + issue.id + '-' + i]).length
+  }
+
+  function openIssues (station) {
+    return station.issues.filter(issue => completed(station, issue) < issue.steps.length).length
+  }
+
+  const assemblyRoot = dashboard('Assembly line', 'sx-assembly sx-root', () => {
+    const open = flagged.filter(openIssues)
+    const count = open.reduce((sum, s) => sum + openIssues(s), 0)
+    return `<header class="sx-head"><div><h1>Assembly line</h1><p>Line 2 · Shift B</p></div>
+      <div class="sx-kpis"><span><b>${stations.length - open.length}/12</b> clear</span><span class="is-alert"><b>${count}</b> open issues</span></div></header>
+      <div class="sx-stations">${stations.map((s, i) => {
+        const pending = s.issues && openIssues(s)
+        const tile = `<small>${String(i + 1).padStart(2, '0')}</small>${machine(s.id)}<b>${s.name}</b>`
+        if (!s.issues) return `<div class="sx-station">${tile}<i>Running</i></div>`
+        return `<button class="sx-station zoom-me is-${pending ? s.status : 'done'}" data-hide-trigger="true" data-to="assembly-${s.id}">
+          ${tile}<i>${pending ? (s.status === 'fail' ? 'Stopped' : 'Slow') : 'Resolved'}</i></button>`
+      }).join('')}</div>
+      <p class="sx-hint">${count ? 'Open ' + open[0].name + ' and complete a repair checklist.' : 'All four issues resolved. Reopen a station to review the work.'}</p>`
+  })
+
+  const assemblyViews = { assembly: assemblyRoot }
+  flagged.forEach(s => {
+    assemblyViews['assembly-' + s.id] = dashboard(s.name, 'sx-assembly sx-panel', () => {
+      const count = openIssues(s)
+      return `<header class="sx-head"><div><h2>${s.name}</h2><p>${count ? count + ' open' : 'All issues resolved'}</p></div>
+        <span class="sx-rate">${s.rate}% of target at last check</span></header>
+        <div class="sx-split">
+          <div class="sx-chart"><p>Hourly output · % of target</p>
+            <div class="sx-bars">${s.bars.map(v => `<i style="--v:${v}%"><span>${v}</span></i>`).join('')}</div>
+          </div>
+          <div class="sx-issues"><p>Repair checklists</p>${s.issues.map(issue => {
+            const done = completed(s, issue)
+            return `<button class="sx-issue zoom-me" data-hide-trigger="true" data-to="assembly-${s.id}-${issue.id}">
+              <b>${issue.title}</b><span>${done === issue.steps.length ? 'Resolved' : done + ' of ' + issue.steps.length + ' steps done'}</span>
+              <progress value="${done}" max="${issue.steps.length}"></progress></button>`
+          }).join('')}</div>
+        </div>`
     })
-    s.issues.forEach(function (issue) {
-      var key = s.id + '-' + issue.id
-      // A function view: the checklist keeps its state while you move around
-      assemblyViews['assembly-' + key] = titled(issue.title, function (ctx) {
-        var target = ctx.target
+    s.issues.forEach(issue => {
+      const key = s.id + '-' + issue.id
+      assemblyViews['assembly-' + key] = titled(issue.title, ({ target }) => {
         target.className = 'z-view sx sx-assembly sx-issue-view'
         target.dataset.title = issue.title
-        target.innerHTML = '<p class="sx-kicker">' + s.name + '</p><h2>' + issue.title + '</h2><p>' + issue.text + '</p><ul class="sx-steps">' +
-          issue.steps.map(function (step, i) {
-            var id = key + '-' + i
-            return '<li><label><input type="checkbox" data-step="' + id + '"' + (checked[id] ? ' checked' : '') + '> ' + step + '</label></li>'
-          }).join('') + '</ul>'
-        target.addEventListener('change', function (e) { checked[e.target.dataset.step] = e.target.checked })
+        target.innerHTML = `<p class="sx-kicker">${s.name}</p><h2>${issue.title}</h2><p>${issue.text}</p>
+          <ul class="sx-steps">${issue.steps.map((step, i) => {
+            const id = key + '-' + i
+            return `<li><label><input type="checkbox" data-step="${id}" ${checked[id] ? 'checked' : ''}> ${step}</label></li>`
+          }).join('')}</ul><output></output>`
+        function update () {
+          const done = completed(s, issue)
+          target.querySelector('output').textContent = done === issue.steps.length
+            ? 'Resolved. Return to ' + s.name + ' to review the station.'
+            : done + ' of ' + issue.steps.length + ' steps done'
+        }
+        target.addEventListener('change', e => {
+          checked[e.target.dataset.step] = e.target.checked
+          update()
+        })
+        update()
       })
     })
   })
 
   showcases.assembly = {
-    title: 'Assembly line', tag: 'Operations', page: 'showcases/assembly-line.html',
-    blurb: 'Twelve stations, three in trouble. Open one, move to the next with the arrows, and work through an issue.',
+    title: 'Assembly line', page: 'showcases/assembly-line.html',
+    blurb: 'Open Wiring, finish a checklist and see the issue count drop on the line.',
     root: 'assembly', views: assemblyViews,
     preview: function () { return plain(assemblyRoot()) }
   }
@@ -154,8 +213,8 @@
   })
 
   showcases.house = {
-    title: 'Smart home', tag: 'State', page: 'showcases/smart-home.html',
-    blurb: 'Rooms, lights and a dimmer. Function views keep the switches in sync when you zoom back out.',
+    title: 'Smart home', page: 'showcases/smart-home.html',
+    blurb: 'Dim a lamp, then return to the room to see which lights are on.',
     root: 'house', views: houseViews,
     preview: function () { return plain(houseRoot()) }
   }
@@ -163,43 +222,75 @@
   // ── Mission control: circles that open circles ───────────────────────
 
   var satellites = [
-    { id: 'aqua', name: 'AQUA-7', orbit: 'Low Earth · 705 km', angle: -90, status: 'ok', systems: [['power', 'Power', 96], ['link', 'Link', 88], ['thermal', 'Thermal', 91]] },
-    { id: 'helio', name: 'HELIO-3', orbit: 'L1 halo', angle: -30, status: 'fail', systems: [['power', 'Power', 31], ['link', 'Link', 64], ['thermal', 'Thermal', 42]] },
-    { id: 'relay', name: 'RELAY-12', orbit: 'Geostationary', angle: 30, status: 'ok', systems: [['power', 'Power', 99], ['link', 'Link', 97], ['thermal', 'Thermal', 93]] },
-    { id: 'polar', name: 'POLAR-9', orbit: 'Sun-synchronous', angle: 90, status: 'warn', systems: [['power', 'Power', 82], ['link', 'Link', 58], ['thermal', 'Thermal', 90]] },
-    { id: 'deep', name: 'DEEP-4', orbit: 'Heliocentric', angle: 150, status: 'ok', systems: [['power', 'Power', 74], ['link', 'Link', 81], ['thermal', 'Thermal', 86]] },
-    { id: 'cosmo', name: 'COSMO-2', orbit: 'L2 halo', angle: 210, status: 'warn', systems: [['power', 'Power', 90], ['link', 'Link', 77], ['thermal', 'Thermal', 61]] }
+    { id: 'aqua', name: 'AQUA-7', orbit: 'Low Earth · 705 km', angle: -90, systems: [['power', 'Power', 96], ['link', 'Link', 88], ['thermal', 'Thermal', 91]] },
+    { id: 'helio', name: 'HELIO-3', orbit: 'L1 halo', angle: -30, systems: [['power', 'Power', 31], ['link', 'Link', 64], ['thermal', 'Thermal', 42]] },
+    { id: 'relay', name: 'RELAY-12', orbit: 'Geostationary', angle: 30, systems: [['power', 'Power', 99], ['link', 'Link', 97], ['thermal', 'Thermal', 93]] },
+    { id: 'polar', name: 'POLAR-9', orbit: 'Sun-synchronous', angle: 90, systems: [['power', 'Power', 82], ['link', 'Link', 58], ['thermal', 'Thermal', 90]] },
+    { id: 'deep', name: 'DEEP-4', orbit: 'Heliocentric', angle: 150, systems: [['power', 'Power', 74], ['link', 'Link', 81], ['thermal', 'Thermal', 86]] },
+    { id: 'cosmo', name: 'COSMO-2', orbit: 'L2 halo', angle: 210, systems: [['power', 'Power', 90], ['link', 'Link', 77], ['thermal', 'Thermal', 61]] }
   ]
   var level = function (v) { return v < 50 ? 'fail' : v < 70 ? 'warn' : 'ok' }
 
-  function missionRoot () {
-    return '<div class="z-view sx sx-mission sx-root" data-title="Mission control">' +
-      '<header class="sx-head"><div><h1>Mission control</h1><p>Constellation · 6 spacecraft</p></div>' +
-      '<div class="sx-kpis"><span><b>4</b> nominal</span><span class="is-alert"><b>2</b> warnings</span><span class="is-alert"><b>1</b> anomaly</span></div></header>' +
-      '<div class="sx-orbit"><div class="sx-planet">Earth</div>' + satellites.map(function (s) {
-        return '<div class="sx-sat zoom-me is-' + s.status + '" data-to="mission-' + s.id + '" style="--a:' + s.angle + 'deg"><span>' + s.name + '</span></div>'
-      }).join('') + '</div>' +
-      '<p class="sx-hint">Open a spacecraft, then a subsystem: circles all the way down. Arrows move between spacecraft.</p></div>'
-  }
+  const backups = new Set()
+  const score = (s, sys) => backups.has(s.id + '-' + sys[0]) ? 94 : sys[2]
+  const weakest = s => Math.min(...s.systems.map(sys => score(s, sys)))
+  const satelliteIcon = `<svg viewBox="0 0 54 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+    <path d="M4 11h14v10H4zM36 11h14v10H36zM11 11v10m32-10v10M4 16h17m12 0h17"/>
+    <rect x="21" y="9" width="12" height="14" rx="2" fill="currentColor"/>
+    <path d="M21 3q6 9 12 0M27 7v3m-4 17q4-4 8 0m-11 3q7-7 14 0"/>
+  </svg>`
 
-  var missionViews = { mission: missionRoot }
-  satellites.forEach(function (s) {
-    missionViews['mission-' + s.id] = '<div class="z-view sx sx-mission sx-disc is-' + s.status + '" data-title="' + s.name + '">' +
-      '<p class="sx-kicker">' + s.orbit + '</p><h2>' + s.name + '</h2><div class="sx-systems">' +
-      s.systems.map(function (sys) {
-        return '<div class="sx-sys zoom-me is-' + level(sys[2]) + '" data-to="mission-' + s.id + '-' + sys[0] + '" style="--v:' + sys[2] + '"><b>' + sys[2] + '</b><span>' + sys[1] + '</span></div>'
-      }).join('') + '</div></div>'
-    s.systems.forEach(function (sys) {
-      var v = sys[2]
-      missionViews['mission-' + s.id + '-' + sys[0]] = '<div class="z-view sx sx-mission sx-disc sx-gauge-view is-' + level(v) + '" data-title="' + sys[1] + ' · ' + s.name + '" style="--v:' + v + '">' +
-        '<div class="sx-gauge"><b>' + v + '%</b><span>' + sys[1] + '</span></div><p>' + s.name + ' · ' +
-        (v < 50 ? 'Below safe range. Switching to backup.' : v < 70 ? 'Degraded. Watching the trend.' : 'Nominal.') + '</p></div>'
+  const missionRoot = dashboard('Mission control', 'sx-mission sx-root', () => {
+    const total = state => satellites.filter(s => level(weakest(s)) === state).length
+    const alert = satellites.find(s => weakest(s) < 50) || satellites.find(s => weakest(s) < 70)
+    return `<header class="sx-head"><div><h1>Mission control</h1><p>Fleet simulation · 6 spacecraft</p></div>
+      <div class="sx-kpis"><span><b>${total('ok')}</b> nominal</span><span class="is-alert"><b>${total('warn')}</b> ${total('warn') === 1 ? 'warning' : 'warnings'}</span>
+      <span class="is-fail"><b>${total('fail')}</b> critical</span></div></header>
+      <div class="sx-orbit"><div class="sx-planet"></div>
+        ${satellites.map(s => `<button class="sx-sat zoom-me is-${level(weakest(s))}" data-hide-trigger="true" data-to="mission-${s.id}" style="--a:${s.angle}deg">
+          ${satelliteIcon}<b>${s.name}</b><span>${weakest(s)}%</span></button>`).join('')}
+      </div>
+      <p class="sx-hint">${alert ? 'Open ' + alert.name + ' and switch the weakest system to backup.' : 'All systems nominal. Select any spacecraft to review its systems.'}</p>`
+  })
+
+  const missionViews = { mission: missionRoot }
+  satellites.forEach(s => {
+    missionViews['mission-' + s.id] = dashboard(s.name, 'sx-mission sx-disc', () =>
+      `<p class="sx-kicker">${s.orbit}</p><h2>${s.name}</h2>
+      <div class="sx-systems">${s.systems.map(sys => {
+        const v = score(s, sys)
+        return `<button class="sx-sys zoom-me is-${level(v)}" data-hide-trigger="true" data-to="mission-${s.id}-${sys[0]}" style="--v:${v}">
+          <b>${v}%</b><span>${sys[1]}</span></button>`
+      }).join('')}</div><p>Choose a system</p>`)
+    s.systems.forEach(sys => {
+      const key = s.id + '-' + sys[0]
+      const title = sys[1] + ' · ' + s.name
+      missionViews['mission-' + key] = titled(title, ({ target }) => {
+        target.className = 'z-view sx sx-mission sx-disc sx-gauge-view'
+        target.dataset.title = title
+        target.innerHTML = `<p>${title}</p><div class="sx-gauge"><b></b><span></span></div><button type="button"></button>`
+        const toggle = target.querySelector('button')
+        function paint () {
+          const v = score(s, sys)
+          target.style.setProperty('--v', v)
+          target.style.setProperty('--c', 'var(--sx-' + level(v) + ')')
+          target.querySelector('b').textContent = v + '%'
+          target.querySelector('span').textContent = backups.has(key) ? 'Backup active' : v < 50 ? 'Critical' : v < 70 ? 'Warning' : 'Nominal'
+          toggle.textContent = backups.has(key) ? 'Restore primary' : 'Use backup'
+        }
+        toggle.onclick = () => {
+          if (backups.has(key)) backups.delete(key)
+          else backups.add(key)
+          paint()
+        }
+        paint()
+      })
     })
   })
 
   showcases.mission = {
-    title: 'Mission control', tag: 'Depth', page: 'showcases/mission-control.html',
-    blurb: 'Six spacecraft around the Earth. Three levels of circles, and a back button that jumps several at once.',
+    title: 'Mission control', page: 'showcases/mission-control.html',
+    blurb: 'Find HELIO-3, switch Power to backup and check the fleet’s status.',
     root: 'mission', views: missionViews,
     preview: function () { return plain(missionRoot()) }
   }

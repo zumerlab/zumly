@@ -4,22 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zumly · Motion and gestures</title>
-  <link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css">
-  <script src="https://unpkg.com/zumly/dist/zumly.js"></script>
-  <style>
-    body { margin: 0; font: 17px/1.4 system-ui, sans-serif; color: white; }
-    .stage { position: relative; height: 100vh; }
-    .z-view { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; }
-    .deep { width: 100%; height: 100%; background: radial-gradient(circle at 50% 30%, #1d5a8c, #020912 70%); }
-    .bubbles { display: flex; gap: 16px; }
-    .bubble { cursor: zoom-in; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
-              background: radial-gradient(circle at 35% 30%, #dff3ff, #3da9fc 60%); color: #0b2a44; font-weight: 700; }
-    .big { width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #dff3ff, #3da9fc 60%); color: #0b2a44; }
-    .meter { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: #dff3ff; z-index: 10; }
-    h2, p { margin: 0; }
-  </style>
+  <link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css">
+  <script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"></script>
+  <link rel="stylesheet" href="../../css/lessons.css">
 </head>
-<body>
+<body class="motion">
   <div class="stage">
     <div class="canvas zumly-canvas"></div>
     <div class="meter"></div>
@@ -32,16 +21,16 @@
       initialView: 'deep',
       views: {
         deep: `<div class="z-view deep" data-title="The deep">
-                 <p>Pick a bubble</p>
+                 <p>Compare zoom durations</p>
                  <div class="bubbles">
-                   <div class="zoom-me bubble" data-to="one">1</div>
-                   <div class="zoom-me bubble" data-to="two" data-with-duration="1.6s">2</div>
-                   <div class="zoom-me bubble" data-to="three">3</div>
+                   <button class="zoom-me bubble" data-to="one" data-with-duration="350ms">Quick<small>350 ms</small></button>
+                   <button class="zoom-me bubble" data-to="two">Default<small>900 ms</small></button>
+                   <button class="zoom-me bubble" data-to="three" data-with-duration="1.6s">Slow<small>1.6 s</small></button>
                  </div>
                </div>`,
-        one: bubble('One'),
-        two: bubble('Two, slowly'),
-        three: bubble('Three')
+        one: bubble('350 ms'),
+        two: bubble('900 ms'),
+        three: bubble('1.6 s')
       },
       transitions: {
         duration: '900ms',
@@ -55,10 +44,10 @@
       lateralNav: false
     })
 
-    // The gesture's progress, from 0 to 1
+    // Depth moves from 0 to 1 on entry and back to 0 on return.
     const meter = document.querySelector('.meter')
-    app.on('zoomOutProgress', ({ phase, progress }) => {
-      meter.style.width = phase === 'end' ? '0' : progress * 100 + '%'
+    app.on('transitionProgress', ({ depth }) => {
+      meter.style.transform = `scaleX(${depth})`
     })
     app.init()
   </script>

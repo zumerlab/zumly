@@ -26,14 +26,17 @@
 <body>
   <nav class="site-nav">
     <div class="nav-inner">
-      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="30" height="30"><span>ZUMLY</span></a>
-      <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
-      <a class="nav-link" href="../learn/#guides">Guides</a>
-      <a class="nav-link" href="../guides/playground.html">Playground</a>
-      <a class="nav-link" href="../api.html">API</a>
-      <a class="nav-link" href="../#/home/showcases">Showcases</a>
+      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
+        <a class="nav-link" href="../guides/">Guides</a>
+        <a class="nav-link" href="../guides/playground.html">Playground</a>
+        <a class="nav-link" href="../showcases.html">Examples</a>
+        <a class="nav-link" href="../api.html">API reference</a>
+      </div>
       <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
-      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">&#9829;</span><span class="nav-sponsor-text"> Sponsor</span></a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
     </div>
   </nav>
 
@@ -56,6 +59,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Guides</button>
         <div class="docs-items">
+          <a href="../guides/">All guides</a>
           <a href="../guides/playground.html">Playground</a>
           <a href="../guides/navigation.html">Navigation controls</a>
           <a href="../guides/architecture.html">Architecture</a>
@@ -75,6 +79,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Drivers</button>
         <div class="docs-items">
+          <a href="../drivers/fly.html">Fly</a>
           <a href="../drivers/gsap.html">GSAP</a>
           <a href="../drivers/anime.html">Anime.js</a>
           <a href="../drivers/motion.html">Motion</a>
@@ -98,11 +103,11 @@
       <p class="hero-sub">Everything a user does with clicks, you can do from code. Every method returns a promise that settles when the transition ends.</p>
     </header>
 
+    <p class="demo-hint">Run <code>zoomTo</code>, select Profile, then run <code>goTo</code> to switch to Privacy. Watch which part of the path changes.</p>
     <div class="demo">
-      <div class="demo-bar"><span>Live example</span><button type="button" data-reload="demo">Restart</button><a href="examples/navigate.html" target="_blank" rel="noopener">Open &#8599;</a></div>
+      <div class="demo-bar"><span>Live example</span><button type="button" data-reload="demo">Restart</button><a href="examples/navigate.html" target="_blank" rel="noopener">Open in new tab</a></div>
       <iframe id="demo" src="examples/navigate.html" title="Navigating from code: live example" loading="lazy"></iframe>
     </div>
-    <p class="demo-hint">Use the buttons above the canvas. Each one turns on in the views where it applies.</p>
 
     <section>
       <h2>The code</h2>
@@ -111,30 +116,30 @@
   &lt;button data-in="home" onclick="app.zoomTo('settings')"&gt;zoomTo('settings')&lt;/button&gt;
   &lt;button data-in="profile" onclick="app.goTo('privacy', { mode: 'lateral' })"&gt;goTo('privacy', lateral)&lt;/button&gt;
   &lt;button data-in="settings profile privacy" onclick="app.zoomOut({ to: 'home' })"&gt;zoomOut({ to: 'home' })&lt;/button&gt;
-  &lt;button onclick="app.back()"&gt;back()&lt;/button&gt;
+  &lt;button data-in="settings profile privacy" onclick="app.back()"&gt;back()&lt;/button&gt;
 &lt;/nav&gt;</code></pre>
       <pre data-example="navigate#script"><code>const app = new Zumly({
   mount: '.canvas',
   initialView: 'home',
   views: {
     home: `&lt;div class="z-view home" data-title="Home"&gt;
-             &lt;h1&gt;Home&lt;/h1&gt;
-             &lt;div class="zoom-me" data-to="settings"&gt;Settings&lt;/div&gt;
+             &lt;h1&gt;My account&lt;/h1&gt;
+             &lt;button class="zoom-me" data-to="settings"&gt;Settings&lt;/button&gt;
            &lt;/div&gt;`,
     settings: `&lt;div class="z-view card" data-title="Settings"&gt;
                  &lt;h2&gt;Settings&lt;/h2&gt;
-                 &lt;div class="zoom-me" data-to="profile"&gt;Profile&lt;/div&gt;
-                 &lt;div class="zoom-me" data-to="privacy"&gt;Privacy&lt;/div&gt;
+                 &lt;button class="zoom-me" data-to="profile"&gt;Profile&lt;/button&gt;
+                 &lt;button class="zoom-me" data-to="privacy"&gt;Privacy&lt;/button&gt;
                &lt;/div&gt;`,
-    profile: `&lt;div class="z-view card" data-title="Profile"&gt;&lt;h2&gt;Profile&lt;/h2&gt;&lt;/div&gt;`,
-    privacy: `&lt;div class="z-view card" data-title="Privacy"&gt;&lt;h2&gt;Privacy&lt;/h2&gt;&lt;/div&gt;`
+    profile: `&lt;div class="z-view card" data-title="Profile"&gt;&lt;h2&gt;Profile&lt;/h2&gt;&lt;p&gt;Alex Rivera&lt;br&gt;Marine photographer&lt;/p&gt;&lt;/div&gt;`,
+    privacy: `&lt;div class="z-view card" data-title="Privacy"&gt;&lt;h2&gt;Privacy&lt;/h2&gt;&lt;label&gt;&lt;input type="checkbox" checked&gt; Private profile&lt;/label&gt;&lt;/div&gt;`
   }
 })
 
 // After every navigation: show where we are, enable the buttons that apply here
 app.on('viewChanged', ({ viewName }) =&gt; {
   document.querySelector('.path').textContent =
-    app.getViewStack().map(view =&gt; view.title).join(' › ')
+    app.getViewStack().map(view =&gt; view.title).join(' / ')
   document.querySelectorAll('[data-in]').forEach(button =&gt; {
     button.disabled = !button.dataset.in.split(' ').includes(viewName)
   })
@@ -173,7 +178,7 @@ await app.back()</code></pre>
       <div class="tip"><img src="../fish-160.png" alt="" width="44" height="44"><div><p>With a bundler there is no global <code>Zumly</code>: <code>import { ZumlyRouter } from 'zumly'</code> and <code>app.use(ZumlyRouter)</code>.</p></div></div>
     </section>
 
-    <nav class="pager" aria-label="Steps"><a class="prev" href="views.html"><small>&larr; Step 4</small>Where views come from</a><a class="next" href="motion.html"><small>Step 6 &rarr;</small>Motion and gestures</a></nav>
+    <nav class="pager" aria-label="Steps"><a class="prev" href="views.html"><small>Step 4</small>Where views come from</a><a class="next" href="motion.html"><small>Step 6</small>Motion and gestures</a></nav>
   </main>
   </div>
 
@@ -189,6 +194,7 @@ await app.back()</code></pre>
             <li><a href="../learn/views.html">Where views come from</a></li>
             <li><a href="../learn/navigate.html">Navigating from code</a></li>
             <li><a href="../learn/motion.html">Motion and gestures</a></li>
+            <li><a href="../guides/">Guides</a></li>
             <li><a href="../guides/playground.html">Playground</a></li>
             <li><a href="../guides/navigation.html">Navigation controls</a></li>
             <li><a href="../guides/architecture.html">Architecture</a></li>
@@ -207,6 +213,7 @@ await app.back()</code></pre>
         <div>
           <h2>Drivers</h2>
           <ul>
+            <li><a href="../drivers/fly.html">Fly</a></li>
             <li><a href="../drivers/gsap.html">GSAP</a></li>
             <li><a href="../drivers/anime.html">Anime.js</a></li>
             <li><a href="../drivers/motion.html">Motion</a></li>
@@ -216,7 +223,7 @@ await app.back()</code></pre>
         <div>
           <h2>Zumly</h2>
           <ul>
-            <li><a href="../#/home/showcases">Showcases</a></li>
+            <li><a href="../showcases.html">Examples</a></li>
             <li><a href="../api.html">API reference</a></li>
             <li><a href="../agents.html">AI agents</a></li>
             <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>

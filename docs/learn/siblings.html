@@ -26,14 +26,17 @@
 <body>
   <nav class="site-nav">
     <div class="nav-inner">
-      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="30" height="30"><span>ZUMLY</span></a>
-      <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
-      <a class="nav-link" href="../learn/#guides">Guides</a>
-      <a class="nav-link" href="../guides/playground.html">Playground</a>
-      <a class="nav-link" href="../api.html">API</a>
-      <a class="nav-link" href="../#/home/showcases">Showcases</a>
+      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
+        <a class="nav-link" href="../guides/">Guides</a>
+        <a class="nav-link" href="../guides/playground.html">Playground</a>
+        <a class="nav-link" href="../showcases.html">Examples</a>
+        <a class="nav-link" href="../api.html">API reference</a>
+      </div>
       <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
-      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">&#9829;</span><span class="nav-sponsor-text"> Sponsor</span></a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
     </div>
   </nav>
 
@@ -56,6 +59,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Guides</button>
         <div class="docs-items">
+          <a href="../guides/">All guides</a>
           <a href="../guides/playground.html">Playground</a>
           <a href="../guides/navigation.html">Navigation controls</a>
           <a href="../guides/architecture.html">Architecture</a>
@@ -75,6 +79,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Drivers</button>
         <div class="docs-items">
+          <a href="../drivers/fly.html">Fly</a>
           <a href="../drivers/gsap.html">GSAP</a>
           <a href="../drivers/anime.html">Anime.js</a>
           <a href="../drivers/motion.html">Motion</a>
@@ -98,11 +103,11 @@
       <p class="hero-sub">Views opened from the same parent are siblings. Zumly moves between them sideways, without zooming out first.</p>
     </header>
 
+    <p class="demo-hint">Choose Twilight. Switch to Midnight with the dots, then open Anglerfish. The dots now switch between two animals.</p>
     <div class="demo">
-      <div class="demo-bar"><span>Live example</span><button type="button" data-reload="demo">Restart</button><a href="examples/siblings.html" target="_blank" rel="noopener">Open &#8599;</a></div>
+      <div class="demo-bar"><span>Live example</span><button type="button" data-reload="demo">Restart</button><a href="examples/siblings.html" target="_blank" rel="noopener">Open in new tab</a></div>
       <iframe id="demo" src="examples/siblings.html" title="Siblings: live example" loading="lazy"></iframe>
     </div>
-    <p class="demo-hint">Open a zone and move between zones with the arrows or the dots. Then open an animal: the bar now moves between the animals of that zone. The round button at the bottom left zooms out one level.</p>
 
     <section>
       <h2>The code</h2>
@@ -111,7 +116,7 @@ const zone = (id, title, animals) =&gt; `
   &lt;div class="z-view zone ${id}" data-title="${title}"&gt;
     &lt;h2&gt;${title}&lt;/h2&gt;
     &lt;div class="row"&gt;${animals.map(([to, name]) =&gt;
-      `&lt;div class="zoom-me peek-animal" data-to="${to}"&gt;${name}&lt;/div&gt;`).join('')}&lt;/div&gt;
+      `&lt;button class="zoom-me peek-animal" data-to="${to}"&gt;${name}&lt;/button&gt;`).join('')}&lt;/div&gt;
   &lt;/div&gt;`
 const animal = (name, fact) =&gt; `
   &lt;div class="z-view animal" data-title="${name}"&gt;&lt;h2&gt;${name}&lt;/h2&gt;&lt;p&gt;${fact}&lt;/p&gt;&lt;/div&gt;`
@@ -119,16 +124,17 @@ const animal = (name, fact) =&gt; `
 const app = new Zumly({
   mount: '.canvas',
   initialView: 'ocean',
+  transitions: { hideTrigger: true, effects: ['opacity(0)'] },
   views: {
     ocean: `&lt;div class="z-view ocean" data-title="Ocean"&gt;
-              &lt;h1&gt;Three zones of the ocean&lt;/h1&gt;
+              &lt;h1&gt;Choose an ocean zone&lt;/h1&gt;
               &lt;div class="row"&gt;
-                &lt;div class="zoom-me peek-zone sunlight" data-to="sunlight"&gt;Sunlight&lt;/div&gt;
-                &lt;div class="zoom-me peek-zone twilight" data-to="twilight"&gt;Twilight&lt;/div&gt;
-                &lt;div class="zoom-me peek-zone midnight" data-to="midnight"&gt;Midnight&lt;/div&gt;
+                &lt;button class="zoom-me peek-zone sunlight" data-to="sunlight"&gt;Sunlight&lt;/button&gt;
+                &lt;button class="zoom-me peek-zone twilight" data-to="twilight"&gt;Twilight&lt;/button&gt;
+                &lt;button class="zoom-me peek-zone midnight" data-to="midnight"&gt;Midnight&lt;/button&gt;
               &lt;/div&gt;
               &lt;!-- Opens a view, but is not one of the zones --&gt;
-              &lt;div class="zoom-me about" data-to="about" data-sibling="false"&gt;About&lt;/div&gt;
+              &lt;button class="zoom-me about" data-to="about" data-sibling="false"&gt;About&lt;/button&gt;
             &lt;/div&gt;`,
     about: `&lt;div class="z-view note" data-title="About"&gt;&lt;p&gt;Zones split the ocean by how much sunlight reaches them.&lt;/p&gt;&lt;/div&gt;`,
     sunlight: zone('sunlight', 'Sunlight zone', [['turtle', 'Turtle'], ['tuna', 'Tuna']]),
@@ -208,7 +214,7 @@ views: {
       <p>From code, pick the sibling by its data: <code>app.goTo('room', { mode: 'lateral', props: { id: 'bedroom' } })</code>. With the router the hash keeps it too: <code>#/house/room?id=kitchen</code>. In a declared order, name it the same way: <code>'room?id=kitchen'</code>.</p>
     </section>
 
-    <nav class="pager" aria-label="Steps"><a class="prev" href="depth.html"><small>&larr; Step 2</small>Going deeper</a><a class="next" href="views.html"><small>Step 4 &rarr;</small>Where views come from</a></nav>
+    <nav class="pager" aria-label="Steps"><a class="prev" href="depth.html"><small>Step 2</small>Going deeper</a><a class="next" href="views.html"><small>Step 4</small>Where views come from</a></nav>
   </main>
   </div>
 
@@ -224,6 +230,7 @@ views: {
             <li><a href="../learn/views.html">Where views come from</a></li>
             <li><a href="../learn/navigate.html">Navigating from code</a></li>
             <li><a href="../learn/motion.html">Motion and gestures</a></li>
+            <li><a href="../guides/">Guides</a></li>
             <li><a href="../guides/playground.html">Playground</a></li>
             <li><a href="../guides/navigation.html">Navigation controls</a></li>
             <li><a href="../guides/architecture.html">Architecture</a></li>
@@ -242,6 +249,7 @@ views: {
         <div>
           <h2>Drivers</h2>
           <ul>
+            <li><a href="../drivers/fly.html">Fly</a></li>
             <li><a href="../drivers/gsap.html">GSAP</a></li>
             <li><a href="../drivers/anime.html">Anime.js</a></li>
             <li><a href="../drivers/motion.html">Motion</a></li>
@@ -251,7 +259,7 @@ views: {
         <div>
           <h2>Zumly</h2>
           <ul>
-            <li><a href="../#/home/showcases">Showcases</a></li>
+            <li><a href="../showcases.html">Examples</a></li>
             <li><a href="../api.html">API reference</a></li>
             <li><a href="../agents.html">AI agents</a></li>
             <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>

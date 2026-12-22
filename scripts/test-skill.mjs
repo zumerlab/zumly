@@ -18,7 +18,7 @@ const quickStart = html(read('docs/llms.txt'))
 assert.ok(read('docs/llms-full.txt').includes(quickStart))
 
 // Run the published examples offline, serving only the expected CDN assets from dist.
-const cdn = 'https://unpkg.com/zumly@1.3.0/dist/'
+const cdn = 'https://unpkg.com/zumly@' + JSON.parse(read('package.json')).version + '/dist/'
 for (const engine of (process.env.BROWSERS || 'chromium').split(',').map(s => s.trim())) {
   const browser = await playwright[engine].launch()
   try {

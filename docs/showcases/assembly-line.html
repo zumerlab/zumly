@@ -16,20 +16,23 @@
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
   <link rel="preload" href="../fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../css/fonts.css" />
-  <link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css" />
+  <link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css" />
   <link rel="stylesheet" href="../css/showcases.css" />
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; }
     .stage { position: fixed; inset: 0; }
     .back-to-site { position: fixed; z-index: 50; bottom: 20px; right: 16px; font: 500 12px Roboto, system-ui, sans-serif; color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 99px; background: rgba(10, 14, 24, 0.55); backdrop-filter: blur(8px); }
+    @media (max-width: 740px) {
+      .back-to-site { top: 12px; bottom: auto; right: 10px; }
+    }
   </style>
 </head>
 <body>
   <div class="stage"><div class="canvas zumly-canvas"></div></div>
-  <a class="back-to-site" href="../">Zumly &#8599;</a>
+  <a class="back-to-site" href="../">Zumly</a>
   <noscript><p>A Zumly showcase: twelve stations of an assembly line. Zoom into a station in trouble, move to the next with the arrows, and work through an issue. This showcase needs JavaScript. <a href="../learn/">Learn Zumly</a>.</p></noscript>
 
-  <script src="https://unpkg.com/zumly/dist/zumly.js"></script>
+  <script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"></script>
   <script src="../js/showcases.js"></script>
   <script>
     var sc = window.ZumlyShowcases

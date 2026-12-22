@@ -11,7 +11,7 @@ import { existsSync, readFileSync, writeFileSync, readdirSync, statSync } from '
 import { join, relative, dirname, posix } from 'node:path'
 
 const DOCS = new URL('../docs/', import.meta.url).pathname
-const SKIP = ['views', 'showcases', 'examples']
+const { version } = JSON.parse(readFileSync(join(DOCS, '../package.json'), 'utf8'))
 const check = process.argv.includes('--check')
 
 const STEPS = [
@@ -27,14 +27,17 @@ function nav (to, section) {
   const cur = name => section === name ? ' aria-current="page"' : ''
   return `<nav class="site-nav">
     <div class="nav-inner">
-      <a href="${to('')}" class="nav-brand" aria-label="Zumly home"><img src="${to('fish-160.png')}" alt="" width="30" height="30"><span>ZUMLY</span></a>
-      <a class="nav-link" href="${to('learn/')}"${cur('learn')}>Learn</a>
-      <a class="nav-link" href="${to('learn/#guides')}"${cur('guides')}>Guides</a>
-      <a class="nav-link" href="${to('guides/playground.html')}"${cur('playground')}>Playground</a>
-      <a class="nav-link" href="${to('api.html')}"${cur('api')}>API</a>
-      <a class="nav-link" href="${to('')}#/home/showcases">Showcases</a>
+      <a href="${to('')}" class="nav-brand" aria-label="Zumly home"><img src="${to('fish-160.png')}" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="${to('learn/')}"${cur('learn')}>Learn</a>
+        <a class="nav-link" href="${to('guides/')}"${cur('guides')}>Guides</a>
+        <a class="nav-link" href="${to('guides/playground.html')}"${cur('playground')}>Playground</a>
+        <a class="nav-link" href="${to('showcases.html')}"${cur('examples')}>Examples</a>
+        <a class="nav-link" href="${to('api.html')}"${cur('api')}>API reference</a>
+      </div>
       <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
-      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">&#9829;</span><span class="nav-sponsor-text"> Sponsor</span></a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
     </div>
   </nav>`
 }
@@ -43,12 +46,12 @@ function nav (to, section) {
 // On api.html its sections hang under it.
 const SIDEBAR = [
   ['Learn', [['learn/', 'Overview'], ...STEPS.map(([file, title]) => [`learn/${file}.html`, title])]],
-  ['Guides', [['guides/playground.html', 'Playground'], ['guides/navigation.html', 'Navigation controls'], ['guides/architecture.html', 'Architecture'], ['guides/heavy-views.html', 'Heavy views']]],
+  ['Guides', [['guides/', 'All guides'], ['guides/playground.html', 'Playground'], ['guides/navigation.html', 'Navigation controls'], ['guides/architecture.html', 'Architecture'], ['guides/heavy-views.html', 'Heavy views']]],
   ['Frameworks', [
     ['integrations/react.html', 'React'], ['integrations/vue.html', 'Vue'], ['integrations/svelte.html', 'Svelte'],
     ['integrations/angular.html', 'Angular'], ['integrations/orbit-css.html', 'Orbit CSS']
   ]],
-  ['Drivers', [['drivers/gsap.html', 'GSAP'], ['drivers/anime.html', 'Anime.js'], ['drivers/motion.html', 'Motion'], ['drivers/custom.html', 'Write your own']]],
+  ['Drivers', [['drivers/fly.html', 'Fly'], ['drivers/gsap.html', 'GSAP'], ['drivers/anime.html', 'Anime.js'], ['drivers/motion.html', 'Motion'], ['drivers/custom.html', 'Write your own']]],
   ['Reference', [['api.html', 'API reference'], ['agents.html', 'AI agents']]]
 ]
 const API_SECTIONS = [
@@ -85,6 +88,7 @@ function footer (to) {
           <h2>Learn</h2>
           <ul>
             ${STEPS.map(([file, title]) => li(to(`learn/${file}.html`), title)).join('\n            ')}
+            ${li(to('guides/'), 'Guides')}
             ${li(to('guides/playground.html'), 'Playground')}
             ${li(to('guides/navigation.html'), 'Navigation controls')}
             ${li(to('guides/architecture.html'), 'Architecture')}
@@ -103,6 +107,7 @@ function footer (to) {
         <div>
           <h2>Drivers</h2>
           <ul>
+            ${li(to('drivers/fly.html'), 'Fly')}
             ${li(to('drivers/gsap.html'), 'GSAP')}
             ${li(to('drivers/anime.html'), 'Anime.js')}
             ${li(to('drivers/motion.html'), 'Motion')}
@@ -112,7 +117,7 @@ function footer (to) {
         <div>
           <h2>Zumly</h2>
           <ul>
-            ${li(to('') + '#/home/showcases', 'Showcases')}
+            ${li(to('showcases.html'), 'Examples')}
             ${li(to('api.html'), 'API reference')}
             ${li(to('agents.html'), 'AI agents')}
             ${li('https://github.com/zumerlab/zumly', 'GitHub')}
@@ -141,7 +146,7 @@ function dedent (text) {
 function exampleSource (spec) {
   const [name, part] = spec.split('#')
   const src = readFileSync(join(DOCS, 'learn/examples', name + '.html'), 'utf8')
-  if (!part) return src.trimEnd()
+  if (!part) return src.trimEnd().replace('url(earth.jpg)', 'url(https://zumerlab.com/zumly/learn/examples/earth.jpg)')
   const blocks = [...src.matchAll(new RegExp(`( *)(<${part}(?:\\s[^>]*)?>)([\\s\\S]*?)(</${part}>)`, 'g'))]
   if (!blocks.length) throw new Error(`No <${part}> in ${name}.html`)
   const [whole, indent, , inner] = blocks[blocks.length - 1]
@@ -151,13 +156,36 @@ function exampleSource (spec) {
 function walk (dir) {
   return readdirSync(dir).flatMap(entry => {
     const path = join(dir, entry)
-    if (statSync(path).isDirectory()) return SKIP.includes(entry) ? [] : walk(path)
+    if (statSync(path).isDirectory()) return walk(path)
     return entry.endsWith('.html') ? [path] : []
   })
 }
 
+// Use the same release for the site, iframe examples and copied snippets.
+// Update the example sources before embedding them in their parent pages.
 let stale = 0
-for (const file of walk(DOCS)) {
+function syncFile (file, transform) {
+  const before = readFileSync(file, 'utf8')
+  const after = transform(before)
+  if (before === after) return
+  stale++
+  const rel = relative(DOCS, file)
+  if (check) console.log('out of date:', rel)
+  else { writeFileSync(file, after); console.log('updated:', rel) }
+}
+const pages = walk(DOCS)
+const minor = version.split('.').slice(0, 2).join('.')
+const syncRelease = text => text
+  .replace(/zumly@\d+\.\d+\.\d+/g, () => 'zumly@' + version)
+  .replace(/Zumly \d+\.\d+(?!\d|\.\d)/g, () => 'Zumly ' + minor)
+  .replace(/(Version: |The examples target |<b>v|Zumly )\d+\.\d+\.\d+/g, (_, prefix) => prefix + version)
+for (const file of pages) syncFile(file, syncRelease)
+for (const file of ['llms.txt', 'llms-full.txt', '../skills/zumly/SKILL.md',
+  '../skills/zumly/references/custom-driver.md', '../skills/zumly/agents/openai.yaml']) {
+  syncFile(join(DOCS, file), syncRelease)
+}
+
+for (const file of pages) {
   const rel = relative(DOCS, file)
   const up = posix.relative(dirname(rel).replace(/\\/g, '/'), '.') || '.'
   const to = target => {
@@ -167,36 +195,13 @@ for (const file of walk(DOCS)) {
   const section = rel === 'guides/playground.html' ? 'playground'
     : rel.startsWith('learn/') ? 'learn'
     : rel.startsWith('integrations/') || rel.startsWith('drivers/') || rel.startsWith('guides/') ? 'guides'
-      : rel === 'api.html' ? 'api' : ''
-  const before = readFileSync(file, 'utf8')
-  const after = before
+      : rel === 'showcases.html' ? 'examples' : rel === 'api.html' ? 'api' : ''
+  syncFile(file, text => text
     .replace(/<nav class="site-nav">[\s\S]*?<\/nav>/, () => nav(to, section))
     .replace(/<aside class="docs-side">[\s\S]*?<\/aside>/, () => sidebar(to, rel))
     .replace(/<footer class="site-footer">[\s\S]*?<\/footer>/, () => footer(to))
     .replace(/(<pre data-example="([^"]+)"><code>)[\s\S]*?(<\/code><\/pre>)/g,
-      (m, open, spec, close) => open + escapeHtml(exampleSource(spec)) + close)
-  if (after === before) continue
-  stale++
-  if (check) console.log('out of date:', rel)
-  else { writeFileSync(file, after); console.log('updated:', rel) }
-}
-// The home (docs/views/home.html, fetched by the demo) lists the same pages as the sidebar,
-// one row per group, between the docs-links markers.
-function homeDocs () {
-  return SIDEBAR.map(([group, pages]) => `  <div class="home-footer">
-    <strong>${group}</strong>
-    ${pages.map(([path, title]) => `<a href="${path}">${title}</a>`).join('')}
-  </div>`).join('\n')
-}
-{
-  const file = DOCS + 'views/home.html'
-  const before = readFileSync(file, 'utf8')
-  const after = before.replace(/(<!-- docs-links -->\n)[\s\S]*?(  <!-- \/docs-links -->)/, (m, open, close) => open + homeDocs() + '\n' + close)
-  if (after !== before) {
-    stale++
-    if (check) console.log('out of date: views/home.html')
-    else { writeFileSync(file, after); console.log('updated: views/home.html') }
-  }
+      (m, open, spec, close) => open + escapeHtml(exampleSource(spec)) + close))
 }
 // Bundle the skill and driver reference for chats that cannot read sibling files.
 const skillFile = join(DOCS, 'zumly-skill.txt')

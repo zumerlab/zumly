@@ -26,14 +26,17 @@
 <body>
   <nav class="site-nav">
     <div class="nav-inner">
-      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="30" height="30"><span>ZUMLY</span></a>
-      <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
-      <a class="nav-link" href="../learn/#guides">Guides</a>
-      <a class="nav-link" href="../guides/playground.html">Playground</a>
-      <a class="nav-link" href="../api.html">API</a>
-      <a class="nav-link" href="../#/home/showcases">Showcases</a>
+      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
+        <a class="nav-link" href="../guides/">Guides</a>
+        <a class="nav-link" href="../guides/playground.html">Playground</a>
+        <a class="nav-link" href="../showcases.html">Examples</a>
+        <a class="nav-link" href="../api.html">API reference</a>
+      </div>
       <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
-      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">&#9829;</span><span class="nav-sponsor-text"> Sponsor</span></a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
     </div>
   </nav>
 
@@ -56,6 +59,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Guides</button>
         <div class="docs-items">
+          <a href="../guides/">All guides</a>
           <a href="../guides/playground.html">Playground</a>
           <a href="../guides/navigation.html">Navigation controls</a>
           <a href="../guides/architecture.html">Architecture</a>
@@ -75,6 +79,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Drivers</button>
         <div class="docs-items">
+          <a href="../drivers/fly.html">Fly</a>
           <a href="../drivers/gsap.html">GSAP</a>
           <a href="../drivers/anime.html">Anime.js</a>
           <a href="../drivers/motion.html">Motion</a>
@@ -98,33 +103,36 @@
       <p class="hero-sub">A view can be more than a string: a function that builds it from data, a URL, an object with hooks, or a component from your framework.</p>
     </header>
 
+    <p class="demo-hint">Open Clownfish and add it to the basket. Try Tuna next. Both use the same function. Opening hours loads a separate HTML file.</p>
     <div class="demo">
-      <div class="demo-bar"><span>Live example</span><button type="button" data-reload="demo">Restart</button><a href="examples/views.html" target="_blank" rel="noopener">Open &#8599;</a></div>
+      <div class="demo-bar"><span>Live example</span><button type="button" data-reload="demo">Restart</button><a href="examples/views.html" target="_blank" rel="noopener">Open in new tab</a></div>
       <iframe id="demo" src="examples/views.html" title="Where views come from: live example" loading="lazy"></iframe>
     </div>
-    <p class="demo-hint">Each tile says where its view comes from, and each view shows it again at the top. Both fish open the same function with different props; Opening hours is fetched from another file. Add a fish: the shop repaints when you come back.</p>
 
     <section>
       <h2>The code</h2>
       <pre data-example="views#script"><code>const basket = []
-const fishes = { Clownfish: 'clownfish', 'Blue tang': 'tang' }
+const fishes = { Clownfish: 'clownfish', 'Tuna': 'tuna' }
 
 const app = new Zumly({
   mount: '.canvas',
   initialView: 'shop',
+  transitions: { hideTrigger: true, effects: ['opacity(0)'] },
   views: {
     // A function: paints from state, and again each time you come back
     shop: ({ target, onActivate }) =&gt; {
       target.className = 'z-view shop'
+      target.innerHTML = `
+        &lt;h1&gt;Fish shop&lt;/h1&gt;
+        &lt;p aria-live="polite"&gt;&lt;/p&gt;
+        &lt;div class="row"&gt;
+          &lt;button class="zoom-me tile clownfish" data-to="fish" data-name="Clownfish"&gt;Clownfish&lt;small&gt;function + props&lt;/small&gt;&lt;/button&gt;
+          &lt;button class="zoom-me tile tuna" data-to="fish" data-name="Tuna"&gt;Tuna&lt;small&gt;function + props&lt;/small&gt;&lt;/button&gt;
+          &lt;button class="zoom-me tile hours" data-to="hours"&gt;Opening hours&lt;small&gt;URL&lt;/small&gt;&lt;/button&gt;
+        &lt;/div&gt;`
       const paint = () =&gt; {
-        target.innerHTML = `
-          &lt;h1&gt;Fish shop&lt;/h1&gt;
-          &lt;p&gt;Basket: ${basket.join(', ') || 'empty'}&lt;/p&gt;
-          &lt;div class="row"&gt;
-            &lt;div class="zoom-me tile clownfish" data-to="fish" data-name="Clownfish"&gt;Clownfish&lt;small&gt;function + props&lt;/small&gt;&lt;/div&gt;
-            &lt;div class="zoom-me tile tang" data-to="fish" data-name="Blue tang"&gt;Blue tang&lt;small&gt;function + props&lt;/small&gt;&lt;/div&gt;
-            &lt;div class="zoom-me tile hours" data-to="hours"&gt;Opening hours&lt;small&gt;URL&lt;/small&gt;&lt;/div&gt;
-          &lt;/div&gt;`
+        target.querySelector('p').textContent =
+          `Basket (${basket.length}): ${basket.join(', ') || 'empty'}`
       }
       paint()
       onActivate(paint)
@@ -188,7 +196,7 @@ app.init()</code></pre>
       <div class="tip"><img src="../fish-160.png" alt="" width="44" height="44"><div><p>URL views are inserted as HTML and their <code>&lt;script&gt;</code> tags do not run. Put behaviour in a function view, and sanitize HTML that comes from elsewhere.</p></div></div>
     </section>
 
-    <nav class="pager" aria-label="Steps"><a class="prev" href="siblings.html"><small>&larr; Step 3</small>Siblings</a><a class="next" href="navigate.html"><small>Step 5 &rarr;</small>Navigating from code</a></nav>
+    <nav class="pager" aria-label="Steps"><a class="prev" href="siblings.html"><small>Step 3</small>Siblings</a><a class="next" href="navigate.html"><small>Step 5</small>Navigating from code</a></nav>
   </main>
   </div>
 
@@ -204,6 +212,7 @@ app.init()</code></pre>
             <li><a href="../learn/views.html">Where views come from</a></li>
             <li><a href="../learn/navigate.html">Navigating from code</a></li>
             <li><a href="../learn/motion.html">Motion and gestures</a></li>
+            <li><a href="../guides/">Guides</a></li>
             <li><a href="../guides/playground.html">Playground</a></li>
             <li><a href="../guides/navigation.html">Navigation controls</a></li>
             <li><a href="../guides/architecture.html">Architecture</a></li>
@@ -222,6 +231,7 @@ app.init()</code></pre>
         <div>
           <h2>Drivers</h2>
           <ul>
+            <li><a href="../drivers/fly.html">Fly</a></li>
             <li><a href="../drivers/gsap.html">GSAP</a></li>
             <li><a href="../drivers/anime.html">Anime.js</a></li>
             <li><a href="../drivers/motion.html">Motion</a></li>
@@ -231,7 +241,7 @@ app.init()</code></pre>
         <div>
           <h2>Zumly</h2>
           <ul>
-            <li><a href="../#/home/showcases">Showcases</a></li>
+            <li><a href="../showcases.html">Examples</a></li>
             <li><a href="../api.html">API reference</a></li>
             <li><a href="../agents.html">AI agents</a></li>
             <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>

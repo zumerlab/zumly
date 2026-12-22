@@ -58,14 +58,17 @@
 
   <nav class="site-nav">
     <div class="nav-inner">
-      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="30" height="30"><span>ZUMLY</span></a>
-      <a class="nav-link" href="../learn/">Learn</a>
-      <a class="nav-link" href="../learn/#guides" aria-current="page">Guides</a>
-      <a class="nav-link" href="../guides/playground.html">Playground</a>
-      <a class="nav-link" href="../api.html">API</a>
-      <a class="nav-link" href="../#/home/showcases">Showcases</a>
+      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="../learn/">Learn</a>
+        <a class="nav-link" href="../guides/" aria-current="page">Guides</a>
+        <a class="nav-link" href="../guides/playground.html">Playground</a>
+        <a class="nav-link" href="../showcases.html">Examples</a>
+        <a class="nav-link" href="../api.html">API reference</a>
+      </div>
       <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
-      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">&#9829;</span><span class="nav-sponsor-text"> Sponsor</span></a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
     </div>
   </nav>
 
@@ -88,6 +91,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Guides</button>
         <div class="docs-items">
+          <a href="../guides/">All guides</a>
           <a href="../guides/playground.html">Playground</a>
           <a href="../guides/navigation.html">Navigation controls</a>
           <a href="../guides/architecture.html">Architecture</a>
@@ -107,6 +111,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Drivers</button>
         <div class="docs-items">
+          <a href="../drivers/fly.html">Fly</a>
           <a href="../drivers/gsap.html">GSAP</a>
           <a href="../drivers/anime.html">Anime.js</a>
           <a href="../drivers/motion.html">Motion</a>
@@ -134,13 +139,13 @@
         own dial, and the satellites of one ring are siblings you can move between.
       </p>
       <div class="cta-row">
-        <a href="#first-dial" class="cta-primary">Build a dial &rarr;</a>
+        <a href="#first-dial" class="cta-primary">Build a dial</a>
         <a href="https://zumerlab.com/orbit/" class="cta-secondary" target="_blank" rel="noopener">Orbit docs</a>
       </div>
     </header>
 
     <div class="demo">
-      <div class="demo-bar"><span>Live example · Orbit</span><button type="button" data-reload="demo">Restart</button><a href="examples/orbit.html" target="_blank" rel="noopener">Open &#8599;</a></div>
+      <div class="demo-bar"><span>Live example · Orbit</span><button type="button" data-reload="demo">Restart</button><a href="examples/orbit.html" target="_blank" rel="noopener">Open in new tab</a></div>
       <iframe id="demo" src="examples/orbit.html" title="Zumly with Orbit: live example" loading="lazy"></iframe>
     </div>
     <p class="demo-hint">Rooms are satellites, and each one opens its own dial. Open a device, move the slider and come back: the room's gauge repaints.</p>
@@ -174,9 +179,9 @@ import 'zumly/style.css'
 import '@zumer/orbit/style'
 import '@zumer/orbit'</pre>
       <p>Or from a CDN:</p>
-      <pre>&lt;link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css"&gt;
+      <pre>&lt;link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css"&gt;
 &lt;link rel="stylesheet" href="https://unpkg.com/@zumer/orbit/dist/orbit.min.css"&gt;
-&lt;script src="https://unpkg.com/zumly/dist/zumly.js"&gt;&lt;/script&gt;
+&lt;script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"&gt;&lt;/script&gt;
 &lt;script defer src="https://unpkg.com/@zumer/orbit/dist/orbit.min.js"&gt;&lt;/script&gt;</pre>
       <p>
         This guide uses Orbit 2, where a layout takes its size from its <code>.bigbang</code> box. With
@@ -366,7 +371,7 @@ const views = {
     <div class="final-cta">
       <h3>See it in action</h3>
       <p>The complete dial example, with dials that open dials.</p>
-      <a href="examples/orbit.html" class="cta-primary" target="_blank" rel="noopener">Open this example &#8599;</a> <a href="../learn/" class="cta-secondary">Learn in six steps</a>
+      <a href="examples/orbit.html" class="cta-primary" target="_blank" rel="noopener">Open this example</a> <a href="../learn/" class="cta-secondary">Learn in six steps</a>
     </div>
 
   </main>
@@ -384,6 +389,7 @@ const views = {
             <li><a href="../learn/views.html">Where views come from</a></li>
             <li><a href="../learn/navigate.html">Navigating from code</a></li>
             <li><a href="../learn/motion.html">Motion and gestures</a></li>
+            <li><a href="../guides/">Guides</a></li>
             <li><a href="../guides/playground.html">Playground</a></li>
             <li><a href="../guides/navigation.html">Navigation controls</a></li>
             <li><a href="../guides/architecture.html">Architecture</a></li>
@@ -402,6 +408,7 @@ const views = {
         <div>
           <h2>Drivers</h2>
           <ul>
+            <li><a href="../drivers/fly.html">Fly</a></li>
             <li><a href="../drivers/gsap.html">GSAP</a></li>
             <li><a href="../drivers/anime.html">Anime.js</a></li>
             <li><a href="../drivers/motion.html">Motion</a></li>
@@ -411,7 +418,7 @@ const views = {
         <div>
           <h2>Zumly</h2>
           <ul>
-            <li><a href="../#/home/showcases">Showcases</a></li>
+            <li><a href="../showcases.html">Examples</a></li>
             <li><a href="../api.html">API reference</a></li>
             <li><a href="../agents.html">AI agents</a></li>
             <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>

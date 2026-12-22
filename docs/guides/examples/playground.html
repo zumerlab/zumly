@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zumly · Playground</title>
-  <link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css">
-  <script src="https://unpkg.com/zumly/dist/zumly.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css">
+  <script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"></script>
+  <link rel="stylesheet" href="../../css/fonts.css">
   <style>
-    body { margin: 0; font: 15px/1.4 system-ui, sans-serif; color: #e4effa; }
+    body { margin: 0; font: 15px/1.4 Roboto, system-ui, sans-serif; color: #e4effa; }
     .stage { position: relative; height: 100vh; }
     .z-view { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; }
     h1, h2, p { margin: 0; }
@@ -19,10 +20,10 @@
     /* Level 1: the shelf fills the canvas */
     .shelf { width: 100%; height: 100%; background: radial-gradient(ellipse 80% 60% at 50% 0%, #0f2a45, #04101d 70%); }
     /* Square covers open wide albums: the shapes differ on purpose, so `cover` has something to decide */
-    .cover { width: 104px; height: 104px; border-radius: 12px; cursor: zoom-in; display: grid; place-content: center; font-weight: 500; color: white; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4); }
+    .cover { width: min(104px, 26vw); aspect-ratio: 1; border-radius: 12px; cursor: zoom-in; display: grid; place-content: center; font-weight: 500; color: white; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4); }
 
     /* Level 2: a wide album */
-    .album { width: 440px; height: 248px; border-radius: 18px; color: white; }
+    .album { width: min(440px, 94vw); height: 248px; border-radius: 18px; color: white; }
     .album .row { gap: 22px; }
     /* Round tracks open round views: same shape, so the zoom reads as one */
     .dot { width: 54px; height: 54px; border-radius: 50%; cursor: zoom-in; display: grid; place-content: center; font-size: 0.8rem; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.35); }
@@ -33,11 +34,27 @@
     .tide { background: linear-gradient(160deg, #2f8fd8, #15497a); }
     .ember { background: linear-gradient(160deg, #e0744a, #8a2f2f); }
     .moss { background: linear-gradient(160deg, #4fa36e, #1f4a3a); }
+    .cover {
+      position: relative; overflow: hidden; isolation: isolate; border: 1px solid #ffffff30;
+      color: white; font: 600 clamp(14px, 3vw, 18px) Roboto, sans-serif;
+      text-shadow: 0 1px 6px #04101d; transition: border-color .2s;
+    }
+    .cover::before { content: ''; position: absolute; inset: 0; z-index: -1; }
+    .cover.tide::before { background: repeating-radial-gradient(ellipse at 10% 120%, transparent 0 8%, #7be7ff7a 8.5% 9.4%, transparent 10% 12%); }
+    .cover.ember::before { background: repeating-conic-gradient(from -40deg at 80% 20%, #ffca7755 0 6deg, transparent 6deg 18deg); }
+    .cover.moss::before { background: repeating-radial-gradient(circle at 50% 50%, transparent 0 13%, #bdf39555 13.5% 15%, transparent 16% 21%); }
+    .cover:is(:focus-visible, :hover) { border-color: white; }
+    .dot { color: white; font-family: inherit; }
+    .zumly-fly .z-view { border-radius: 0; }
+    .reading { position: absolute; z-index: 10; bottom: 9px; right: 12px; font: 12px 'Roboto Mono', monospace; color: #ecf8ff; background: #04101dd9; padding: 4px 8px; border-radius: 4px; pointer-events: none; }
+    .meter { position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: #65cfff; transform-origin: left; transform: scaleX(0); z-index: 10; }
+    @media (max-width: 480px) { .reading { bottom: auto; top: 8px; } }
   </style>
 </head>
 <body>
   <div class="stage">
     <div class="canvas zumly-canvas"></div>
+    <span class="reading">Depth 0</span><div class="meter" aria-hidden="true"></div>
   </div>
   <script>
     const albums = [
@@ -50,18 +67,25 @@
                 <h1>Three albums</h1>
                 <p>Click a cover. Then a track.</p>
                 <div class="row">${albums.map(([id, name]) =>
-                  `<div class="zoom-me cover ${id}" data-to="${id}">${name}</div>`).join('')}</div>
+                  `<button type="button" class="zoom-me cover ${id}" data-to="${id}">${name}</button>`).join('')}</div>
               </div>`
     }
     for (const [id, name, tracks] of albums) {
       views[id] = `<div class="z-view album ${id}" data-title="${name}">
                      <h2>${name}</h2>
                      <div class="row">${tracks.map((track, i) =>
-                       `<div class="zoom-me dot" data-to="${id}-${i + 1}">${i + 1}</div>`).join('')}</div>
+                       `<button type="button" class="zoom-me dot" aria-label="${track}" data-to="${id}-${i + 1}">${i + 1}</button>`).join('')}</div>
                    </div>`
       tracks.forEach((track, i) => {
         views[`${id}-${i + 1}`] = `<div class="z-view track ${id}" data-title="${track}"><h2>${track}</h2><p>Track ${i + 1} of ${name}</p></div>`
       })
+    }
+
+    const meter = document.querySelector('.meter')
+    const reading = document.querySelector('.reading')
+    function showDepth ({ depth, phase }) {
+      meter.style.transform = `scaleX(${depth / 2})`
+      if (phase !== 'move') reading.textContent = 'Depth ' + depth
     }
 
     let app = null
@@ -70,9 +94,11 @@
     // walks back, instantly, to the view you were on. Calls run one after another.
     window.configure = function (options = {}) {
       queue = queue.then(async () => {
-        const path = app ? app.getViewStack().slice(1).map(view => view.name) : ['tide']
+        const path = app ? app.getViewStack().slice(1).map(view => view.name) : []
         app?.destroy()
         app = new Zumly({ mount: '.canvas', initialView: 'shelf', views, ...options })
+        app.on('transitionProgress', showDepth)
+        showDepth({ depth: 0 })
         await app.init()
         for (const name of path) {
           const trigger = document.querySelector(`.is-current-view .zoom-me[data-to="${name}"]`)
@@ -84,7 +110,10 @@
       })
       return queue
     }
-    if (window.parent === window) window.configure()
+    if (window.parent === window) {
+      const driver = new URLSearchParams(location.search).get('driver')
+      window.configure(['fly', 'waapi', 'none'].includes(driver) ? { transitions: { driver } } : {})
+    }
   </script>
 </body>
 </html>

@@ -26,14 +26,17 @@
 <body>
   <nav class="site-nav">
     <div class="nav-inner">
-      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="30" height="30"><span>ZUMLY</span></a>
-      <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
-      <a class="nav-link" href="../learn/#guides">Guides</a>
-      <a class="nav-link" href="../guides/playground.html">Playground</a>
-      <a class="nav-link" href="../api.html">API</a>
-      <a class="nav-link" href="../#/home/showcases">Showcases</a>
+      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
+        <a class="nav-link" href="../guides/">Guides</a>
+        <a class="nav-link" href="../guides/playground.html">Playground</a>
+        <a class="nav-link" href="../showcases.html">Examples</a>
+        <a class="nav-link" href="../api.html">API reference</a>
+      </div>
       <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
-      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">&#9829;</span><span class="nav-sponsor-text"> Sponsor</span></a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
     </div>
   </nav>
 
@@ -56,6 +59,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Guides</button>
         <div class="docs-items">
+          <a href="../guides/">All guides</a>
           <a href="../guides/playground.html">Playground</a>
           <a href="../guides/navigation.html">Navigation controls</a>
           <a href="../guides/architecture.html">Architecture</a>
@@ -75,6 +79,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Drivers</button>
         <div class="docs-items">
+          <a href="../drivers/fly.html">Fly</a>
           <a href="../drivers/gsap.html">GSAP</a>
           <a href="../drivers/anime.html">Anime.js</a>
           <a href="../drivers/motion.html">Motion</a>
@@ -98,11 +103,11 @@
       <p class="hero-sub">Put a trigger inside a view you zoomed into, and you go one level deeper. There is no limit.</p>
     </header>
 
+    <p class="demo-hint">Open the reef, then the anemone, then the clownfish. Use the button at the bottom left to return one level at a time.</p>
     <div class="demo">
-      <div class="demo-bar"><span>Live example</span><button type="button" data-reload="demo">Restart</button><a href="examples/depth.html" target="_blank" rel="noopener">Open &#8599;</a></div>
+      <div class="demo-bar"><span>Live example</span><button type="button" data-reload="demo">Restart</button><a href="examples/depth.html" target="_blank" rel="noopener">Open in new tab</a></div>
       <iframe id="demo" src="examples/depth.html" title="Going deeper: live example" loading="lazy"></iframe>
     </div>
-    <p class="demo-hint">Zoom down to the clownfish. The button at the bottom left shows where you would go back to.</p>
 
     <section>
       <h2>The code</h2>
@@ -112,20 +117,20 @@
   initialView: 'ocean',
   views: {
     ocean: `&lt;div class="z-view ocean" data-title="Ocean"&gt;
-              &lt;h1&gt;The ocean&lt;/h1&gt;
-              &lt;div class="zoom-me peek reef" data-to="reef"&gt;Coral reef&lt;/div&gt;
+              &lt;h1&gt;&lt;small&gt;Level 1 of 4&lt;/small&gt;The ocean&lt;/h1&gt;
+              &lt;button class="zoom-me peek reef" data-to="reef"&gt;Coral reef&lt;/button&gt;
             &lt;/div&gt;`,
     reef: `&lt;div class="z-view level reef" data-title="Coral reef"&gt;
-             &lt;h2&gt;Coral reef&lt;/h2&gt;
-             &lt;div class="zoom-me peek anemone" data-to="anemone"&gt;Anemone&lt;/div&gt;
+             &lt;h2&gt;&lt;small&gt;Level 2 of 4&lt;/small&gt;Coral reef&lt;/h2&gt;
+             &lt;button class="zoom-me peek anemone" data-to="anemone"&gt;Anemone&lt;/button&gt;
            &lt;/div&gt;`,
     anemone: `&lt;div class="z-view level anemone" data-title="Anemone"&gt;
-                &lt;h2&gt;Anemone&lt;/h2&gt;
-                &lt;div class="zoom-me peek clownfish" data-to="clownfish"&gt;Clownfish&lt;/div&gt;
+                &lt;h2&gt;&lt;small&gt;Level 3 of 4&lt;/small&gt;Anemone&lt;/h2&gt;
+                &lt;button class="zoom-me peek clownfish" data-to="clownfish"&gt;Clownfish&lt;/button&gt;
               &lt;/div&gt;`,
     clownfish: `&lt;div class="z-view level clownfish" data-title="Clownfish"&gt;
-                  &lt;h2&gt;Clownfish&lt;/h2&gt;
-                  &lt;p&gt;Four levels deep.&lt;/p&gt;
+                  &lt;h2&gt;&lt;small&gt;Level 4 of 4&lt;/small&gt;Clownfish&lt;/h2&gt;
+                  &lt;p&gt;Use Anemone to return one level.&lt;/p&gt;
                 &lt;/div&gt;`
   },
   // The back button shows the title of the view above
@@ -160,7 +165,7 @@ app.init()</code></pre>
       <p>All the options of the back button and the sibling bar, side by side and live, are in <a href="../guides/navigation.html">Navigation controls</a>.</p>
     </section>
 
-    <nav class="pager" aria-label="Steps"><a class="prev" href="first-app.html"><small>&larr; Step 1</small>Your first app</a><a class="next" href="siblings.html"><small>Step 3 &rarr;</small>Siblings</a></nav>
+    <nav class="pager" aria-label="Steps"><a class="prev" href="first-app.html"><small>Step 1</small>Your first app</a><a class="next" href="siblings.html"><small>Step 3</small>Siblings</a></nav>
   </main>
   </div>
 
@@ -176,6 +181,7 @@ app.init()</code></pre>
             <li><a href="../learn/views.html">Where views come from</a></li>
             <li><a href="../learn/navigate.html">Navigating from code</a></li>
             <li><a href="../learn/motion.html">Motion and gestures</a></li>
+            <li><a href="../guides/">Guides</a></li>
             <li><a href="../guides/playground.html">Playground</a></li>
             <li><a href="../guides/navigation.html">Navigation controls</a></li>
             <li><a href="../guides/architecture.html">Architecture</a></li>
@@ -194,6 +200,7 @@ app.init()</code></pre>
         <div>
           <h2>Drivers</h2>
           <ul>
+            <li><a href="../drivers/fly.html">Fly</a></li>
             <li><a href="../drivers/gsap.html">GSAP</a></li>
             <li><a href="../drivers/anime.html">Anime.js</a></li>
             <li><a href="../drivers/motion.html">Motion</a></li>
@@ -203,7 +210,7 @@ app.init()</code></pre>
         <div>
           <h2>Zumly</h2>
           <ul>
-            <li><a href="../#/home/showcases">Showcases</a></li>
+            <li><a href="../showcases.html">Examples</a></li>
             <li><a href="../api.html">API reference</a></li>
             <li><a href="../agents.html">AI agents</a></li>
             <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>

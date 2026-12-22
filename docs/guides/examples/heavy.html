@@ -4,71 +4,109 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zumly · Heavy views</title>
-  <link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css">
+  <link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css">
+  <link rel="stylesheet" href="../../css/fonts.css">
   <style>
-    body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: #e8eefc; background: #070b16; }
-    .stage { position: relative; height: 100vh; background: radial-gradient(circle at 30% 20%, #23305e, #070b16 70%); }
-    .board { width: 100%; height: 100%; padding: 56px 24px 24px; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; align-content: start; overflow: hidden; }
+    body { margin: 0; font: 14px/1.4 Roboto, sans-serif; color: #e8eefc; background: #070b16; height: 100dvh; display: flex; flex-direction: column; }
+    nav, .notice { padding: 12px 14px; }
+    nav a { color: #b2c7da; margin-left: 12px; text-underline-offset: 4px; }
+    nav a[aria-current] { color: white; font-weight: 600; text-decoration: none; }
+    .stage { position: relative; flex: 1; min-height: 0; background: radial-gradient(circle at 30% 20%, #23305e, #070b16 70%); }
+    .board { width: 100%; height: 100%; padding: 58px 14px 18px; box-sizing: border-box; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(125px, 100%), 1fr)); gap: 12px; align-content: start; overflow: auto; }
     /* A solid chip: SnapDOM's stream repaints it alone when the time changes. */
-    .clock { position: absolute; left: 24px; top: 14px; padding: 2px 8px; border-radius: 6px; background: #0e1530; font-size: 15px; font-variant-numeric: tabular-nums; }
-    .tile { position: relative; height: 96px; border-radius: 14px; padding: 10px; box-sizing: border-box; background: hsl(var(--h) 70% 60% / .16); border: 1px solid hsl(var(--h) 80% 75% / .35); backdrop-filter: blur(8px) saturate(1.4); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
-    .tile.zoom-me { cursor: zoom-in; border-color: hsl(var(--h) 90% 75%); }
-    .tile b { display: block; font-size: 12px; opacity: .85; }
+    .board strong { position: absolute; top: 18px; right: 16px; }
+    .clock { position: absolute; left: 14px; top: 14px; padding: 2px 8px; border-radius: 6px; background: #0e1530; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .tile { position: relative; color: inherit; font: inherit; text-align: left; height: 96px; border-radius: 14px; padding: 10px; box-sizing: border-box; background: hsl(var(--h) 70% 60% / .16); border: 1px solid hsl(var(--h) 80% 75% / .35); backdrop-filter: blur(8px) saturate(1.4); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+    .tile.zoom-me { cursor: zoom-in; }
+    .tile:hover, .tile:focus-visible { outline: 2px solid hsl(var(--h) 90% 75%); }
+    .tile b { position: absolute; top: 10px; left: 10px; font-size: 12px; opacity: .85; }
     .bars { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 44px; display: flex; align-items: flex-end; gap: 2px; }
     .bars i { flex: 1; border-radius: 2px; background: linear-gradient(hsl(var(--h) 90% 70%), hsl(var(--h) 70% 40%)); }
-    .detail { width: 520px; height: 380px; border-radius: 22px; padding: 20px; box-sizing: border-box; background: hsl(var(--h) 45% 16% / .92); border: 1px solid hsl(var(--h) 80% 70% / .5); overflow: hidden; }
+    .detail { width: min(520px, 90vw); height: min(400px, 74dvh); border-radius: 22px; padding: 20px; box-sizing: border-box; background: hsl(var(--h) 45% 16% / .98); border: 1px solid hsl(var(--h) 80% 70% / .5); overflow: auto; }
     .detail h2 { margin: 0 0 12px; font-size: 18px; }
-    .rows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 6px; }
     .row { height: 22px; border-radius: 6px; padding: 0 8px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; background: hsl(var(--h) 60% 50% / .18); backdrop-filter: blur(4px); }
   </style>
 </head>
 <body>
+  <nav aria-label="Rendering mode" hidden>
+    Compare
+    <a href="?rasterize=0" data-mode="dom">DOM</a>
+    <a href="heavy.html" data-mode="rasterize">SnapDOM</a>
+    <a href="?webgl=1" data-mode="webgl">WebGL</a>
+  </nav>
+  <div class="notice" role="status" hidden></div>
   <div class="stage">
     <div class="canvas zumly-canvas"></div>
   </div>
+  <script type="importmap">
+    { "imports": {
+      "@zumer/snapdom": "https://cdn.jsdelivr.net/npm/@zumer/snapdom@3.7.0/dist/snapdom.mjs",
+      "@zumer/snapdom-plugins/stream": "https://cdn.jsdelivr.net/npm/@zumer/snapdom-plugins@4.4.1/stream.js"
+    } }
+  </script>
   <script type="module">
-    import Zumly from 'https://unpkg.com/zumly/dist/zumly.mjs'
-    import { snapdom } from 'https://esm.sh/@zumer/snapdom'
-    import { stream } from 'https://esm.sh/@zumer/snapdom-plugins/stream'
+    import Zumly from 'https://unpkg.com/zumly@1.4.0/dist/zumly.mjs'
 
     // ?rasterize=0 runs the same board without it, for comparison; ?webgl=1 draws the zoom with WebGL.
     const query = new URLSearchParams(location.search)
     const webgl = query.get('webgl') === '1'
     const rasterize = !webgl && query.get('rasterize') !== '0'
+    const mode = webgl ? 'webgl' : rasterize ? 'rasterize' : 'dom'
+    document.querySelector('nav').hidden = window !== window.top
+    document.querySelector(`[data-mode="${mode}"]`).setAttribute('aria-current', 'page')
+
+    // Keep the DOM comparison usable even if an optional CDN module fails.
+    let capture = false
+    if (webgl || rasterize) {
+      try {
+        const [{ snapdom }, { stream }] = await Promise.all([
+          import('@zumer/snapdom'), import('@zumer/snapdom-plugins/stream')
+        ])
+        capture = { snapdom, stream }
+      } catch (error) {
+        const notice = document.querySelector('.notice')
+        notice.hidden = false
+        notice.textContent = 'SnapDOM could not load. Showing the DOM version.'
+        console.warn(error)
+      }
+    }
+
     const hues = [200, 280, 150, 30, 330, 180, 100, 240]
-    const bars = n => Array.from({ length: n }, (_, i) => `<i style="height:${20 + ((i * 37) % 80)}%"></i>`).join('')
+    const reading = (sensor, i) => (50 + 28 * Math.sin(i / 4 + sensor) + 18 * Math.cos(i * sensor)).toFixed(1)
+    const bars = sensor => Array.from({ length: 24 }, (_, i) =>
+      `<i style="height:${reading(sensor, i)}%"></i>`).join('')
 
     function board () {
       let tiles = ''
       for (let i = 0; i < 48; i++) {
         const h = hues[i % hues.length]
         const name = `Sensor ${i + 1}`
-        // Every seventh tile opens its readings.
-        const opens = i % 7 === 3
-        const className = opens ? 'tile zoom-me' : 'tile'
-        const data = opens ? ` data-to="detail" data-h="${h}" data-title="${name}"` : ''
-        tiles += `<div class="${className}"${data} style="--h:${h}"><b>${name}</b><div class="bars">${bars(24)}</div></div>`
+        tiles += `<button class="tile zoom-me" data-to="detail" data-h="${h}" data-sensor="${i + 1}" data-title="${name}" style="--h:${h}">
+          <b>${name}</b><span class="bars">${bars(i + 1)}</span>
+        </button>`
       }
-      return `<div class="z-view board" data-title="Board"><span class="clock">--:--:--</span>${tiles}</div>`
+      return `<div class="z-view board" data-title="Board"><span class="clock">--:--:--</span><strong>Select a sensor</strong>${tiles}</div>`
     }
 
     function detail ({ target, props }) {
       target.className = 'z-view detail'
       target.style.setProperty('--h', props.h)
       let rows = ''
-      for (let i = 0; i < 90; i++) rows += `<div class="row"><span>reading ${i + 1}</span><span>${(Math.sin(i) * 50 + 50).toFixed(1)}</span></div>`
-      target.innerHTML = `<h2>${props.title}</h2><div class="rows">${rows}</div>`
+      for (let i = 0; i < 90; i++) rows += `<div class="row"><span>reading ${i + 1}</span><span>${reading(+props.sensor, i)}</span></div>`
+      target.innerHTML = `<h2>${props.title} · 90 readings</h2><div class="rows">${rows}</div>`
     }
 
     const app = new Zumly({
       mount: '.canvas',
       initialView: 'board',
+      depthNav: { style: 'title' },
       views: { board: board(), detail },
       // Blur and dim the board behind: the costly part, on thousands of nodes and glass.
       transitions: { effects: ['blur(3px) brightness(.7)', 'blur(8px) brightness(.5)'] },
       // webgl brings rasterize with it, with the same snapdom and stream.
-      rasterize: rasterize && { snapdom, stream },
-      webgl: webgl && { snapdom, stream }
+      rasterize: rasterize && capture,
+      webgl: webgl && capture
     })
     app.init()
 

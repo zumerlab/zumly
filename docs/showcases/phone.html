@@ -16,7 +16,7 @@
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
   <link rel="preload" href="../fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../css/fonts.css" />
-  <link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css" />
+  <link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css" />
   <link rel="stylesheet" href="../css/phone.css" />
   <style>
     * { box-sizing: border-box; }
@@ -120,15 +120,21 @@
 
   <!-- The phone's views, the same the demo zooms into from its Showcases section -->
   <script src="../js/phone.js"></script>
+  <script type="importmap">
+    { "imports": {
+      "@zumer/snapdom": "https://cdn.jsdelivr.net/npm/@zumer/snapdom@3.7.0/dist/snapdom.mjs",
+      "@zumer/snapdom-plugins/stream": "https://cdn.jsdelivr.net/npm/@zumer/snapdom-plugins@4.4.1/stream.js"
+    } }
+  </script>
   <script type="module">
-    import Zumly from 'https://unpkg.com/zumly/dist/zumly.mjs'
+    import Zumly from 'https://unpkg.com/zumly@1.4.0/dist/zumly.mjs'
 
     const $ = selector => document.querySelector(selector)
     const asked = new URLSearchParams(location.search).get('mode')
     const mode = ['webgl', 'rasterize', 'dom'].includes(asked) ? asked : 'dom'
     // SnapDOM only works with rasterize and WebGL: the DOM mode does not even load it.
-    const { snapdom } = mode === 'dom' ? {} : await import('https://esm.sh/@zumer/snapdom')
-    const { stream } = mode === 'dom' ? {} : await import('https://esm.sh/@zumer/snapdom-plugins/stream')
+    const { snapdom } = mode === 'dom' ? {} : await import('@zumer/snapdom')
+    const { stream } = mode === 'dom' ? {} : await import('@zumer/snapdom-plugins/stream')
 
     // ── The capture rate ─────────────────────────────────────────────
     // rasterize starts SnapDOM's stream on the screen you are on, and keeps its canvas as that

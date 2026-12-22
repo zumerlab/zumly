@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zumly · React</title>
-  <link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css">
+  <link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css">
   <link rel="stylesheet" href="../../css/example.css">
-  <script src="https://unpkg.com/zumly/dist/zumly.js"></script>
+  <script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"></script>
 </head>
 <body>
   <div class="stage">
@@ -26,14 +26,14 @@
     ]
 
     function List () {
-      const [likes, setLikes] = useState(0)
+      const [count, setCount] = useState(0)
       return html`
-        <h1>Planets</h1>
+        <h1>Observation log</h1>
         <div class="row">
           ${planets.map(p => html`<div key=${p.id} class=${'zoom-me planet ' + p.id} data-to=${p.id}>${p.name}</div>`)}
         </div>
-        <button onClick=${() => setLikes(likes + 1)}>♥ ${likes}</button>
-        <p class="hint">Like a few times, open a planet and come back: the list stays mounted, so React keeps the count.</p>
+        <button onClick=${() => setCount(count + 1)}>Log observation · ${count}</button>
+        <p class="hint">Log an observation, open a planet and come back. The counter keeps its value.</p>
         <span class="tag">rendered by React ${React.version}</span>`
     }
 

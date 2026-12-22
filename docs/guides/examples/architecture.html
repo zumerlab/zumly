@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zumly · Architecture</title>
   <meta name="robots" content="noindex">
-  <link rel="preload" href="../../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../css/fonts.css">
   <script>(function () { var t; try { t = localStorage.getItem('zumly-theme') } catch (e) {} if (t ? t === 'light' : matchMedia('(prefers-color-scheme: light)').matches) document.documentElement.classList.add('light') })()</script>
-  <link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css">
-  <script src="https://unpkg.com/zumly/dist/zumly.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css">
+  <script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"></script>
   <style>
 /* ─── The app: a ZUI that walks through the library's own architecture ─── */
 /* The site's tokens (css/site.css), so the example matches the pages around it. */
@@ -18,7 +18,7 @@
   --accent: #6cc2ff; --accent-ink: #021220; --gold: #ffd36a; --gold-soft: rgba(255, 211, 106, 0.18);
   --l0: #8e9bb0; --l1: #4fc1d6; --l2: #6cc2ff; --l3: #5cc98a; --l4: #ffb38a; --l5: #e07ac0; --l6: #ffd36a;
   --tint: 16%; --shadow: 0 14px 40px rgba(0, 0, 0, 0.45); --card: #071a2e;
-  --font: 'Inter', system-ui, -apple-system, sans-serif;
+  --font: 'Roboto', system-ui, -apple-system, sans-serif;
   color-scheme: dark;
 }
 html.light {
@@ -172,14 +172,14 @@ const NODES = [
   { id: 'build', layer: 'tools', x: 38, y: 28, label: 'esbuild.config.mjs', file: 'compile → dist/', n: 125, tag: 'build',
     sum: 'Four parallel esbuild builds with a version banner. The IIFE is required for the classic script tag: without it the minified variables would collide with other scripts.',
     exp: ['dist/zumly.js · minified es2020 IIFE (entry.js, assigns window.Zumly)', 'dist/zumly.mjs · ESM (entry-esm.js)', 'dist/zumly.cjs · CommonJS', 'dist/zumly.css and zumly.min.css (style.css)', 'Copied to public/dist/'] },
-  { id: 'tests', layer: 'tools', x: 62, y: 28, label: 'Tests', file: '__tests__/ · 39 files · 482 tests', tag: 'vitest',
+  { id: 'tests', layer: 'tools', x: 62, y: 28, label: 'Tests', file: '__tests__/ · 44 files · 639 tests', tag: 'vitest',
     sum: 'Vitest in real browsers through Playwright (Chromium with WebGL2, Firefox, WebKit). They cover geometry, drivers, navigation, gestures, router, rasterize, webgl, accessibility and teardown.',
     exp: ['vitest.config.js · include __tests__/**, BROWSER=chromium|firefox|webkit|all', 'npm test · headless, verbose reporter', 'npm run test:coverage · v8 over src/**', 'Reference screenshots in __tests__/__screenshots__'] },
   { id: 'scripts', layer: 'tools', x: 86, y: 28, label: 'scripts/', file: 'build-docs · verify-package · test-browsers', tag: 'node',
     sum: 'Maintenance helpers: regenerate the docs nav and examples, verify the tarball as an outside consumer, run the suite in all three browsers.',
     exp: ['build-docs.mjs · shared nav/footer and <pre data-example> from learn/examples', 'verify-package.mjs · npm pack + offline install + checks the exports', 'test-browsers.mjs · BROWSER=all'] },
   { id: 'docs', layer: 'tools', x: 14, y: 72, label: 'docs/', file: 'GitHub Pages · zumerlab.com/zumly', tag: 'site',
-    sum: 'The public site: demo, Learn in six steps, guides (navigation, heavy views), integrations (React, Vue, Svelte, Angular, Orbit), drivers, showcases, API and llms.txt for assistants.',
+    sum: 'The public site includes an interactive Fly example, six lessons, guides, integrations, driver references, examples, the API and llms.txt for assistants.',
     exp: ['learn/ · first-app, depth, siblings, views, navigate, motion', 'guides/ · navigation, heavy-views', 'integrations/ · react, vue, svelte, angular, orbit-css', 'drivers/ · anime, gsap, motion, custom', 'api.html · DRIVER_API.md · geometry-optimization.md · roadMap.md', 'llms.txt / llms-full.txt'] },
   { id: 'demos', layer: 'tools', x: 38, y: 72, label: 'demos/', file: '7 single-file pages', tag: 'html',
     sum: 'Each demo is one file you read top to bottom; they load the local build (npm run dev).',
@@ -195,27 +195,27 @@ const NODES = [
     sum: 'Entry of the script-tag bundle: puts Zumly on window and attaches the router as Zumly.Router.', exp: ['window.Zumly', 'Zumly.Router = ZumlyRouter'] },
   { id: 'entryesm', layer: 'entries', x: 50, y: 30, label: 'entry-esm.js', file: 'src/entry-esm.js', n: 8, tag: 'ESM/CJS',
     sum: 'Entry for bundlers. Exports the class, the router and the driver factories bound to a library instance (no globals).',
-    exp: ['export { Zumly, ZumlyRouter }', 'export { animeDriver, gsapDriver, motionDriver }', 'export default Zumly'] },
-  { id: 'types', layer: 'entries', x: 80, y: 30, label: 'zumly.d.ts', file: 'types/zumly.d.ts', n: 523, tag: 'TypeScript',
+    exp: ['export { Zumly, ZumlyRouter }', 'export { flyDriver, animeDriver, gsapDriver, motionDriver }', 'export default Zumly'] },
+  { id: 'types', layer: 'entries', x: 80, y: 30, label: 'zumly.d.ts', file: 'types/zumly.d.ts', n: 569, tag: 'TypeScript',
     sum: 'Public types: constructor options, ViewContext, TransitionSpec/ZoomSnapshot for drivers, events and methods.',
     exp: ['ZumlyOptions · TransitionOptions · LateralNavOptions · DepthNavOptions', 'InputsOptions · GesturesOptions · LabelsOptions · RasterizeOptions · WebGLOptions', 'ViewContext · ViewFunction · ViewObject · ViewSource', 'TransitionSpec · ZoomSnapshot · ViewEntry · DriverFunction', 'GoToOptions · ZoomOutOptions · ZoomToOptions · StackEntry'] },
-  { id: 'style', layer: 'entries', x: 30, y: 74, label: 'style.css', file: 'src/style.css', n: 577, tag: 'CSS',
+  { id: 'style', layer: 'entries', x: 30, y: 74, label: 'style.css', file: 'src/style.css', n: 598, tag: 'CSS',
     sum: 'The stylesheet that makes the canvas work: clipping with overflow: clip, view states, background effects through CSS variables, the css driver keyframes, navigation controls and the rasterize/webgl classes.',
     exp: ['.zumly-canvas · absolute, overflow clip, contain strict, perspective', '.z-view + is-current-view / is-previous-view / is-last-view / hide / has-no-events', '.has-effect · filter: var(--z-effect-filter) with --zoom-duration/--zoom-ease', '@keyframes zoom-current-view / zoom-previous-view / zoom-last-view / zoom-lateral-*', '.z-trigger-hidden / .z-trigger-fade · .z-view-fade-in/out', '.z-depth-nav (button, title, rings, fan) · .z-lateral-nav (arrows, dots)', '.z-flat / .z-flat-layer · .z-gl / .z-gl-off / .z-gl-press', '@media (prefers-reduced-motion) · durations set to 0'] },
-  { id: 'router', layer: 'entries', x: 68, y: 74, label: 'ZumlyRouter', file: 'src/plugins/router.js', n: 198, tag: 'plugin',
+  { id: 'router', layer: 'entries', x: 68, y: 74, label: 'ZumlyRouter', file: 'src/plugins/router.js', n: 237, tag: 'plugin',
     sum: 'Keeps the hash in sync with the navigation stack. Writes the entry as the zoom starts (zoomInStart/lateralStart) so a browser back during the motion returns to the previous view. Back only: no cold deep links, because the zoom origin depends on a trigger that does not exist without context.',
     exp: ['install(instance, { separator: "/", prefix: "/" })', 'buildPath: one viewKey per level → #/house/room?id=kitchen', 'popstate → reconcile: zoomOut(n) or lateral back(), awaiting _navigationTask', 'Uninstalls itself on the destroy hook'],
     opts: ['use(plugin, options)'] },
 
-  { id: 'zumly', layer: 'core', x: 50, y: 50, big: true, label: 'class Zumly', file: 'src/zumly.js', n: 3067, tag: 'orchestrator',
+  { id: 'zumly', layer: 'core', x: 50, y: 50, big: true, label: 'class Zumly', file: 'src/zumly.js', n: 3295, tag: 'orchestrator',
     sum: 'State, inputs, the geometry of every zoom, snapshots, lateral navigation, gestures that follow the finger, navigation UI, hooks and plugins. Every navigation runs inside _runNavigation, which blocks events and promises to finish even if a driver or a view never settles (8 s safety timer).',
     exp: ['State: storedViews (stack of snapshots), currentStage, lateralHistory per level, blockEvents, _navigationTask, _scrub', 'Navigation: init, zoomIn, zoomOut(n|{to}), zoomTo, goTo, back, canGoBack, destroy', 'Inputs: onZoom (mouseup/touchend), onKeyDown/Up, onWheel, onTouchStart/Move/End, prefetch on hover/focus, resize + ResizeObserver', 'Gestures: _beginZoomOutScrub / _scrubZoomOut / _endZoomOutScrub (wheel, swipe, pinch)', 'Lateral: _performLateral, _siblingGroup, _findSiblingTriggerAtPoint, keepAlive', 'UI: _updateNav, _updateDepthNav, _updateLateralNav, _layoutNav', 'Hooks: on/off/_emit · plugins: use/_installPlugin', 'Constants: BLOCK_EVENTS_SAFETY_MS 8000 · WHEEL_FOLLOW_DISTANCE 400 · SWIPE_FOLLOW_WIDTH .6 · PINCH_FOLLOW_CLOSE .6 · ZOOM_OUT_FADE ⅓'],
     opts: ['transitions.*', 'lateralNav', 'depthNav', 'inputs', 'gestures', 'labels', 'deferred', 'debug', 'componentContext', 'rasterize', 'webgl'] },
-  { id: 'utils', layer: 'core', x: 15, y: 22, label: 'utils.js', file: 'src/utils.js', n: 546, tag: 'options + insertion',
+  { id: 'utils', layer: 'core', x: 15, y: 22, label: 'utils.js', file: 'src/utils.js', n: 557, tag: 'options + insertion',
     sum: 'Validates and normalizes every constructor option with safe defaults and "Did you mean…" warnings. Also inserts the resolved view into the canvas and calls mounted() only after that.',
     exp: ['checkParameters(options, instance) · defaults and a warning per key', 'prepareAndInsertView(node, name, canvas, isInit, views, ctx, onInsert)', 'normalizeDuration · normalizeEase · formatLabel · definitionTitle', 'notification(debug, msg, type) · console output with the Zumly label'],
     opts: ['all of them (validation)'] },
-  { id: 'geometry', layer: 'core', x: 85, y: 22, label: 'geometry.js', file: 'src/geometry.js', n: 292, tag: 'pure math',
+  { id: 'geometry', layer: 'core', x: 85, y: 22, label: 'geometry.js', file: 'src/geometry.js', n: 284, tag: 'pure math',
     sum: 'DOM-free functions that compute the transforms of the three layers. computeChildRectAfterParentTransformChange replaces a getBoundingClientRect after a transform change without forcing a reflow. Poses (uniform scale plus translation) compose, so a whole scene moves as one in zoomOut(n).',
     exp: ['computeCoverScale(trigger, view, cover)', 'computeCurrentViewStart/EndTransform · computePreviousViewOrigin/EndTransform', 'computeLastViewEndTransform · computeLastViewIntermediateTransform', 'parseOrigin · splitTranslate · parseTranslateScale', 'poseFromTransform · composePoses · invertPose · poseToTransform'],
     opts: ['transitions.cover'] },
@@ -235,7 +235,10 @@ const NODES = [
   { id: 'a11y', layer: 'core', x: 50, y: 14, label: 'view-accessibility.js', file: 'src/view-accessibility.js', n: 61, tag: 'a11y',
     sum: 'Triggers get role=button, tabindex and an aria-label; background views become inert and aria-hidden until they are current again. The canvas is role=application with aria-live.',
     exp: ['prepareViewTriggers(node)', 'class ViewAccessibility · sync(canvas) · restore(view) · destroy()', 'isNativeControl · isEditable'] },
-  { id: 'diag', layer: 'core', x: 50, y: 86, label: 'diagnostics.js', file: 'src/diagnostics.js', n: 85, tag: 'DX',
+  { id: 'progress', layer: 'core', x: 36, y: 86, label: 'Progress', file: 'src/transition-progress.js', n: 96, tag: 'event',
+    sum: 'Emits transitionProgress for zooms, siblings and gestures. The foreground clock drives progress. Sampling only starts when a listener is present.',
+    exp: ['transitionProgress(app, spec, source)', 'spec.reportProgress?.(fraction)', 'spec.trackAnimation?.(animation)'] },
+  { id: 'diag', layer: 'core', x: 64, y: 86, label: 'diagnostics.js', file: 'src/diagnostics.js', n: 85, tag: 'DX',
     sum: 'Messages that point at the likely mistake: edit distance to suggest the closest key or option, validation of CSS times and easings with CSS.supports.',
     exp: ['suggest · didYouMean · unknownViewMessage · unknownKeys', 'CSS_TIME · isCssEasingSyntax · isValidCssEasing'] },
 
@@ -257,14 +260,17 @@ const NODES = [
     sum: 'Single source of truth for content-visibility during transitions: hides content while preparing, shows it while moving and restores the host policy at the end.',
     exp: ['hideViewContent · showViewContent · restoreViewContent'] },
 
-  { id: 'dindex', layer: 'drivers', x: 50, y: 16, label: 'drivers/index.js', file: 'getDriver(option)', n: 54, tag: 'factory',
+  { id: 'dindex', layer: 'drivers', x: 50, y: 16, label: 'drivers/index.js', file: 'getDriver(option)', n: 59, tag: 'factory',
     sum: 'Returns { runTransition } for a name, or wraps a custom function. Re-exports the helpers for community drivers (the "zumly/drivers" export).',
-    exp: ['getDriver("css"|"waapi"|"none"|"anime"|"gsap"|"motion"|fn)', 'cssTransition · waapiTransition · noneTransition · …', 'animeDriver(lib) · gsapDriver(lib) · motionDriver(lib)'],
+    exp: ['getDriver("css"|"waapi"|"fly"|"none"|"anime"|"gsap"|"motion"|fn)', 'cssTransition · waapiTransition · flyTransition · noneTransition · …', 'flyDriver(options) · animeDriver(lib) · gsapDriver(lib) · motionDriver(lib)'],
     opts: ['transitions.driver'] },
-  { id: 'css', layer: 'drivers', x: 11, y: 46, label: 'css', file: 'css-transition.js', n: 329, tag: 'default',
+  { id: 'fly', layer: 'drivers', x: 18, y: 16, label: 'Fly', file: 'fly-transition.js', n: 90, tag: 'full panels',
+    sum: 'Uses two full panels and Web Animations. A followed gesture retraces the same flight. The camera banks between siblings.',
+    exp: ['flyDriver(options)', 'runTransition(spec, onComplete)', 'flyFrames(spec, options, start, end)'] },
+  { id: 'css', layer: 'drivers', x: 11, y: 46, label: 'css', file: 'css-transition.js', n: 334, tag: 'default',
     sum: 'No JS per frame: it writes CSS variables (--current-view-transform-start/end…) and zoom-*-view classes; the @keyframes in style.css do the rest. Lateral moves animate with zoom-lateral-in/out/back.',
     exp: ['runTransition · runZoomIn · runZoomOut · runLateral', 'setCSSVars · cleanupAnimListeners'] },
-  { id: 'waapi', layer: 'drivers', x: 27, y: 46, label: 'waapi', file: 'waapi-transition.js', n: 238, tag: 'native',
+  { id: 'waapi', layer: 'drivers', x: 27, y: 46, label: 'waapi', file: 'waapi-transition.js', n: 242, tag: 'native',
     sum: 'element.animate() with transform keyframes; lateral moves animate with a fade and a slide. A zoom-out starts on the next frame.',
     exp: ['runZoomIn · runZoomOut · runLateralAnimated · cancelAll'] },
   { id: 'none', layer: 'drivers', x: 43, y: 46, label: 'none', file: 'none-transition.js', n: 54, tag: 'instant',
@@ -274,13 +280,13 @@ const NODES = [
     sum: 'Anime.js v3 or v4 (global or animeDriver(lib)). Animates a 0→1 progress and leaves the painting to progress-tween.', exp: ['runTransition(spec, onComplete, lib) · animeDriver(anime)'] },
   { id: 'motion', layer: 'drivers', x: 75, y: 46, label: 'motion', file: 'motion-transition.js', n: 57, tag: 'library',
     sum: 'Motion (motion.dev) with its own easings or CSS curves. Same progress core as anime.', exp: ['runTransition(spec, onComplete, lib) · motionDriver({ animate })'] },
-  { id: 'gsap', layer: 'drivers', x: 91, y: 46, label: 'gsap', file: 'gsap-transition.js', n: 216, tag: 'library',
+  { id: 'gsap', layer: 'drivers', x: 91, y: 46, label: 'gsap', file: 'gsap-transition.js', n: 224, tag: 'library',
     sum: 'GSAP timelines over the same states; a CSS easing follows the same curve as the css driver, anything else is a GSAP ease name (power3.inOut). The timeline is guarded with createFinishGuard.',
     exp: ['runZoomIn · runZoomOut · runLateral · guardedTimeline · gsapDriver(gsap)'] },
-  { id: 'helpers', layer: 'drivers', x: 18, y: 80, label: 'driver-helpers.js', file: 'zumly/driver-helpers', n: 343, tag: 'contract',
+  { id: 'helpers', layer: 'drivers', x: 18, y: 80, label: 'driver-helpers.js', file: 'zumly/driver-helpers', n: 344, tag: 'contract',
     sum: 'What every driver needs: apply end states, remove the outgoing view, show contents, an instant lateral move and the guard that guarantees onComplete runs once.',
     exp: ['parseDurationMs/Sec · showViews · removeViewFromCanvas', 'applyZoomInEndState · applyZoomOutPreviousState · applyZoomOutLastState', 'runLateralInstant · createFinishGuard · SAFETY_BUFFER_MS 150', 'identityMatrix · parseMatrixString · interpolateMatrix · lerp · readComputedMatrix'] },
-  { id: 'tween', layer: 'drivers', x: 44, y: 80, label: 'progress-tween.js', file: 'runProgressTransition', n: 196, tag: '0→1 core',
+  { id: 'tween', layer: 'drivers', x: 44, y: 80, label: 'progress-tween.js', file: 'runProgressTransition', n: 201, tag: '0→1 core',
     sum: 'Reads the start and end matrices of each layer once and interpolates them per frame with a per-layer easing, so a stagger delays without distorting the curve.',
     exp: ['runProgressTransition(spec, onComplete, tween)', 'warnMissingLibrary(name, message)'] },
   { id: 'easing', layer: 'drivers', x: 70, y: 80, label: 'easing.js', file: 'cssEasing(ease) → f(t)', n: 143, tag: 'curves',
@@ -293,7 +299,7 @@ const NODES = [
     sum: 'While the user is in a view with triggers it takes a photo of it (or follows it with the stream plugin at 10 fps). When the view moves behind, its content is hidden with visibility and a canvas with the photo takes its place: the view still moves, takes the filter and answers hit-tests. If the photo goes stale or the stream costs more than 50% of the main thread, the view moves as itself.',
     exp: ['before(spec) · settle() · reveal(view) · resized() · beginGesture() · destroy()', '_eligible: at least minNodes nodes or a backdrop-filter · data-rasterize="true|false"', 'QUIET_MS 300 · STREAM_FPS 10 · STREAM_BUDGET .5 · MAX_STALE 3 · FADE_MS 160', 'createFlattener(app, { snapdom, stream, minNodes: 800, scale: 1 })'],
     opts: ['rasterize.snapdom', 'rasterize.stream', 'rasterize.minNodes', 'rasterize.scale'] },
-  { id: 'webgl', layer: 'render', x: 62, y: 46, label: 'createWebGL', file: 'src/webgl.js', n: 1579, tag: 'WebGL2 + GLSL',
+  { id: 'webgl', layer: 'render', x: 62, y: 46, label: 'createWebGL', file: 'src/webgl.js', n: 1587, tag: 'WebGL2 + GLSL',
     sum: 'A WebGL2 canvas under the views. During a zoom each view is a texture (the rasterize photos, or the stream by changed rects) and the elements stay at opacity 0 but still answer hit-tests. The transitions.effects strings are evaluated in the shader (separable blur per mip, brightness, saturate, hue-rotate…) and custom GLSL effects can be added. It wraps the driver: either draws the zoom itself or hands the views back to the DOM.',
     exp: ['wrap(driver) · sync() · release() · feed(view, frame) · take(trigger, to)', 'beginScrub · scrubTo(p) · endScrub(commit, ms) · stopScrub · destroy', 'EFFECTS: blur, brightness, contrast, saturate, grayscale, sepia, invert, opacity, hue-rotate', 'parseEffect("blur(3px) brightness(70%)") · custom effects { none, uv, color, animate }', 'hover: prepares the target view while the pointer rests on the trigger · pressed look + ring after 300 ms'],
     opts: ['webgl.effects', 'webgl.glass', 'webgl.hover', 'webgl.ancestors'] },
@@ -320,6 +326,7 @@ const NODES = [
 ]
 
 const EDGES = [
+  ['zumly','progress'],['zumly','fly'],['progress','helpers'],['dindex','fly'],['fly','helpers'],['fly','none'],
   ['zumly','utils'],['zumly','geometry'],['zumly','snapshots'],['zumly','prefetcher'],['zumly','dindex'],['zumly','helpers'],['zumly','depthnav'],['zumly','resize'],['zumly','flatten'],['zumly','webgl'],['zumly','visibility'],['zumly','lifecycle'],['zumly','a11y'],['zumly','diag'],['zumly','identity'],
   ['utils','resolver'],['utils','lifecycle'],['utils','diag'],
   ['prefetcher','resolver'],['prefetcher','cache'],['prefetcher','a11y'],
@@ -347,7 +354,7 @@ const OPTIONS = [
   { k: 'componentContext', d: 'new Map()', s: 'Shared object the views receive as ctx.context (store, API, auth).', c: ['resolver','zumly'] },
   { k: 'debug', d: 'false', s: 'Traces every navigation in the console and logs storedViews.', c: ['zumly','utils'] },
   { g: 'transitions' },
-  { k: 'transitions.driver', d: '"css"', s: '"css" | "waapi" | "none" | "anime" | "gsap" | "motion" | function(spec, onComplete).', c: ['dindex','css','waapi','none','anime','gsap','motion'] },
+  { k: 'transitions.driver', d: '"css"', s: '"css" | "waapi" | "fly" | "none" | "anime" | "gsap" | "motion" | function(spec, onComplete).', c: ['dindex','css','waapi','none','anime','gsap','motion'] },
   { k: 'transitions.duration', d: '"1s"', s: 'CSS time or milliseconds. Per trigger: data-with-duration.', c: ['utils','zumly'] },
   { k: 'transitions.ease', d: '"ease-in-out"', s: 'CSS easing (checked with CSS.supports) or a name from the driver library. Per trigger: data-with-ease.', c: ['utils','easing','diag'] },
   { k: 'transitions.cover', d: '"width"', s: '"width" | "height": which trigger dimension sets the scale. Per trigger: data-with-cover.', c: ['geometry'] },
@@ -418,13 +425,13 @@ const FLOWS = [
     ['keepAlive: the .is-lateral-hidden node is reused when present; otherwise prefetcher.get + prepareAndInsertView', ['prefetcher','utils','currv']],
     ['Lateral geometry: the slide follows the declared order or the trigger positions; _lateralTargetGeometry recomputes the poses of the three layers and the scale', ['geometry','zumly']],
     ['History: the outgoing entry is stored with a copy of the stage (and the node when keepAlive); back() consumes it before zooming out', ['snapshots','zumly']],
-    ['Driver runTransition of type lateral: css and waapi animate the slide with a fade; the others use runLateralInstant', ['dindex','css','waapi','helpers']],
+    ['Sibling transitions slide and fade with CSS, WAAPI and library drivers. Fly banks between panels. The none driver swaps them instantly.', ['dindex','css','waapi','fly','helpers']],
     ['complete: the outgoing view is hidden or removed, sibling bar updated, afterLateral and viewChanged hooks', ['zumly','lnav','router']]
   ] },
   { id: 'gesture', name: 'Gesture that follows the finger', desc: 'With gestures.follow: trackpad, swipe or pinch drive the zoom-out with their progress.', steps: [
     ['Wheel with small deltas, a swipe to the left or a closing pinch → _beginZoomOutScrub(source)', ['zumly']],
     ['Layers: for current, previous and last, a paused WAAPI animation (transform, filter, trigger radius) from forwardState toward backwardState', ['zumly','snapshots','currv','prevv']],
-    ['Every move: _scrubZoomOut(p) sets currentTime = p·1000 ms; webgl.scrubTo, DepthNav.setProgress (--z-progress) and the zoomOutProgress hook', ['webgl','depthnav','dnav']],
+    ['Every move: _scrubZoomOut(p) sets currentTime = p·1000 ms; webgl.scrubTo, DepthNav.setProgress (--z-progress) and the transitionProgress and zoomOutProgress hooks', ['webgl','depthnav','dnav','progress']],
     ['Release: _endZoomOutScrub(commit) by threshold or a flick; the layers keep decelerating to the end and then zoomOut({ instant: true }) settles the state, or everything goes back', ['zumly','flatten']]
   ] },
   { id: 'life', name: 'init and destroy', desc: 'How an instance starts and how it cleans up.', steps: [
@@ -445,6 +452,7 @@ const API_METHODS = [
 const API_EVENTS = [
   ['beforeZoomIn · zoomInStart · afterZoomIn', '{ viewName, zoomLevel }'], ['beforeZoomOut · afterZoomOut', '{ zoomLevel, viewName, from, levels? }'],
   ['beforeLateral · lateralStart · afterLateral', '{ viewName, from, isBack }'], ['viewMounted', '{ viewName, node }'],
+  ['transitionProgress', '{ type, phase, progress, depth, fromDepth, toDepth, from, to, direction, origin, source }'],
   ['viewChanged', '{ type: init|zoomIn|zoomOut|lateral, viewName, from, zoomLevel, node }'], ['zoomOutProgress', '{ phase: start|move|commit|cancel|end, progress, source }'], ['destroy', '—']
 ]
 
@@ -464,7 +472,7 @@ const views = {}
 
 views.root = () => `<div class="z-view root" data-title="Zumly">
   <div class="intro">
-    <h1>Zumly, layer by layer</h1>
+    <h1>Zumly 1.4.0, layer by layer</h1>
     <p>The library is a stack. The browser sees the top layer; the tooling sits at the bottom; every layer uses the ones below it. Open a layer to see its files, open a file to see what it does and what it depends on. This page runs on Zumly itself.</p>
   </div>
   <div class="axiswrap">

@@ -18,7 +18,7 @@
     code.innerHTML = out + esc(src.slice(last))
   }
 
-  // Highlight and add copy buttons to the code blocks in root (the demo calls it for fetched views)
+  // Highlight and add copy buttons to code blocks.
   function enhance (root) {
     root.querySelectorAll('pre').forEach(function (pre) {
       if (pre.querySelector('.copy-btn')) return
@@ -34,15 +34,12 @@
       btn.type = 'button'
       btn.textContent = 'Copy'
       btn.addEventListener('click', function () {
-        navigator.clipboard.writeText(code.textContent).then(function () {
-          btn.textContent = 'Copied'
-          setTimeout(function () { btn.textContent = 'Copy' }, 1400)
-        })
+        copyText(btn, code.textContent)
       })
       pre.appendChild(btn)
     })
     // Wide tables stack on phones; each cell shows its column name (CSS)
-    root.querySelectorAll('.table-wrap table').forEach(function (table) {
+    root.querySelectorAll('.table-wrap table:not(.reference)').forEach(function (table) {
       var heads = [].map.call(table.querySelectorAll('thead th'), function (th) { return th.textContent.trim() })
       if (heads.length < 3) return
       table.classList.add('stack')
@@ -86,7 +83,39 @@
   }
   window.enhanceSidebar = sidebar
 
+  async function copyText (button, text) {
+    const label = button.querySelector('span') || button
+    const original = button.dataset.copy || 'Copy'
+    try {
+      await navigator.clipboard.writeText(text)
+      label.textContent = 'Copied!'
+    } catch {
+      // The code stays selectable even when clipboard access is unavailable.
+      if (button.dataset.copy) window.prompt('Copy the install command', text)
+      else label.textContent = 'Select code to copy'
+    }
+    clearTimeout(button.restoreLabel)
+    button.restoreLabel = setTimeout(() => { label.textContent = original }, 1800)
+  }
+
   function ready () {
+    const menu = document.querySelector('.nav-menu')
+    if (menu) {
+      const nav = menu.closest('nav')
+      const close = () => menu.setAttribute('aria-expanded', 'false')
+      nav.classList.add('has-menu')
+      if (location.hash === '#guides' && document.getElementById('guides')) location.replace('../guides/')
+      menu.addEventListener('click', () => menu.setAttribute('aria-expanded', menu.getAttribute('aria-expanded') !== 'true'))
+      document.addEventListener('click', e => { if (!menu.contains(e.target)) close() })
+      document.addEventListener('focusin', e => { if (!nav.contains(e.target)) close() })
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') { close(); menu.focus() }
+      })
+    }
+    document.querySelectorAll('[data-copy]').forEach(button => {
+      button.querySelector('span')?.setAttribute('aria-live', 'polite')
+      button.addEventListener('click', () => copyText(button, button.dataset.copy))
+    })
     enhance(document)
     sidebar(document)
     document.querySelectorAll('[data-reload]').forEach(function (b) {

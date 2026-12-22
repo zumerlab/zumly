@@ -26,14 +26,17 @@
 <body>
   <nav class="site-nav">
     <div class="nav-inner">
-      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="30" height="30"><span>ZUMLY</span></a>
-      <a class="nav-link" href="../learn/">Learn</a>
-      <a class="nav-link" href="../learn/#guides">Guides</a>
-      <a class="nav-link" href="../guides/playground.html" aria-current="page">Playground</a>
-      <a class="nav-link" href="../api.html">API</a>
-      <a class="nav-link" href="../#/home/showcases">Showcases</a>
+      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="../learn/">Learn</a>
+        <a class="nav-link" href="../guides/">Guides</a>
+        <a class="nav-link" href="../guides/playground.html" aria-current="page">Playground</a>
+        <a class="nav-link" href="../showcases.html">Examples</a>
+        <a class="nav-link" href="../api.html">API reference</a>
+      </div>
       <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
-      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">&#9829;</span><span class="nav-sponsor-text"> Sponsor</span></a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
     </div>
   </nav>
 
@@ -56,6 +59,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="true">Guides</button>
         <div class="docs-items">
+          <a href="../guides/">All guides</a>
           <a href="../guides/playground.html" aria-current="page">Playground</a>
           <a href="../guides/navigation.html">Navigation controls</a>
           <a href="../guides/architecture.html">Architecture</a>
@@ -75,6 +79,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Drivers</button>
         <div class="docs-items">
+          <a href="../drivers/fly.html">Fly</a>
           <a href="../drivers/gsap.html">GSAP</a>
           <a href="../drivers/anime.html">Anime.js</a>
           <a href="../drivers/motion.html">Motion</a>
@@ -95,14 +100,18 @@
     <header class="hero">
       <span class="hero-eyebrow">Guide</span>
       <h1 class="hero-title">Playground</h1>
-      <p class="hero-sub">One example, and every option that changes what you see. Change one thing, zoom in and out, and the code below shows the line you need. Nothing else.</p>
+      <p class="hero-sub">Choose a driver, open an album and pick a track. The code below updates as you change the settings.</p>
     </header>
 
     <div class="demo">
-      <div class="demo-bar"><span>Live example</span><a href="examples/playground.html" target="_blank" rel="noopener">Open &#8599;</a></div>
+      <div class="demo-bar"><span>Live example</span>
+        <label class="demo-switch">Driver <select name="driver" form="config">
+          <option value="css" selected>CSS</option><option value="waapi">WAAPI</option><option value="fly">Fly</option><option value="none">None</option>
+        </select></label><a href="examples/playground.html" target="_blank" rel="noopener">Open in new tab</a></div>
       <iframe id="playground-demo" src="examples/playground.html" title="Playground: live example"></iframe>
     </div>
 
+    <p class="demo-hint" id="fly-note" hidden><a href="../drivers/fly.html">Fly</a> fills the canvas with each panel. Cover, background effects and stagger are inactive.</p>
     <form class="config" id="config" aria-label="Zumly options">
       <fieldset>
         <legend>Motion</legend>
@@ -139,21 +148,20 @@
         <small>Every option of both controls, live: <a href="navigation.html">Navigation controls</a>.</small>
       </fieldset>
       <fieldset>
-        <legend>Gestures and engine</legend>
+        <legend>Gestures</legend>
         <label><input type="checkbox" name="follow"> gestures follow</label>
-        <label>driver <select name="driver"><option selected>css</option><option>waapi</option><option>none</option></select></label>
         <small>With <em>follow</em>, scroll down or swipe on the example and the zoom-out moves with you. GSAP, Anime.js and Motion: <a href="../drivers/gsap.html">Drivers</a>.</small>
       </fieldset>
     </form>
     <div class="config-actions">
-      <span>Nothing set is the default. The code shows only what you changed.</span>
+      <span>The code includes your changes to the defaults.</span>
       <button type="button" id="config-reset">Reset</button>
     </div>
     <pre data-plain><code id="config-code"></code></pre>
 
     <section>
       <h2>How to use it</h2>
-      <p>Change one thing at a time and zoom in and out a few times. Motion comes first: once duration and ease feel right, the rest is a layer on top. Every option here can also be set on a single trigger with a <code>data-with-*</code> attribute, so one zoom can behave differently from the others. The <a href="../api.html">API reference</a> lists them all.</p>
+      <p>Select <strong>Reset</strong> to restore the defaults. Copy the configuration into a project with the same view names, or adapt the mount and initial view. See the <a href="../api.html#transitions">transition options</a> for available per-trigger settings.</p>
     </section>
   </main>
   </div>
@@ -170,6 +178,7 @@
             <li><a href="../learn/views.html">Where views come from</a></li>
             <li><a href="../learn/navigate.html">Navigating from code</a></li>
             <li><a href="../learn/motion.html">Motion and gestures</a></li>
+            <li><a href="../guides/">Guides</a></li>
             <li><a href="../guides/playground.html">Playground</a></li>
             <li><a href="../guides/navigation.html">Navigation controls</a></li>
             <li><a href="../guides/architecture.html">Architecture</a></li>
@@ -188,6 +197,7 @@
         <div>
           <h2>Drivers</h2>
           <ul>
+            <li><a href="../drivers/fly.html">Fly</a></li>
             <li><a href="../drivers/gsap.html">GSAP</a></li>
             <li><a href="../drivers/anime.html">Anime.js</a></li>
             <li><a href="../drivers/motion.html">Motion</a></li>
@@ -197,7 +207,7 @@
         <div>
           <h2>Zumly</h2>
           <ul>
-            <li><a href="../#/home/showcases">Showcases</a></li>
+            <li><a href="../showcases.html">Examples</a></li>
             <li><a href="../api.html">API reference</a></li>
             <li><a href="../agents.html">AI agents</a></li>
             <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>
@@ -230,15 +240,18 @@
       function time (ms) { return ms % 1000 === 0 ? (ms / 1000) + 's' : ms + 'ms' }
       function options () {
         var f = form.elements
+        var fly = f.driver.value === 'fly'
+        document.getElementById('fly-note').hidden = !fly
+        f.cover.disabled = f.effects.disabled = f.stagger.disabled = fly
         var t = {}
         var ms = +f.duration.value
         if (ms !== 1000) t.duration = time(ms)
         if (f.ease.value !== 'ease-in-out') t.ease = f.ease.value
-        if (f.cover.value !== 'width') t.cover = f.cover.value
-        if (f.effects.value !== 'none') t.effects = EFFECTS[f.effects.value]
-        if (f.effects.value !== 'none' && !f.animateEffects.checked) t.animateEffects = false
+        if (!fly && f.cover.value !== 'width') t.cover = f.cover.value
+        if (!fly && f.effects.value !== 'none') t.effects = EFFECTS[f.effects.value]
+        if (!fly && f.effects.value !== 'none' && !f.animateEffects.checked) t.animateEffects = false
         if (f.hideTrigger.value !== 'false') t.hideTrigger = f.hideTrigger.value === 'true' ? true : 'fade'
-        if (+f.stagger.value) t.stagger = +f.stagger.value
+        if (!fly && +f.stagger.value) t.stagger = +f.stagger.value
         var o = {}
         if (f.driver.value !== 'css') t.driver = f.driver.value
         if (Object.keys(t).length) o.transitions = t
@@ -247,7 +260,7 @@
         if (f.lateralNav.value === 'off') o.lateralNav = false
         else if (f.lateralNav.value !== 'always') o.lateralNav = { mode: f.lateralNav.value }
         if (f.follow.checked) o.gestures = { follow: true }
-        f.animateEffects.disabled = f.effects.value === 'none'
+        f.animateEffects.disabled = fly || f.effects.value === 'none'
         form.querySelector('output[for="duration"]').value = time(ms)
         form.querySelector('output[for="stagger"]').value = f.stagger.value
         return o
@@ -266,12 +279,17 @@
       }
       function apply () {
         var o = options()
+        var open = document.querySelector('.demo-bar a')
+        open.href = 'examples/playground.html' + (driver.value === 'css' ? '' : '?driver=' + driver.value)
         var keys = Object.keys(o)
         var lines = keys.map(function (key) { return '  ' + key + ': ' + literal(o[key], '  ') })
         code.textContent = 'new Zumly({\n  mount: \'.canvas\',\n  initialView: \'shelf\',\n  views' +
           (lines.length ? ',\n' + lines.join(',\n') : '  // every option at its default') + '\n})'
         if (frame.contentWindow && frame.contentWindow.configure) frame.contentWindow.configure(o)
       }
+      var driver = form.elements.driver
+      if (new URLSearchParams(location.search).get('driver') === 'fly') driver.value = 'fly'
+      driver.addEventListener('change', apply)
       form.addEventListener('change', apply)
       form.addEventListener('input', function (e) {
         if (e.target.type !== 'range') return

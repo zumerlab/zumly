@@ -26,14 +26,17 @@
 <body>
   <nav class="site-nav">
     <div class="nav-inner">
-      <a href="./" class="nav-brand" aria-label="Zumly home"><img src="fish-160.png" alt="" width="30" height="30"><span>ZUMLY</span></a>
-      <a class="nav-link" href="learn/">Learn</a>
-      <a class="nav-link" href="learn/#guides">Guides</a>
-      <a class="nav-link" href="guides/playground.html">Playground</a>
-      <a class="nav-link" href="api.html" aria-current="page">API</a>
-      <a class="nav-link" href="./#/home/showcases">Showcases</a>
+      <a href="./" class="nav-brand" aria-label="Zumly home"><img src="fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="learn/">Learn</a>
+        <a class="nav-link" href="guides/">Guides</a>
+        <a class="nav-link" href="guides/playground.html">Playground</a>
+        <a class="nav-link" href="showcases.html">Examples</a>
+        <a class="nav-link" href="api.html" aria-current="page">API reference</a>
+      </div>
       <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
-      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">&#9829;</span><span class="nav-sponsor-text"> Sponsor</span></a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
     </div>
   </nav>
 
@@ -56,6 +59,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Guides</button>
         <div class="docs-items">
+          <a href="guides/">All guides</a>
           <a href="guides/playground.html">Playground</a>
           <a href="guides/navigation.html">Navigation controls</a>
           <a href="guides/architecture.html">Architecture</a>
@@ -75,6 +79,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Drivers</button>
         <div class="docs-items">
+          <a href="drivers/fly.html">Fly</a>
           <a href="drivers/gsap.html">GSAP</a>
           <a href="drivers/anime.html">Anime.js</a>
           <a href="drivers/motion.html">Motion</a>
@@ -102,20 +107,24 @@
       <p class="desc">Required and optional parameters passed to <code>new Zumly({...})</code>.</p>
 
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Option</th><th>Type</th><th>Required</th><th>Default</th><th>Description</th></tr></thead>
+        <table class="reference option-list">
+          <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
           <tbody>
-            <tr><td><code>mount</code></td><td>string | HTMLElement</td><td>Yes</td><td></td><td>The canvas: a CSS selector or the element itself (a framework ref works). It gets the <code>zumly-canvas</code> class and fills its nearest positioned ancestor, which needs a size.</td></tr>
-            <tr><td><code>initialView</code></td><td>string</td><td>Yes</td><td></td><td>Name of the first view. A name that is not in <code>views</code> stops the instance with a "did you mean" message.</td></tr>
-            <tr><td><code>views</code></td><td>object</td><td>Yes</td><td></td><td>Map of view names to view sources</td></tr>
-            <tr><td><code>preload</code></td><td>string[]</td><td></td><td><code>[]</code></td><td>Views to resolve and cache eagerly during init()</td></tr>
-            <tr><td><code>deferred</code></td><td>boolean</td><td></td><td><code>false</code></td><td>Defer content rendering until after animation completes</td></tr>
-            <tr><td><code>debug</code></td><td>boolean</td><td></td><td><code>false</code></td><td>Enable debug logging to console</td></tr>
-            <tr><td><code>componentContext</code></td><td>Map | object</td><td></td><td><code>new Map()</code></td><td>Shared context passed to function/object view sources</td></tr>
-            <tr><td><code>gestures</code></td><td>boolean | object</td><td></td><td><code>false</code></td><td>Zoom-out that follows the trackpad, a swipe or a pinch. See <a href="#opt-gestures">gestures</a></td></tr>
-            <tr><td><code>labels</code></td><td>object | false</td><td></td><td>English labels</td><td>Accessible names of the back button, arrows and dots. See <a href="#opt-labels">labels</a></td></tr>
-            <tr><td><code>rasterize</code></td><td>boolean | object</td><td></td><td><code>false</code></td><td>Views behind shown as a SnapDOM photo, for smooth zooms with heavy views: <code>{ snapdom, stream, minNodes, scale }</code>, or <code>true</code> for the global <code>snapdom</code>. Per view: <code>data-rasterize</code>. See <a href="guides/heavy-views.html">Heavy views</a></td></tr>
-            <tr><td><code>webgl</code></td><td>boolean | object</td><td></td><td><code>false</code></td><td>Zooms drawn in a WebGL canvas, and the views behind kept as textures with their effects in a shader. It brings <code>rasterize</code> with it: <code>{ snapdom, stream, effects, glass, hover, ancestors }</code>, the same SnapDOM settings plus more effects in GLSL, the photo of a view coming in with its glass, views made ready while the pointer rests on their trigger, and everything behind kept past the third level (<code>true</code> by default). Without WebGL2 the views stay DOM. See <a href="guides/heavy-views.html#webgl">Heavy views</a></td></tr>
+            <tr><th scope="row"><code>mount</code><span class="field-type">string | HTMLElement</span></th><td><span class="required">Required</span></td><td>The canvas: a CSS selector or the element itself (a framework ref works). It gets the <code>zumly-canvas</code> class and fills its nearest positioned ancestor, which needs a size.</td></tr>
+            <tr><th scope="row"><code>initialView</code><span class="field-type">string</span></th><td><span class="required">Required</span></td><td>Name of the first view. A name that is not in <code>views</code> stops the instance with a "did you mean" message.</td></tr>
+            <tr><th scope="row"><code>views</code><span class="field-type">object</span></th><td><span class="required">Required</span></td><td>Map of view names to view sources</td></tr>
+            <tr><th scope="row"><code>transitions</code><span class="field-type">object</span></th><td data-label="Default"><a href="#transitions">See defaults</a></td><td>Set the driver, duration, easing and visual effects.</td></tr>
+            <tr><th scope="row"><code>depthNav</code><span class="field-type">boolean | object</span></th><td data-label="Default"><code>true</code></td><td>Configure the <a href="#opt-depthnav">back button</a> or turn it off.</td></tr>
+            <tr><th scope="row"><code>lateralNav</code><span class="field-type">boolean | object</span></th><td data-label="Default"><code>true</code></td><td>Choose how the <a href="#opt-lateral">sibling controls</a> appear.</td></tr>
+            <tr><th scope="row"><code>inputs</code><span class="field-type">boolean | object</span></th><td data-label="Default"><code>true</code></td><td>Enable or disable individual <a href="#opt-inputs">input methods</a>.</td></tr>
+            <tr><th scope="row"><code>preload</code><span class="field-type">string[]</span></th><td data-label="Default"><code>[]</code></td><td>Views to resolve and cache eagerly during init()</td></tr>
+            <tr><th scope="row"><code>deferred</code><span class="field-type">boolean</span></th><td data-label="Default"><code>false</code></td><td>Defer content rendering until after animation completes</td></tr>
+            <tr><th scope="row"><code>debug</code><span class="field-type">boolean</span></th><td data-label="Default"><code>false</code></td><td>Enable debug logging to console</td></tr>
+            <tr><th scope="row"><code>componentContext</code><span class="field-type">Map | object</span></th><td data-label="Default"><code>new Map()</code></td><td>Shared context passed to function/object view sources</td></tr>
+            <tr><th scope="row"><code>gestures</code><span class="field-type">boolean | object</span></th><td data-label="Default"><code>false</code></td><td>Zoom-out that follows the trackpad, a swipe or a pinch. See <a href="#opt-gestures">gestures</a></td></tr>
+            <tr><th scope="row"><code>labels</code><span class="field-type">object | false</span></th><td data-label="Default">English labels</td><td>Accessible names of the back button, arrows and dots. See <a href="#opt-labels">labels</a></td></tr>
+            <tr><th scope="row"><code>rasterize</code><span class="field-type">boolean | object</span></th><td data-label="Default"><code>false</code></td><td>Views behind shown as a SnapDOM photo, for smooth zooms with heavy views: <code>{ snapdom, stream, minNodes, scale }</code>, or <code>true</code> for the global <code>snapdom</code>. Per view: <code>data-rasterize</code>. See <a href="guides/heavy-views.html">Heavy views</a></td></tr>
+            <tr><th scope="row"><code>webgl</code><span class="field-type">boolean | object</span></th><td data-label="Default"><code>false</code></td><td>Zooms drawn in a WebGL canvas, and the views behind kept as textures with their effects in a shader. It brings <code>rasterize</code> with it: <code>{ snapdom, stream, effects, glass, hover, ancestors }</code>, the same SnapDOM settings plus more effects in GLSL, the photo of a view coming in with its glass, views made ready while the pointer rests on their trigger, and everything behind kept past the third level (<code>true</code> by default). Without WebGL2 the views stay DOM. See <a href="guides/heavy-views.html#webgl">Heavy views</a></td></tr>
           </tbody>
         </table>
       </div>
@@ -150,7 +159,7 @@
           <span class="api-type">string | function</span>
           <span class="api-default">default: 'css'</span>
         </div>
-        <div class="api-desc">The animation engine used for zoom transitions. Built-in: <code>'css'</code>, <code>'waapi'</code>, <code>'fly'</code> (full panels), <code>'none'</code>. Library drivers read a global: <code>'anime'</code> (Anime.js v4 or v3), <code>'gsap'</code>, <code>'motion'</code>. With a bundler, pass the library: <code>animeDriver(anime)</code>, <code>gsapDriver(gsap)</code>, <code>motionDriver({ animate })</code> from <code>'zumly'</code>. Or pass a custom <code>(spec, onComplete) => void</code> function. Every driver follows the same curve for a CSS <code>ease</code>, and finishes even when the tab is hidden.</div>
+        <div class="api-desc">The animation engine used for zoom transitions. Built-in: <code>'css'</code>, <code>'waapi'</code>, <a href="drivers/fly.html"><code>'fly'</code></a> (full panels), <code>'none'</code>. Library drivers read a global: <code>'anime'</code> (Anime.js v4 or v3), <code>'gsap'</code>, <code>'motion'</code>. With a bundler, pass the library: <code>animeDriver(anime)</code>, <code>gsapDriver(gsap)</code>, <code>motionDriver({ animate })</code> from <code>'zumly'</code>. Or pass a custom <code>(spec, onComplete) => void</code> function. Every driver follows the same curve for a CSS <code>ease</code>, and finishes even when the tab is hidden.</div>
       </div>
 
       <div class="api-entry" id="opt-duration">
@@ -225,16 +234,16 @@
 
       <h3>lateralNav</h3>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <table class="reference option-list">
+          <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
           <tbody>
-            <tr><td><code>mode</code></td><td>'always' | 'auto'</td><td><code>'always'</code></td><td><code>'auto'</code> hides the bar when the current view covers the full canvas</td></tr>
-            <tr><td><code>arrows</code></td><td>boolean</td><td><code>true</code></td><td>Show prev/next arrow buttons</td></tr>
-            <tr><td><code>dots</code></td><td>boolean</td><td><code>true</code></td><td>Show dot indicators for siblings</td></tr>
-            <tr><td><code>keepAlive</code></td><td>boolean | 'visible'</td><td><code>false</code></td><td>Keep views in DOM: false = remove, true = hidden, 'visible' = visible</td></tr>
-            <tr><td><code>position</code></td><td>'bottom-center' | 'top-center'</td><td><code>'bottom-center'</code></td><td>Placement of the lateral nav bar</td></tr>
-            <tr><td><code>swipe</code></td><td>boolean</td><td><code>false</code></td><td>A horizontal swipe moves between siblings (left: next, right: previous) instead of zooming out. Without siblings, a swipe left still zooms out; <code>[data-no-swipe]</code> is respected</td></tr>
-            <tr><td><code>siblings</code></td><td>string[] | object</td><td><code>—</code></td><td>Declared sibling order; wins over inferring it from trigger positions. Array = one group, or a map keyed by parent view: <code>{ home: ['a','b','c'] }</code>. A sibling that shares its view is named with its data: <code>'room?id=kitchen'</code></td></tr>
+            <tr><th scope="row"><code>mode</code><span class="field-type">'always' | 'auto'</span></th><td data-label="Default"><code>'always'</code></td><td><code>'auto'</code> hides the bar when the current view covers the full canvas</td></tr>
+            <tr><th scope="row"><code>arrows</code><span class="field-type">boolean</span></th><td data-label="Default"><code>true</code></td><td>Show prev/next arrow buttons</td></tr>
+            <tr><th scope="row"><code>dots</code><span class="field-type">boolean</span></th><td data-label="Default"><code>true</code></td><td>Show dot indicators for siblings</td></tr>
+            <tr><th scope="row"><code>keepAlive</code><span class="field-type">boolean | 'visible'</span></th><td data-label="Default"><code>false</code></td><td>Keep views in DOM: false = remove, true = hidden, 'visible' = visible</td></tr>
+            <tr><th scope="row"><code>position</code><span class="field-type">'bottom-center' | 'top-center'</span></th><td data-label="Default"><code>'bottom-center'</code></td><td>Placement of the lateral nav bar</td></tr>
+            <tr><th scope="row"><code>swipe</code><span class="field-type">boolean</span></th><td data-label="Default"><code>false</code></td><td>A horizontal swipe moves between siblings (left: next, right: previous) instead of zooming out. Without siblings, a swipe left still zooms out; <code>[data-no-swipe]</code> is respected</td></tr>
+            <tr><th scope="row"><code>siblings</code><span class="field-type">string[] | object</span></th><td data-label="Default"><code>—</code></td><td>Declared sibling order; wins over inferring it from trigger positions. Array = one group, or a map keyed by parent view: <code>{ home: ['a','b','c'] }</code>. A sibling that shares its view is named with its data: <code>'room?id=kitchen'</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -259,11 +268,11 @@
 
       <h3>depthNav</h3>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <table class="reference option-list">
+          <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
           <tbody>
-            <tr><td><code>position</code></td><td>'bottom-left' | 'top-left'</td><td><code>'bottom-left'</code></td><td>Placement of the back button</td></tr>
-            <tr><td><code>style</code></td><td>'button' | 'title' | 'rings'</td><td><code>'button'</code></td><td><code>'button'</code>: a dot in its ring. <code>'title'</code>: a dot in its ring and the title of the view above. <code>'rings'</code>: a ring per level above; hover, a long press or an arrow key opens a band per level to jump to</td></tr>
+            <tr><th scope="row"><code>position</code><span class="field-type">'bottom-left' | 'top-left'</span></th><td data-label="Default"><code>'bottom-left'</code></td><td>Placement of the back button</td></tr>
+            <tr><th scope="row"><code>style</code><span class="field-type">'button' | 'title' | 'rings'</span></th><td data-label="Default"><code>'button'</code></td><td><code>'button'</code>: a dot in its ring. <code>'title'</code>: a dot in its ring and the title of the view above. <code>'rings'</code>: a ring per level above; hover, a long press or an arrow key opens a band per level to jump to</td></tr>
           </tbody>
         </table>
       </div>
@@ -294,14 +303,14 @@
 
       <h3>inputs</h3>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <table class="reference option-list">
+          <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
           <tbody>
-            <tr><td><code>click</code></td><td>boolean</td><td><code>true</code></td><td>Enable click/tap zoom-in on .zoom-me elements</td></tr>
-            <tr><td><code>keyboard</code></td><td>boolean</td><td><code>true</code></td><td>Enter/Space open a focused trigger; ArrowLeft or ArrowDown zoom out</td></tr>
-            <tr><td><code>wheel</code></td><td>boolean</td><td><code>true</code></td><td>Mouse wheel zoom-out</td></tr>
-            <tr><td><code>touch</code></td><td>boolean</td><td><code>true</code></td><td>Tap to zoom in; swipe left to zoom out (not on sliders, text fields, horizontal scrollers or <code>[data-no-swipe]</code>)</td></tr>
-            <tr><td><code>pinch</code></td><td>boolean</td><td><code>false</code></td><td>Closing two fingers zooms out. Off by default because it competes with page zoom</td></tr>
+            <tr><th scope="row"><code>click</code><span class="field-type">boolean</span></th><td data-label="Default"><code>true</code></td><td>Enable click/tap zoom-in on .zoom-me elements</td></tr>
+            <tr><th scope="row"><code>keyboard</code><span class="field-type">boolean</span></th><td data-label="Default"><code>true</code></td><td>Enter/Space open a focused trigger; ArrowLeft or ArrowDown zoom out</td></tr>
+            <tr><th scope="row"><code>wheel</code><span class="field-type">boolean</span></th><td data-label="Default"><code>true</code></td><td>Mouse wheel zoom-out</td></tr>
+            <tr><th scope="row"><code>touch</code><span class="field-type">boolean</span></th><td data-label="Default"><code>true</code></td><td>Tap to zoom in; swipe left to zoom out (not on sliders, text fields, horizontal scrollers or <code>[data-no-swipe]</code>)</td></tr>
+            <tr><th scope="row"><code>pinch</code><span class="field-type">boolean</span></th><td data-label="Default"><code>false</code></td><td>Closing two fingers zooms out. Off by default because it competes with page zoom</td></tr>
           </tbody>
         </table>
       </div>
@@ -327,11 +336,11 @@
 
       <h3>gestures</h3>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+        <table class="reference option-list">
+          <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead>
           <tbody>
-            <tr><td><code>follow</code></td><td>boolean</td><td><code>false</code></td><td>The trackpad, a swipe and a pinch move the zoom-out as they go instead of firing it whole</td></tr>
-            <tr><td><code>threshold</code></td><td>number (0–1)</td><td><code>0.5</code></td><td>Progress past which releasing finishes the zoom-out</td></tr>
+            <tr><th scope="row"><code>follow</code><span class="field-type">boolean</span></th><td data-label="Default"><code>false</code></td><td>The trackpad, a swipe and a pinch move the zoom-out as they go instead of firing it whole</td></tr>
+            <tr><th scope="row"><code>threshold</code><span class="field-type">number (0–1)</span></th><td data-label="Default"><code>0.5</code></td><td>Progress past which releasing finishes the zoom-out</td></tr>
           </tbody>
         </table>
       </div>
@@ -350,13 +359,13 @@
 
       <h3>labels</h3>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Option</th><th>Default</th><th>Used by</th></tr></thead>
+        <table class="reference label-list">
+          <thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">Used by</th></tr></thead>
           <tbody>
-            <tr><td><code>back</code></td><td><code>'Back to {title}'</code></td><td>Back button (title of the view above)</td></tr>
-            <tr><td><code>prev</code></td><td><code>'Previous sibling view'</code></td><td>Sibling bar arrow</td></tr>
-            <tr><td><code>next</code></td><td><code>'Next sibling view'</code></td><td>Sibling bar arrow</td></tr>
-            <tr><td><code>goTo</code></td><td><code>'Go to {title}'</code></td><td>Sibling dots</td></tr>
+            <tr><th scope="row"><code>back</code></th><td data-label="Default"><code>'Back to {title}'</code></td><td data-label="Used by">Back button (title of the view above)</td></tr>
+            <tr><th scope="row"><code>prev</code></th><td data-label="Default"><code>'Previous sibling view'</code></td><td data-label="Used by">Sibling bar arrow</td></tr>
+            <tr><th scope="row"><code>next</code></th><td data-label="Default"><code>'Next sibling view'</code></td><td data-label="Used by">Sibling bar arrow</td></tr>
+            <tr><th scope="row"><code>goTo</code></th><td data-label="Default"><code>'Go to {title}'</code></td><td data-label="Used by">Sibling dots</td></tr>
           </tbody>
         </table>
       </div>
@@ -384,25 +393,25 @@
       <p class="desc">Navigation promises settle after transitions finish. Await each call to navigate sequentially; calls made during an active load or animation are ignored.</p>
 
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+        <table class="reference method-list">
+          <thead><tr><th scope="col">Method</th><th scope="col">Returns</th><th scope="col">Description</th></tr></thead>
           <tbody>
-            <tr><td><code>init()</code></td><td>Promise</td><td>Initialize and render the initial view</td></tr>
-            <tr><td><code>zoomTo(name, opts?)</code></td><td>Promise</td><td>Programmatic zoom into a named view</td></tr>
-            <tr><td><code>goTo(name, opts?)</code></td><td>Promise</td><td>Navigate: <code>{ mode: 'depth' | 'lateral' }</code>. With <code>props</code>, a lateral move picks the sibling with that data: <code>goTo('room', { mode: 'lateral', props: { id: 'bedroom' } })</code>. The view gets that trigger's data attributes, as on a click, with your <code>props</code> on top. In depth mode there is no trigger, so the view gets your <code>props</code> alone.</td></tr>
-            <tr><td><code>back()</code></td><td>Promise</td><td>Undo the last lateral move at this level, or zoom out. Each level keeps its own lateral history, also after zooming in and out again</td></tr>
-            <tr><td><code>canGoBack()</code></td><td>boolean</td><td>Whether <code>back()</code> would navigate</td></tr>
-            <tr><td><code>zoomIn(el)</code></td><td>Promise</td><td>Zoom into the view indicated by a trigger element of the current view. With a sibling's trigger in the parent view, it moves to that sibling, as a click on that trigger does. Any other trigger in a view behind (the grandparent, or one with <code>data-sibling="false"</code>) is ignored with a warning: call <code>zoomOut()</code> first.</td></tr>
-            <tr><td><code>zoomOut(target?)</code></td><td>Promise</td><td>Zoom out one level; <code>zoomOut(2)</code> climbs two, <code>zoomOut({ to: 'home' })</code> climbs to the nearest ancestor with that name. Several levels run as one transition and clamp at the root. Also takes <code>levels</code>, <code>duration</code> and <code>ease</code></td></tr>
-            <tr><td><code>zoomLevel()</code></td><td>number</td><td>Current zoom depth (1 = root view)</td></tr>
-            <tr><td><code>getZoomLevel()</code></td><td>number</td><td>Alias for <code>zoomLevel()</code></td></tr>
-            <tr><td><code>getCurrentViewName()</code></td><td>string | null</td><td>Name of the currently active view</td></tr>
-            <tr><td><code>getViewStack()</code></td><td>array</td><td>The views from the root to the current one: <code>[{ name, title, depth }]</code>, plus <code>params</code> for a view opened from a trigger with data</td></tr>
-            <tr><td><code>getViewTitle(name)</code></td><td>string</td><td>The view's <code>data-title</code>, else the <code>title</code> of its definition, else its name</td></tr>
-            <tr><td><code>on(event, fn)</code></td><td>this</td><td>Subscribe to lifecycle event (chainable)</td></tr>
-            <tr><td><code>off(event, fn?)</code></td><td>this</td><td>Unsubscribe. Omit fn to remove all for that event</td></tr>
-            <tr><td><code>use(plugin, opts?)</code></td><td>this</td><td>Register a plugin (e.g. <code>Zumly.Router</code>); installed during <code>init()</code></td></tr>
-            <tr><td><code>destroy()</code></td><td>void</td><td>Clean up listeners and state, and remove the views and navigation UI the instance put in the canvas. Your own content there stays, and a new instance can start on the same canvas right away</td></tr>
+            <tr><th scope="row"><code>init()</code></th><td data-label="Returns"><code>Promise</code></td><td>Initialize and render the initial view</td></tr>
+            <tr><th scope="row"><code>zoomTo(name, opts?)</code></th><td data-label="Returns"><code>Promise</code></td><td>Programmatic zoom into a named view</td></tr>
+            <tr><th scope="row"><code>goTo(name, opts?)</code></th><td data-label="Returns"><code>Promise</code></td><td>Navigate: <code>{ mode: 'depth' | 'lateral' }</code>. With <code>props</code>, a lateral move picks the sibling with that data: <code>goTo('room', { mode: 'lateral', props: { id: 'bedroom' } })</code>. The view gets that trigger's data attributes, as on a click, with your <code>props</code> on top. In depth mode there is no trigger, so the view gets your <code>props</code> alone.</td></tr>
+            <tr><th scope="row"><code>back()</code></th><td data-label="Returns"><code>Promise</code></td><td>Undo the last lateral move at this level, or zoom out. Each level keeps its own lateral history, also after zooming in and out again</td></tr>
+            <tr><th scope="row"><code>canGoBack()</code></th><td data-label="Returns"><code>boolean</code></td><td>Whether <code>back()</code> would navigate</td></tr>
+            <tr><th scope="row"><code>zoomIn(el)</code></th><td data-label="Returns"><code>Promise</code></td><td>Zoom into the view indicated by a trigger element of the current view. With a sibling's trigger in the parent view, it moves to that sibling, as a click on that trigger does. Any other trigger in a view behind (the grandparent, or one with <code>data-sibling="false"</code>) is ignored with a warning: call <code>zoomOut()</code> first.</td></tr>
+            <tr><th scope="row"><code>zoomOut(target?)</code></th><td data-label="Returns"><code>Promise</code></td><td>Zoom out one level; <code>zoomOut(2)</code> climbs two, <code>zoomOut({ to: 'home' })</code> climbs to the nearest ancestor with that name. Several levels run as one transition and clamp at the root. Also takes <code>levels</code>, <code>duration</code> and <code>ease</code></td></tr>
+            <tr><th scope="row"><code>zoomLevel()</code></th><td data-label="Returns"><code>number</code></td><td>One-based level. The root is 1, while <code>transitionProgress.depth</code> starts at 0.</td></tr>
+            <tr><th scope="row"><code>getZoomLevel()</code></th><td data-label="Returns"><code>number</code></td><td>Alias for <code>zoomLevel()</code></td></tr>
+            <tr><th scope="row"><code>getCurrentViewName()</code></th><td data-label="Returns"><code>string | null</code></td><td>Name of the currently active view</td></tr>
+            <tr><th scope="row"><code>getViewStack()</code></th><td data-label="Returns"><code>array</code></td><td>The views from the root to the current one: <code>[{ name, title, depth }]</code>, plus <code>params</code> for a view opened from a trigger with data</td></tr>
+            <tr><th scope="row"><code>getViewTitle(name)</code></th><td data-label="Returns"><code>string</code></td><td>The view's <code>data-title</code>, else the <code>title</code> of its definition, else its name</td></tr>
+            <tr><th scope="row"><code>on(event, fn)</code></th><td data-label="Returns"><code>this</code></td><td>Subscribe to lifecycle event (chainable)</td></tr>
+            <tr><th scope="row"><code>off(event, fn?)</code></th><td data-label="Returns"><code>this</code></td><td>Unsubscribe. Omit fn to remove all for that event</td></tr>
+            <tr><th scope="row"><code>use(plugin, opts?)</code></th><td data-label="Returns"><code>this</code></td><td>Register a plugin (e.g. <code>Zumly.Router</code>); installed during <code>init()</code></td></tr>
+            <tr><th scope="row"><code>destroy()</code></th><td data-label="Returns"><code>void</code></td><td>Clean up listeners and state, and remove the views and navigation UI the instance put in the canvas. Your own content there stays, and a new instance can start on the same canvas right away</td></tr>
           </tbody>
         </table>
       </div>
@@ -440,24 +449,36 @@ console.log(app.getCurrentViewName());  // 'detail'
       <p class="desc">Hook into the zoom lifecycle with <code>.on()</code> and <code>.off()</code>.</p>
 
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Event</th><th>Payload</th><th>Description</th></tr></thead>
+        <table class="reference event-list">
+          <thead><tr><th scope="col">Event</th><th scope="col">When it fires</th></tr></thead>
           <tbody>
-            <tr><td><code>viewChanged</code></td><td><code>{ type, viewName, from, zoomLevel, node }</code></td><td>After every navigation and after <code>init()</code>; <code>type</code> is <code>'init'</code>, <code>'zoomIn'</code>, <code>'zoomOut'</code> or <code>'lateral'</code></td></tr>
-            <tr><td><code>viewMounted</code></td><td><code>{ viewName, node }</code></td><td>View inserted into DOM and mounted() hook (if any) complete</td></tr>
-            <tr><td><code>beforeZoomIn</code></td><td><code>{ viewName }</code></td><td>Before the view is resolved and the zoom-in starts</td></tr>
-            <tr><td><code>zoomInStart</code></td><td><code>{ viewName, zoomLevel }</code></td><td>The new view is in place and starts to move; <code>getCurrentViewName()</code> already names it</td></tr>
-            <tr><td><code>afterZoomIn</code></td><td><code>{ viewName, zoomLevel }</code></td><td>After zoom-in animation completes</td></tr>
-            <tr><td><code>beforeZoomOut</code></td><td><code>{ zoomLevel, viewName, from, levels? }</code></td><td>Just before zoom-out starts; <code>viewName</code> is the view returned to, <code>levels</code> when climbing several</td></tr>
-            <tr><td><code>afterZoomOut</code></td><td><code>{ zoomLevel, viewName, from, levels? }</code></td><td>After zoom-out completes</td></tr>
-            <tr><td><code>transitionProgress</code></td><td><code>{ type, phase, progress, depth, fromDepth, toDepth, from, to, origin, direction, source }</code></td><td>All drivers and followed gestures. Subscribe before navigating. The foreground fraction goes from 0 to 1 with easing applied. Depth starts at zero and stays constant for siblings. Phases are start, move, end and cancel. Cancel returns to 0.</td></tr>
-            <tr><td><code>zoomOutProgress</code></td><td><code>{ phase, progress, duration?, viewName, from, source }</code></td><td>A zoom-out driven by a gesture (<code>gestures.follow</code>): <code>'start'</code> and <code>'move'</code> carry the 0–1 progress, <code>'commit'</code> or <code>'cancel'</code> fire on release with the <code>duration</code> left, <code>'end'</code> when the views settle. <code>source</code> is <code>'wheel'</code>, <code>'swipe'</code> or <code>'pinch'</code></td></tr>
-            <tr><td><code>beforeLateral</code></td><td><code>{ viewName, from, isBack }</code></td><td>Before lateral navigation animation</td></tr>
-            <tr><td><code>lateralStart</code></td><td><code>{ viewName, from, isBack }</code></td><td>The sibling is in place and starts to move in</td></tr>
-            <tr><td><code>afterLateral</code></td><td><code>{ viewName, from, isBack }</code></td><td>After lateral navigation animation</td></tr>
-            <tr><td><code>destroy</code></td><td><code>{}</code></td><td>When destroy() is called</td></tr>
+            <tr><th scope="row"><code>viewChanged</code></th><td>After every navigation and after <code>init()</code>; <code>type</code> is <code>'init'</code>, <code>'zoomIn'</code>, <code>'zoomOut'</code> or <code>'lateral'</code><div class="event-fields"><span>Payload</span> <code>{ type, viewName, from, zoomLevel, node }</code></div></td></tr>
+            <tr><th scope="row"><code>viewMounted</code></th><td>View inserted into DOM and mounted() hook (if any) complete<div class="event-fields"><span>Payload</span> <code>{ viewName, node }</code></div></td></tr>
+            <tr><th scope="row"><code>beforeZoomIn</code></th><td>Before the view is resolved and the zoom-in starts<div class="event-fields"><span>Payload</span> <code>{ viewName }</code></div></td></tr>
+            <tr><th scope="row"><code>zoomInStart</code></th><td>The new view is in place and starts to move; <code>getCurrentViewName()</code> already names it<div class="event-fields"><span>Payload</span> <code>{ viewName, zoomLevel }</code></div></td></tr>
+            <tr><th scope="row"><code>afterZoomIn</code></th><td>After zoom-in animation completes<div class="event-fields"><span>Payload</span> <code>{ viewName, zoomLevel }</code></div></td></tr>
+            <tr><th scope="row"><code>beforeZoomOut</code></th><td>Just before zoom-out starts; <code>viewName</code> is the view returned to, <code>levels</code> when climbing several<div class="event-fields"><span>Payload</span> <code>{ zoomLevel, viewName, from, levels? }</code></div></td></tr>
+            <tr><th scope="row"><code>afterZoomOut</code></th><td>After zoom-out completes<div class="event-fields"><span>Payload</span> <code>{ zoomLevel, viewName, from, levels? }</code></div></td></tr>
+            <tr><th scope="row"><a href="#transition-progress"><code>transitionProgress</code></a></th><td>Follows each transition and gesture from start to finish. Cancelled gestures return to their starting point. Cancel returns to 0.<div class="event-fields"><span>Payload</span> <code>{ type, phase, progress, depth, fromDepth, toDepth, from, to, origin, direction, source }</code></div></td></tr>
+            <tr><th scope="row"><code>zoomOutProgress</code></th><td>A zoom-out driven by a gesture (<code>gestures.follow</code>): <code>'start'</code> and <code>'move'</code> carry the 0–1 progress, <code>'commit'</code> or <code>'cancel'</code> fire on release with the <code>duration</code> left, <code>'end'</code> when the views settle. <code>source</code> is <code>'wheel'</code>, <code>'swipe'</code> or <code>'pinch'</code><div class="event-fields"><span>Payload</span> <code>{ phase, progress, duration?, viewName, from, source }</code></div></td></tr>
+            <tr><th scope="row"><code>beforeLateral</code></th><td>Before lateral navigation animation<div class="event-fields"><span>Payload</span> <code>{ viewName, from, isBack }</code></div></td></tr>
+            <tr><th scope="row"><code>lateralStart</code></th><td>The sibling is in place and starts to move in<div class="event-fields"><span>Payload</span> <code>{ viewName, from, isBack }</code></div></td></tr>
+            <tr><th scope="row"><code>afterLateral</code></th><td>After lateral navigation animation<div class="event-fields"><span>Payload</span> <code>{ viewName, from, isBack }</code></div></td></tr>
+            <tr><th scope="row"><code>destroy</code></th><td>When destroy() is called<div class="event-fields"><span>Payload</span> <code>{}</code></div></td></tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="api-entry" id="transition-progress">
+        <div class="api-entry-header"><span class="api-name">transitionProgress</span><span class="api-type">Since 1.4</span></div>
+        <div class="api-desc">
+          <p>Subscribe before navigation. <code>type</code> is <code>zoomIn</code>, <code>zoomOut</code> or <code>lateral</code>. <code>from</code> and <code>to</code> name the views. <code>source</code> is <code>driver</code>, <code>wheel</code>, <code>swipe</code> or <code>pinch</code>.</p>
+          <p><code>progress</code> follows the eased foreground motion. <code>depth</code> interpolates between <code>fromDepth</code> and <code>toDepth</code>, starting at zero for the root. <code>direction</code> is 1 for entering or moving forward and −1 for returning or moving back. <code>origin</code> gives the normalized zoom center or <code>null</code> for lateral moves.</p>
+          <p>Instant transitions emit only the start and end events. For <a href="drivers/custom.html">custom drivers</a> without a progress callback, Zumly estimates the intermediate values from duration and easing.</p>
+          <pre><code>app.on('transitionProgress', ({ progress }) =&gt; {
+  bar.style.transform = `scaleX(${progress})`
+})</code></pre>
+        </div>
       </div>
 
       <div class="api-entry" id="opt-events">
@@ -490,16 +511,16 @@ app.on('destroy',       () => { /* ... */ });
       <p class="desc">Views can be defined in many ways. The resolver detects the type automatically.</p>
 
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Type</th><th>Example</th><th>Cached</th></tr></thead>
+        <table class="reference type-list">
+          <thead><tr><th scope="col">Type</th><th scope="col">Example</th><th scope="col">Cached</th></tr></thead>
           <tbody>
-            <tr><td>HTML string</td><td><code>'&lt;div class="z-view"&gt;...&lt;/div&gt;'</code></td><td>Indefinitely</td></tr>
-            <tr><td>URL</td><td><code>'/views/detail.html'</code></td><td>5 min TTL</td></tr>
-            <tr><td>Function</td><td><code>(ctx) =&gt; '&lt;div&gt;..&lt;/div&gt;'</code></td><td>No</td></tr>
-            <tr><td>Async function</td><td><code>async () =&gt; await fetch(...)</code></td><td>No</td></tr>
-            <tr><td>Object</td><td><code>{ render(ctx) { return '...' } }</code></td><td>No</td></tr>
-            <tr><td>HTMLElement</td><td><code>document.createElement('div')</code></td><td>Cloned</td></tr>
-            <tr><td>Web component</td><td><code>'my-component'</code></td><td>No</td></tr>
+            <tr><th scope="row">HTML string</th><td data-label="Example"><code>'&lt;div class="z-view"&gt;...&lt;/div&gt;'</code></td><td data-label="Cached">Indefinitely</td></tr>
+            <tr><th scope="row">URL</th><td data-label="Example"><code>'/views/detail.html'</code></td><td data-label="Cached">5 min TTL</td></tr>
+            <tr><th scope="row">Function</th><td data-label="Example"><code>(ctx) =&gt; '&lt;div&gt;..&lt;/div&gt;'</code></td><td data-label="Cached">No</td></tr>
+            <tr><th scope="row">Async function</th><td data-label="Example"><code>async () =&gt; await fetch(...)</code></td><td data-label="Cached">No</td></tr>
+            <tr><th scope="row">Object</th><td data-label="Example"><code>{ render(ctx) { return '...' } }</code></td><td data-label="Cached">No</td></tr>
+            <tr><th scope="row">HTMLElement</th><td data-label="Example"><code>document.createElement('div')</code></td><td data-label="Cached">Cloned</td></tr>
+            <tr><th scope="row">Web component</th><td data-label="Example"><code>'my-component'</code></td><td data-label="Cached">No</td></tr>
           </tbody>
         </table>
       </div>
@@ -559,18 +580,18 @@ const log = '&lt;div class="z-view" data-title="Audit log"&gt;...&lt;/div&gt;';
       <p class="desc">Override global settings on individual trigger elements using data attributes.</p>
 
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Attribute</th><th>Description</th></tr></thead>
+        <table class="reference attribute-list">
+          <thead><tr><th scope="col">Attribute</th><th scope="col">Description</th></tr></thead>
           <tbody>
-            <tr><td><code>data-to</code></td><td><strong>Required.</strong> Target view name to zoom into</td></tr>
-            <tr><td><code>data-with-duration</code></td><td>Override transition duration (e.g. <code>"2s"</code>)</td></tr>
-            <tr><td><code>data-with-ease</code></td><td>Override easing function</td></tr>
-            <tr><td><code>data-with-effects</code></td><td>Override effects (pipe-separated: <code>"blur(5px)|blur(10px)"</code>)</td></tr>
-            <tr><td><code>data-with-cover</code></td><td>Override cover dimension: <code>"width"</code> or <code>"height"</code></td></tr>
-            <tr><td><code>data-with-stagger</code></td><td>Override stagger delay in ms (e.g. <code>"120"</code>)</td></tr>
-            <tr><td><code>data-hide-trigger</code></td><td>Hide this trigger during zoom; value <code>"fade"</code> crossfades</td></tr>
-            <tr><td><code>data-deferred</code></td><td>Override global deferred setting for this trigger</td></tr>
-            <tr><td><code>data-*</code></td><td>Any data attribute becomes a prop in <code>ViewContext.props</code></td></tr>
+            <tr><th scope="row"><code>data-to</code></th><td><strong>Required.</strong> Target view name to zoom into</td></tr>
+            <tr><th scope="row"><code>data-with-duration</code></th><td>Override transition duration (e.g. <code>"2s"</code>)</td></tr>
+            <tr><th scope="row"><code>data-with-ease</code></th><td>Override easing function</td></tr>
+            <tr><th scope="row"><code>data-with-effects</code></th><td>Override effects (pipe-separated: <code>"blur(5px)|blur(10px)"</code>)</td></tr>
+            <tr><th scope="row"><code>data-with-cover</code></th><td>Override cover dimension: <code>"width"</code> or <code>"height"</code></td></tr>
+            <tr><th scope="row"><code>data-with-stagger</code></th><td>Override stagger delay in ms (e.g. <code>"120"</code>)</td></tr>
+            <tr><th scope="row"><code>data-hide-trigger</code></th><td>Hide this trigger during zoom; value <code>"fade"</code> crossfades</td></tr>
+            <tr><th scope="row"><code>data-deferred</code></th><td>Override global deferred setting for this trigger</td></tr>
+            <tr><th scope="row"><code>data-*</code></th><td>Any data attribute becomes a prop in <code>ViewContext.props</code></td></tr>
           </tbody>
         </table>
       </div>
@@ -595,12 +616,12 @@ function detail({ props }) {
 
       <h3>Required Classes</h3>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>Class</th><th>Element</th><th>Purpose</th></tr></thead>
+        <table class="reference class-list">
+          <thead><tr><th scope="col">Class</th><th scope="col">Element</th><th scope="col">Purpose</th></tr></thead>
           <tbody>
-            <tr><td><code>zumly-canvas</code></td><td>Container</td><td>Required on the mount element</td></tr>
-            <tr><td><code>z-view</code></td><td>View root</td><td>Required on view root elements (auto-added if missing)</td></tr>
-            <tr><td><code>zoom-me</code></td><td>Trigger</td><td>Required on clickable zoom-in elements</td></tr>
+            <tr><th scope="row"><code>zumly-canvas</code></th><td data-label="Element">Container</td><td>Required on the mount element</td></tr>
+            <tr><th scope="row"><code>z-view</code></th><td data-label="Element">View root</td><td>Required on view root elements (auto-added if missing)</td></tr>
+            <tr><th scope="row"><code>zoom-me</code></th><td data-label="Element">Trigger</td><td>Required on clickable zoom-in elements</td></tr>
           </tbody>
         </table>
       </div>
@@ -620,6 +641,7 @@ function detail({ props }) {
             <li><a href="learn/views.html">Where views come from</a></li>
             <li><a href="learn/navigate.html">Navigating from code</a></li>
             <li><a href="learn/motion.html">Motion and gestures</a></li>
+            <li><a href="guides/">Guides</a></li>
             <li><a href="guides/playground.html">Playground</a></li>
             <li><a href="guides/navigation.html">Navigation controls</a></li>
             <li><a href="guides/architecture.html">Architecture</a></li>
@@ -638,6 +660,7 @@ function detail({ props }) {
         <div>
           <h2>Drivers</h2>
           <ul>
+            <li><a href="drivers/fly.html">Fly</a></li>
             <li><a href="drivers/gsap.html">GSAP</a></li>
             <li><a href="drivers/anime.html">Anime.js</a></li>
             <li><a href="drivers/motion.html">Motion</a></li>
@@ -647,7 +670,7 @@ function detail({ props }) {
         <div>
           <h2>Zumly</h2>
           <ul>
-            <li><a href="./#/home/showcases">Showcases</a></li>
+            <li><a href="showcases.html">Examples</a></li>
             <li><a href="api.html">API reference</a></li>
             <li><a href="agents.html">AI agents</a></li>
             <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>

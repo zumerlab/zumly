@@ -1,0 +1,109 @@
+@import url('fonts.css');
+
+body { margin: 0; font: 16px/1.4 Roboto, sans-serif; color: white; background: #031323; }
+.stage { position: relative; height: 100dvh; }
+.z-view { display: grid; place-content: center; justify-items: center; gap: 14px; text-align: center; box-sizing: border-box; }
+.z-view :is(h1,h2,p) { margin: 0; }
+.z-view :is(h1,h2) { font-size: clamp(21px,4vw,32px); line-height: 1.12; letter-spacing: -.025em; }
+.z-view p { color: #c6dceb; }
+.z-view button, .toolbar button { border: 0; color: inherit; background-color: transparent; font: inherit; padding: 0; cursor: pointer; }
+button.zoom-me { cursor: zoom-in; }
+.z-view button:hover, .z-view button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.ocean, .shop, .home, .deep { width: 100%; height: 100%; }
+.row, .bubbles { display: flex; gap: clamp(8px,2vw,20px); justify-content: center; }
+.navigation .card, .big { width: min(88vw,530px); height: min(70dvh,370px); padding: 16px; background: #0f2b42; border-radius: 14px; }
+
+/* The same part of the reef appears on the trigger and the next view. */
+.depth .ocean, .level, .peek {
+  background-image: linear-gradient(transparent 38%,#011122ed),url(../reef.webp);
+  background-size: cover, 201% 201%;
+  background-position: center, var(--crop, left top);
+}
+.reef { --crop: right top; }
+.anemone { --crop: left bottom; }
+.clownfish { --crop: right bottom; }
+.depth .ocean, .level { align-content: end; justify-content: space-between; grid-template-columns: 1fr auto; align-items: end; text-align: left; padding: clamp(14px,4vw,36px); }
+.depth .ocean { width: min(100vw, 185dvh); height: min(100dvh, 100vw); }
+.level { width: min(89vw, 110dvh, 720px); aspect-ratio: 1.5; height: auto; border-radius: 10px; }
+.depth .z-view small { display: block; font-weight: 450; font-size: 14px; margin-bottom: 6px; letter-spacing: 0; }
+.depth .peek { display: grid; align-items: end; width: min(32vw, 38dvh, 190px); aspect-ratio: 1.5; padding: 8px; border-radius: 7px; box-shadow: 0 0 0 2px #ffffffdb; font-size: clamp(14px,2vw,17px); font-weight: 550; }
+.level.clownfish { display: flex; flex-direction: column; justify-content: flex-end; align-items: start; gap: 6px; }
+.level.clownfish p { color: white; }
+
+/* Ocean zones and the shop use the same animal illustrations. */
+.peek-zone, .peek-animal, .tile { width: min(28vw, 40dvh, 190px); font-weight: 550; font-size: clamp(14px,2.3vw,17px); border-radius: 6px; }
+.peek-zone::before, .peek-animal::before, .animal::before, .tile::before, .shop-demo .card::before {
+  content: ''; display: block; width: 100%; aspect-ratio: 1; margin: 0 auto 9px;
+  border-radius: 6px; background: url(../zones.webp) var(--crop) / 301% 201%;
+}
+.sunlight, [data-to="turtle"], [data-title="Turtle"] { --crop: left top; }
+.tuna, [data-to="tuna"], [data-title="Tuna"] { --crop: center top; }
+.twilight, [data-to="lanternfish"], [data-title="Lanternfish"] { --crop: right top; }
+[data-to="squid"], [data-title="Squid"] { --crop: left bottom; }
+.midnight, [data-to="anglerfish"], [data-title="Anglerfish"] { --crop: center bottom; }
+[data-to="gulper"], [data-title="Gulper eel"] { --crop: right bottom; }
+.ocean .about { color: #9ed9ff; text-decoration: underline; text-underline-offset: 4px; }
+.peek-animal { width: min(38vw, 48dvh, 290px); }
+.animal::before, .shop-demo .card::before { margin: 0 auto; }
+.tile small { display: block; color: #a5c4dd; font-size: 12px; }
+.tile.clownfish::before, .shop-demo .card.clownfish::before { aspect-ratio: 1.5; background: url(../reef.webp) right bottom / 201% 201%; }
+.tile.tuna::before, .shop-demo .card.tuna::before { aspect-ratio: 1.5; background-size: 301% 301%; background-position: center 8%; }
+.hours::before, .shop-demo .card.hours::before {
+  aspect-ratio: 1.5; background: url(../learn/examples/clock.svg) center / contain no-repeat #174771;
+}
+.source { font: 12px 'Roboto Mono', monospace; color: #b0d5ed; order: 1; }
+.card button, .home button { background-color: #c3e8ff; color: #082039; border-radius: 6px; padding: 9px 18px; }
+.shop p { max-width: 85vw; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+
+/* Each level fills the same canvas. Keep the lower edge clear for the controls. */
+.zones .z-view, .shop-demo .z-view {
+  width: 100%; height: 100%; background: #031323; padding: 10px 10px 42px;
+}
+/* On return, swap the detail for its thumbnail once the zoom is nearly home.
+   Both transitions use the duration Zumly sets on the moving views. */
+:is(.zones, .shop-demo) .zoom-me.z-trigger-hidden { opacity: 0; }
+:is(.zones, .shop-demo) .zoom-previous-view-reverse .zoom-me {
+  transition: opacity calc(var(--zoom-duration) * .18) ease-out calc(var(--zoom-duration) * .72);
+}
+:is(.zones, .shop-demo) .zoom-current-view-reverse {
+  opacity: 0;
+  transition: opacity calc(var(--zoom-duration) * .2) ease-in calc(var(--zoom-duration) * .52);
+}
+.zones .ocean, .shop-demo .shop { padding-bottom: 10px; }
+.zones .note p { max-width: 32ch; }
+.zones .animal p { max-width: 30ch; }
+.zones .animal::before { width: min(58vw, 49dvh, 430px); }
+.shop-demo .card::before { width: min(75vw, 62dvh, 480px); }
+@media (min-aspect-ratio: 7/5) {
+  .zones .animal, .shop-demo .card {
+    grid-template-columns: auto min(40vw, 360px);
+    grid-template-rows: auto auto; justify-items: start; text-align: left;
+    column-gap: clamp(20px, 5vw, 75px);
+  }
+  .zones .animal::before, .shop-demo .card::before {
+    grid-column: 1; grid-row: 1 / -1; align-self: center;
+    width: min(41vw, 64dvh, 550px);
+  }
+  .zones .animal h2, .shop-demo .card h2 { align-self: end; }
+  .shop-demo .card { grid-template-rows: auto auto auto; }
+  .shop-demo .card .source { align-self: start; overflow-wrap: anywhere; }
+  .shop-demo .card button { margin-block: 7px; }
+}
+
+/* Programmatic navigation */
+.navigation { display: flex; flex-direction: column; height: 100dvh; }
+.navigation .stage { flex: 1; }
+.toolbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 12px 4px; }
+.toolbar button { font: 12px 'Roboto Mono', monospace; padding: 8px; background: #184772; border-radius: 5px; }
+.toolbar button:disabled { opacity: .43; cursor: default; }
+.path { margin: 0; text-align: center; color: #94dbff; font-size: 14px; }
+.navigation .card { height: min(43dvh,290px); width: min(77vw, 380px); gap: 10px; }
+.navigation .card button { min-width: 155px; }
+.navigation .card input { accent-color: #7cd5ff; }
+
+/* The meter uses the same depth as the active transition. */
+.bubbles .bubble, .big { display: grid; place-content: center; width: min(27vw, 38dvh, 175px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 20%, #3088a9, #0b4267 55%, #062340 80%, #1781b3); box-shadow: inset 0 0 0 1px #8cdfff; font-weight: 550; }
+.bubble small { font-size: 13px; color: #c5f4ff; font-weight: 400; }
+.big { width: min(83vw, 73dvh,520px); height: auto; }
+.big p { font-weight: 400; color: white; }
+.meter { position: absolute; left: 0; top: 0; height: 6px; width: 100%; transform: scaleX(0); transform-origin: left; background: #6ae7ff; z-index: 10; }

@@ -1,0 +1,21 @@
+@import url(fonts.css);
+body { margin: 0; background: #061325; color: #ecf6ff; font: 16px/1.4 Roboto, sans-serif; }
+.stage { position: relative; height: calc(100dvh - 106px); }
+.z-view { display: grid; place-content: center; justify-items: center; text-align: center; gap: 8px; }
+.choices { width: 100%; height: 100%; }
+h1, h2 { font-size: clamp(22px, 6vw, 32px); line-height: 1.2; margin: 0; }
+code, output { font: 14px 'Roboto Mono', monospace; }
+code { color: #a6c5e3; }
+.speeds { display: flex; gap: clamp(12px, 3vw, 28px); margin-top: 12px; }
+.z-view button { cursor: pointer; color: inherit; border: 0; font: inherit; font-weight: 550; border-radius: 9px; }
+.speeds button { width: min(37vw, 45dvh, 205px); aspect-ratio: 1.7; font-size: clamp(17px, 4vw, 24px); cursor: zoom-in; }
+.speeds button:hover { outline: 2px solid white; outline-offset: 3px; }
+.quick, .slow { background: linear-gradient(#0114232e,#011423aa),url(../reef.webp) 0 0 / 201% 201%; text-shadow: 0 1px 6px #000; }
+.slow { background-position: center, right top; }
+.sample { width: min(86vw, 95dvh, 700px); height: min(55dvh, 385px); border-radius: 12px; gap: 18px; }
+.sample button { color: #092234; padding: 9px 16px; background: white; }
+figure { margin: 0; box-sizing: border-box; height: 106px; padding: 12px 5%; background: #091c30; }
+figcaption { display: flex; justify-content: space-between; font-size: 14px; align-items: baseline; }
+figure svg { display: block; width: 100%; height: 52px; margin-top: 8px; }
+figure path { stroke: #365069; }
+.trace { stroke: #7de1ff; fill: none; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }

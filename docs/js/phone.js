@@ -1,5 +1,5 @@
 // The Phone showcase: an iOS-style home screen where every app opens with a zoom from its
-// icon. Like the other showcases, the demo (index.html) adds these views to its own;
+// icon. Like the other showcases, the gallery (showcases.html) adds these views to its own;
 // showcases/phone.html runs them alone, inside a phone, with SnapDOM and WebGL to pick from.
 //
 // window.ZumlyShowcases.phone = { title, tag, blurb, page, root, views, preview(), screenViews }
@@ -277,8 +277,8 @@
   }
 
   showcases.phone = {
-    title: 'Phone', tag: 'Drawing', page: 'showcases/phone.html',
-    blurb: 'An iOS-style home screen: every app opens inside the phone with a zoom from its icon. Full screen, draw it with the DOM, SnapDOM or WebGL.',
+    title: 'Phone', page: 'showcases/phone.html',
+    blurb: 'Open an app from the home screen. Try the calculator or browse Notes.',
     root: 'phone',
     views: { phone },
     screenViews,

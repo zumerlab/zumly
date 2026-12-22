@@ -26,14 +26,17 @@
 <body>
   <nav class="site-nav">
     <div class="nav-inner">
-      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="30" height="30"><span>ZUMLY</span></a>
-      <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
-      <a class="nav-link" href="../learn/#guides">Guides</a>
-      <a class="nav-link" href="../guides/playground.html">Playground</a>
-      <a class="nav-link" href="../api.html">API</a>
-      <a class="nav-link" href="../#/home/showcases">Showcases</a>
+      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
+        <a class="nav-link" href="../guides/">Guides</a>
+        <a class="nav-link" href="../guides/playground.html">Playground</a>
+        <a class="nav-link" href="../showcases.html">Examples</a>
+        <a class="nav-link" href="../api.html">API reference</a>
+      </div>
       <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
-      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">&#9829;</span><span class="nav-sponsor-text"> Sponsor</span></a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
     </div>
   </nav>
 
@@ -56,6 +59,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Guides</button>
         <div class="docs-items">
+          <a href="../guides/">All guides</a>
           <a href="../guides/playground.html">Playground</a>
           <a href="../guides/navigation.html">Navigation controls</a>
           <a href="../guides/architecture.html">Architecture</a>
@@ -75,6 +79,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Drivers</button>
         <div class="docs-items">
+          <a href="../drivers/fly.html">Fly</a>
           <a href="../drivers/gsap.html">GSAP</a>
           <a href="../drivers/anime.html">Anime.js</a>
           <a href="../drivers/motion.html">Motion</a>
@@ -98,11 +103,11 @@
       <p class="hero-sub">Tune how a zoom feels, and let a gesture drive the zoom-out as it moves.</p>
     </header>
 
+    <p class="demo-hint">Try Quick and Slow. The blue line shows zoom depth. Swipe left or scroll down slowly to move it back.</p>
     <div class="demo">
-      <div class="demo-bar"><span>Live example</span><button type="button" data-reload="demo">Restart</button><a href="examples/motion.html" target="_blank" rel="noopener">Open &#8599;</a></div>
+      <div class="demo-bar"><span>Live example</span><button type="button" data-reload="demo">Restart</button><a href="examples/motion.html" target="_blank" rel="noopener">Open in new tab</a></div>
       <iframe id="demo" src="examples/motion.html" title="Motion and gestures: live example" loading="lazy"></iframe>
     </div>
-    <p class="demo-hint">Bubble 2 has its own duration. To go back slowly: on a phone, swipe left or pinch; on a laptop, scroll with two fingers. The line at the bottom shows the gesture’s progress.</p>
 
     <section>
       <h2>The code</h2>
@@ -113,16 +118,16 @@ const app = new Zumly({
   initialView: 'deep',
   views: {
     deep: `&lt;div class="z-view deep" data-title="The deep"&gt;
-             &lt;p&gt;Pick a bubble&lt;/p&gt;
+             &lt;p&gt;Compare zoom durations&lt;/p&gt;
              &lt;div class="bubbles"&gt;
-               &lt;div class="zoom-me bubble" data-to="one"&gt;1&lt;/div&gt;
-               &lt;div class="zoom-me bubble" data-to="two" data-with-duration="1.6s"&gt;2&lt;/div&gt;
-               &lt;div class="zoom-me bubble" data-to="three"&gt;3&lt;/div&gt;
+               &lt;button class="zoom-me bubble" data-to="one" data-with-duration="350ms"&gt;Quick&lt;small&gt;350 ms&lt;/small&gt;&lt;/button&gt;
+               &lt;button class="zoom-me bubble" data-to="two"&gt;Default&lt;small&gt;900 ms&lt;/small&gt;&lt;/button&gt;
+               &lt;button class="zoom-me bubble" data-to="three" data-with-duration="1.6s"&gt;Slow&lt;small&gt;1.6 s&lt;/small&gt;&lt;/button&gt;
              &lt;/div&gt;
            &lt;/div&gt;`,
-    one: bubble('One'),
-    two: bubble('Two, slowly'),
-    three: bubble('Three')
+    one: bubble('350 ms'),
+    two: bubble('900 ms'),
+    three: bubble('1.6 s')
   },
   transitions: {
     duration: '900ms',
@@ -136,10 +141,10 @@ const app = new Zumly({
   lateralNav: false
 })
 
-// The gesture's progress, from 0 to 1
+// Depth moves from 0 to 1 on entry and back to 0 on return.
 const meter = document.querySelector('.meter')
-app.on('zoomOutProgress', ({ phase, progress }) =&gt; {
-  meter.style.width = phase === 'end' ? '0' : progress * 100 + '%'
+app.on('transitionProgress', ({ depth }) =&gt; {
+  meter.style.transform = `scaleX(${depth})`
 })
 app.init()</code></pre>
     </section>
@@ -156,24 +161,25 @@ app.init()</code></pre>
       <ul>
         <li><code>gestures: { follow: true }</code> makes the trackpad, a swipe and a pinch move the views as they go. Releasing past <code>threshold</code> finishes the zoom-out; otherwise everything returns.</li>
         <li><code>inputs: { pinch: true }</code> adds closing two fingers. It is off by default because it competes with page zoom.</li>
-        <li><code>zoomOutProgress</code> reports the progress from 0 to 1, so your own controls can follow along.</li>
+        <li><code>transitionProgress</code> follows every driver and gesture. The <a href="../api.html#transition-progress">event fields</a> include depth and the names of both views.</li>
+        <li><code>zoomOutProgress</code> also tells you when a gesture commits and how long the release will take.</li>
       </ul>
     </section>
 
     <section>
       <h2>Drivers</h2>
-      <p>The driver is the engine that animates the transforms. The default is CSS. <code>'waapi'</code> uses Web Animations; <code>'gsap'</code>, <code>'anime'</code> and <code>'motion'</code> use those libraries; and a function is your own. They all follow the same curve, so you can switch without retuning.</p>
+      <p>CSS is the default. Choose <code>'waapi'</code> for Web Animations or <a href="../drivers/fly.html">Fly</a> for full panels. To use a library, pass its driver and choose an easing it supports.</p>
       <pre><code>transitions: { driver: 'gsap', ease: 'power3.inOut' }</code></pre>
       <p><a href="../drivers/gsap.html">GSAP</a> · <a href="../drivers/anime.html">Anime.js</a> · <a href="../drivers/motion.html">Motion</a> · <a href="../drivers/custom.html">Write your own</a></p>
     </section>
 
     <div class="final-cta">
       <h3>That's the whole tour</h3>
-      <p>Every option, method and event is in the API reference. The showcases show Zumly in bigger interfaces.</p>
-      <div class="cta-row"><a class="cta-primary" href="../api.html">API reference</a><a class="cta-secondary" href="../#/home/showcases">See the showcases</a></div>
+      <p>Every option, method and event is in the API reference. Explore four working apps in Examples.</p>
+      <div class="cta-row"><a class="cta-primary" href="../api.html">API reference</a><a class="cta-secondary" href="../showcases.html">See examples</a></div>
     </div>
 
-    <nav class="pager" aria-label="Steps"><a class="prev" href="navigate.html"><small>&larr; Step 5</small>Navigating from code</a><a class="next" href="../api.html"><small>Next &rarr;</small>API reference</a></nav>
+    <nav class="pager" aria-label="Steps"><a class="prev" href="navigate.html"><small>Step 5</small>Navigating from code</a><a class="next" href="../api.html"><small>Next</small>API reference</a></nav>
   </main>
   </div>
 
@@ -189,6 +195,7 @@ app.init()</code></pre>
             <li><a href="../learn/views.html">Where views come from</a></li>
             <li><a href="../learn/navigate.html">Navigating from code</a></li>
             <li><a href="../learn/motion.html">Motion and gestures</a></li>
+            <li><a href="../guides/">Guides</a></li>
             <li><a href="../guides/playground.html">Playground</a></li>
             <li><a href="../guides/navigation.html">Navigation controls</a></li>
             <li><a href="../guides/architecture.html">Architecture</a></li>
@@ -207,6 +214,7 @@ app.init()</code></pre>
         <div>
           <h2>Drivers</h2>
           <ul>
+            <li><a href="../drivers/fly.html">Fly</a></li>
             <li><a href="../drivers/gsap.html">GSAP</a></li>
             <li><a href="../drivers/anime.html">Anime.js</a></li>
             <li><a href="../drivers/motion.html">Motion</a></li>
@@ -216,7 +224,7 @@ app.init()</code></pre>
         <div>
           <h2>Zumly</h2>
           <ul>
-            <li><a href="../#/home/showcases">Showcases</a></li>
+            <li><a href="../showcases.html">Examples</a></li>
             <li><a href="../api.html">API reference</a></li>
             <li><a href="../agents.html">AI agents</a></li>
             <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>

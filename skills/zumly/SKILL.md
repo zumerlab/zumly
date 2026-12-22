@@ -1,13 +1,13 @@
 ---
 name: zumly
-description: Build and debug zoom navigation between views with Zumly 1.3. Use for a drill-down from a card or Orbit satellite, sibling navigation, restoring focus, browser Back, nested canvases, gestures or custom transition drivers. Recognize zumly-canvas, z-view, zoom-me, data-to, zoomIn, zoomOut, zoomTo and goTo.
+description: Build and debug zoom navigation between views with Zumly 1.4. Use for a drill-down from a card or Orbit satellite, sibling navigation, restoring focus, browser Back, nested canvases, gestures or custom transition drivers. Recognize zumly-canvas, z-view, zoom-me, data-to, zoomIn, zoomOut, zoomTo and goTo.
 ---
 
 # Zumly
 
-Zumly 1.3 (npm `zumly`, MIT) moves between named HTML **views**. A **trigger** names the next view in its markup. The new view grows out of that trigger, leaving the parent behind it. Zooming out reverses the trip. Views whose triggers share a parent are siblings and slide sideways.
+Zumly 1.4 (npm `zumly`, MIT) moves between named HTML **views**. A **trigger** names the next view in its markup. The new view grows out of that trigger, leaving the parent behind it. Zooming out reverses the trip. Views whose triggers share a parent are siblings and slide sideways.
 
-Check the installed version before editing an existing app. The examples target 1.3.0. Older 0.9.x examples use a different API. Recent packages include a skill in `node_modules/zumly/skills/zumly/`.
+Check the installed version before editing an existing app. The examples target 1.4.0. Older 0.9.x examples use a different API. Recent packages include a skill in `node_modules/zumly/skills/zumly/`.
 
 ## Choose the right tool
 
@@ -18,7 +18,7 @@ Check the installed version before editing an existing app. The examples target 
 ## Install
 
 ```sh
-npm install zumly@1.3.0
+npm install zumly@1.4.0
 ```
 
 ```js
@@ -38,7 +38,7 @@ Save this as `index.html`. The classic script exposes `window.Zumly` and `Zumly.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Station overview</title>
-<link rel="stylesheet" href="https://unpkg.com/zumly@1.3.0/dist/zumly.css">
+<link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css">
 <style>
   body { margin: 0; background: #0f172a; font: 1rem system-ui; }
   main { position: relative; height: 100vh; height: 100dvh; }
@@ -57,7 +57,7 @@ Save this as `index.html`. The classic script exposes `window.Zumly` and `Zumly.
 <template id="coast">
   <section class="z-view detail" data-title="Coast"><h1>Coast · 18 °C</h1></section>
 </template>
-<script src="https://unpkg.com/zumly@1.3.0/dist/zumly.js"></script>
+<script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"></script>
 <script type="module">
   const app = new Zumly({
     mount: '#app',

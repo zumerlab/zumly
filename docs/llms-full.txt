@@ -2,11 +2,11 @@
 
 > JavaScript library for hierarchical zoom navigation (ZUI). Navigate in Z (depth) through discrete views in the XY plane with spatial transitions.
 
-Version: 1.3.0
+Version: 1.4.0
 License: MIT
 Author: Juan Martin Muda — Zumerlab
 Repository: https://github.com/zumerlab/zumly
-Site: https://zumerlab.com/zumly/ · Showcases: https://zumerlab.com/zumly/#/home/showcases · Learn in six steps: https://zumerlab.com/zumly/learn/ · API reference: https://zumerlab.com/zumly/api.html
+Site: https://zumerlab.com/zumly/ · Showcases: https://zumerlab.com/zumly/showcases.html · [Fly and transition progress](https://zumerlab.com/zumly/drivers/fly.html) · Learn in six steps: https://zumerlab.com/zumly/learn/ · API reference: https://zumerlab.com/zumly/api.html
 npm: https://www.npmjs.com/package/zumly
 Chat attachment: https://zumerlab.com/zumly/zumly-skill.txt
 Agent skill: https://raw.githubusercontent.com/zumerlab/zumly/main/skills/zumly/SKILL.md (in the npm package at `node_modules/zumly/skills/zumly/`) · AI agents page: https://zumerlab.com/zumly/agents.html
@@ -69,7 +69,7 @@ It IS:
 ### npm / yarn / pnpm
 
 ```bash
-npm install zumly@1.3.0
+npm install zumly@1.4.0
 ```
 
 ### ESM import
@@ -82,8 +82,8 @@ import 'zumly/style.css'
 ### CDN (unpkg)
 
 ```html
-<link rel="stylesheet" href="https://unpkg.com/zumly@1.3.0/dist/zumly.css">
-<script src="https://unpkg.com/zumly@1.3.0/dist/zumly.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css">
+<script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"></script>
 ```
 
 When using the CDN, `Zumly` is available as a global (`window.Zumly`).
@@ -105,14 +105,14 @@ When using the CDN, `Zumly` is available as a global (`window.Zumly`).
 ```html
 <!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://unpkg.com/zumly@1.3.0/dist/zumly.css">
+<link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css">
 <style>
   body { margin: 0 }
   main { position: relative; height: 100dvh }
   .z-view { display: grid; place-items: center; width: 100%; height: 100%; background: white }
 </style>
 <main><div class="zumly-canvas" id="app"></div></main>
-<script src="https://unpkg.com/zumly@1.3.0/dist/zumly.js"></script>
+<script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"></script>
 <script>
   const app = new Zumly({
     mount: '#app',
@@ -953,7 +953,7 @@ app.init()
 Or with script tag:
 
 ```html
-<script src="https://unpkg.com/zumly@1.3.0/dist/zumly.js"></script>
+<script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"></script>
 <script>
   const app = new Zumly({ ... })
   app.use(Zumly.Router)

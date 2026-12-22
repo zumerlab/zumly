@@ -6,11 +6,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Zumly for AI agents</title>
-  <meta name="description" content="Use Zumly 1.3 with Claude Code, ChatGPT, Codex, Cursor, Gemini CLI and GitHub Copilot. Download the skill and custom driver reference in one file." />
+  <meta name="description" content="Use Zumly 1.4 with Claude Code, ChatGPT, Codex, Cursor, Gemini CLI and GitHub Copilot. Download the skill and custom driver reference in one file." />
   <link rel="canonical" href="https://zumerlab.com/zumly/agents.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Zumly for AI agents" />
-  <meta property="og:description" content="Use Zumly 1.3 with Claude Code, ChatGPT, Codex, Cursor, Gemini CLI and GitHub Copilot. Download the skill and custom driver reference in one file." />
+  <meta property="og:description" content="Use Zumly 1.4 with Claude Code, ChatGPT, Codex, Cursor, Gemini CLI and GitHub Copilot. Download the skill and custom driver reference in one file." />
   <meta property="og:url" content="https://zumerlab.com/zumly/agents.html" />
   <meta property="og:image" content="https://zumerlab.com/zumly/zumly-logo.png" />
   <meta name="twitter:card" content="summary" />
@@ -26,14 +26,17 @@
 <body>
   <nav class="site-nav">
     <div class="nav-inner">
-      <a href="./" class="nav-brand" aria-label="Zumly home"><img src="fish-160.png" alt="" width="30" height="30"><span>ZUMLY</span></a>
-      <a class="nav-link" href="learn/">Learn</a>
-      <a class="nav-link" href="learn/#guides">Guides</a>
-      <a class="nav-link" href="guides/playground.html">Playground</a>
-      <a class="nav-link" href="api.html">API</a>
-      <a class="nav-link" href="./#/home/showcases">Showcases</a>
+      <a href="./" class="nav-brand" aria-label="Zumly home"><img src="fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="learn/">Learn</a>
+        <a class="nav-link" href="guides/">Guides</a>
+        <a class="nav-link" href="guides/playground.html">Playground</a>
+        <a class="nav-link" href="showcases.html">Examples</a>
+        <a class="nav-link" href="api.html">API reference</a>
+      </div>
       <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
-      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">&#9829;</span><span class="nav-sponsor-text"> Sponsor</span></a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
     </div>
   </nav>
 
@@ -56,6 +59,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Guides</button>
         <div class="docs-items">
+          <a href="guides/">All guides</a>
           <a href="guides/playground.html">Playground</a>
           <a href="guides/navigation.html">Navigation controls</a>
           <a href="guides/architecture.html">Architecture</a>
@@ -75,6 +79,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Drivers</button>
         <div class="docs-items">
+          <a href="drivers/fly.html">Fly</a>
           <a href="drivers/gsap.html">GSAP</a>
           <a href="drivers/anime.html">Anime.js</a>
           <a href="drivers/motion.html">Motion</a>
@@ -95,7 +100,7 @@
     <header class="hero">
       <span class="hero-eyebrow">Reference</span>
       <h1 class="hero-title">AI agents</h1>
-      <p class="hero-sub">Build a zoomable hierarchy from native buttons and named views. The Zumly 1.3 skill includes a working overview and detail page with keyboard navigation.</p>
+      <p class="hero-sub">Build a zoomable hierarchy from native buttons and named views. The Zumly 1.4 skill includes a working overview and detail page with keyboard navigation.</p>
     </header>
 
     <section>
@@ -103,7 +108,7 @@
       <p><a href="zumly-skill.txt" download>Download Zumly skill (.txt)</a></p>
       <p>Attach the file to a chat or add it to a project’s files. It includes the skill and the custom driver reference. You can use it without repository access.</p>
       <p>Try this prompt with the file attached.</p>
-      <blockquote><p>Use the attached Zumly 1.3 guide. Build an overview with two stations and a detail view. Use native triggers, preserve keyboard focus on Back and respect reduced motion.</p></blockquote>
+      <blockquote><p>Use the attached Zumly 1.4 guide. Build an overview with two stations and a detail view. Use native triggers, preserve keyboard focus on Back and respect reduced motion.</p></blockquote>
       <p>If your workspace supports uploading a skill ZIP, keep <code>zumly/SKILL.md</code> and its companion files together. From the root of a Zumly checkout, package the committed skill with Git.</p>
       <pre data-plain>git archive --format=zip --output=zumly.zip HEAD:skills zumly</pre>
     </section>
@@ -175,6 +180,7 @@
             <li><a href="learn/views.html">Where views come from</a></li>
             <li><a href="learn/navigate.html">Navigating from code</a></li>
             <li><a href="learn/motion.html">Motion and gestures</a></li>
+            <li><a href="guides/">Guides</a></li>
             <li><a href="guides/playground.html">Playground</a></li>
             <li><a href="guides/navigation.html">Navigation controls</a></li>
             <li><a href="guides/architecture.html">Architecture</a></li>
@@ -193,6 +199,7 @@
         <div>
           <h2>Drivers</h2>
           <ul>
+            <li><a href="drivers/fly.html">Fly</a></li>
             <li><a href="drivers/gsap.html">GSAP</a></li>
             <li><a href="drivers/anime.html">Anime.js</a></li>
             <li><a href="drivers/motion.html">Motion</a></li>
@@ -202,7 +209,7 @@
         <div>
           <h2>Zumly</h2>
           <ul>
-            <li><a href="./#/home/showcases">Showcases</a></li>
+            <li><a href="showcases.html">Examples</a></li>
             <li><a href="api.html">API reference</a></li>
             <li><a href="agents.html">AI agents</a></li>
             <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>

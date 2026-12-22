@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Analytics, cookie consent and events for zumerlab.com -->
+  <script async src="/zumerlab.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fly driver and transition progress · Zumly</title>
+  <meta name="description" content="Zoom between full panels with the built-in Fly driver. Use transitionProgress to synchronize a depth indicator with any Zumly driver." />
+  <link rel="canonical" href="https://zumerlab.com/zumly/drivers/fly.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Fly driver and transition progress · Zumly" />
+  <meta property="og:description" content="Zoom between full panels with the built-in Fly driver. Use transitionProgress to synchronize a depth indicator with any Zumly driver." />
+  <meta property="og:url" content="https://zumerlab.com/zumly/drivers/fly.html" />
+  <meta property="og:image" content="https://zumerlab.com/zumly/zumly-logo.png" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/png" href="../favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
+  <link rel="help" type="text/plain" href="../llms.txt" title="LLM-friendly summary" />
+  <link rel="preload" href="../fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../css/fonts.css" />
+  <link rel="stylesheet" href="../css/site.css" />
+  <script src="../js/site.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="../learn/">Learn</a>
+        <a class="nav-link" href="../guides/" aria-current="page">Guides</a>
+        <a class="nav-link" href="../guides/playground.html">Playground</a>
+        <a class="nav-link" href="../showcases.html">Examples</a>
+        <a class="nav-link" href="../api.html">API reference</a>
+      </div>
+      <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
+    </div>
+  </nav>
+  <div class="docs">
+    <aside class="docs-side">
+    <button type="button" class="docs-side-toggle" aria-expanded="false">Contents</button>
+    <nav class="docs-nav" aria-label="Docs">
+      <div class="docs-group">
+        <button type="button" class="docs-head" aria-expanded="false">Learn</button>
+        <div class="docs-items">
+          <a href="../learn/">Overview</a>
+          <a href="../learn/first-app.html">Your first app</a>
+          <a href="../learn/depth.html">Going deeper</a>
+          <a href="../learn/siblings.html">Siblings</a>
+          <a href="../learn/views.html">Where views come from</a>
+          <a href="../learn/navigate.html">Navigating from code</a>
+          <a href="../learn/motion.html">Motion and gestures</a>
+        </div>
+      </div>
+      <div class="docs-group">
+        <button type="button" class="docs-head" aria-expanded="false">Guides</button>
+        <div class="docs-items">
+          <a href="../guides/">All guides</a>
+          <a href="../guides/playground.html">Playground</a>
+          <a href="../guides/navigation.html">Navigation controls</a>
+          <a href="../guides/architecture.html">Architecture</a>
+          <a href="../guides/heavy-views.html">Heavy views</a>
+        </div>
+      </div>
+      <div class="docs-group">
+        <button type="button" class="docs-head" aria-expanded="false">Frameworks</button>
+        <div class="docs-items">
+          <a href="../integrations/react.html">React</a>
+          <a href="../integrations/vue.html">Vue</a>
+          <a href="../integrations/svelte.html">Svelte</a>
+          <a href="../integrations/angular.html">Angular</a>
+          <a href="../integrations/orbit-css.html">Orbit CSS</a>
+        </div>
+      </div>
+      <div class="docs-group">
+        <button type="button" class="docs-head" aria-expanded="true">Drivers</button>
+        <div class="docs-items">
+          <a href="../drivers/fly.html" aria-current="page">Fly</a>
+          <a href="../drivers/gsap.html">GSAP</a>
+          <a href="../drivers/anime.html">Anime.js</a>
+          <a href="../drivers/motion.html">Motion</a>
+          <a href="../drivers/custom.html">Write your own</a>
+        </div>
+      </div>
+      <div class="docs-group">
+        <button type="button" class="docs-head" aria-expanded="false">Reference</button>
+        <div class="docs-items">
+          <a href="../api.html">API reference</a>
+          <a href="../agents.html">AI agents</a>
+        </div>
+      </div>
+    </nav>
+  </aside>
+    <main>
+      <header class="hero">
+        <span class="hero-eyebrow">Drivers · New in 1.4</span>
+        <h1 class="hero-title">Fly</h1>
+        <p class="hero-sub">Zoom through a button into a full panel. Move sideways to bank between related views. Fly uses the browser’s Web Animations API.</p>
+        <div class="cta-row"><a class="cta-primary" href="../guides/playground.html?driver=fly">Try Fly in the playground</a></div>
+      </header>
+      <section>
+        <h2>Choose Fly</h2>
+        <p>Use the standard Zumly stylesheet. The canvas needs a positioned parent with a height. Fly makes each panel fill the canvas and hides the previous panels at rest.</p>
+        <pre><code>import Zumly from 'zumly'
+import 'zumly/style.css'
+
+const app = new Zumly({
+  mount: '#app',
+  initialView: 'home',
+  views: {
+    home: `&lt;div class="z-view"&gt;
+      &lt;button class="zoom-me" data-to="dive"&gt;Dive&lt;/button&gt;
+    &lt;/div&gt;`,
+    dive: '&lt;div class="z-view"&gt;One level deeper&lt;/div&gt;'
+  },
+  transitions: { driver: 'fly', duration: '750ms' }
+})
+
+await app.init()</code></pre>
+        <p>Use <code>gestures: { follow: true }</code> to retrace the flight with a swipe. Zumly respects reduced motion automatically.</p>
+      </section>
+      <section id="options">
+        <h2>Tune the flight</h2>
+        <p>For more control, pass <code>flyDriver()</code> as the driver. These are the defaults.</p>
+        <pre><code>import { flyDriver } from 'zumly'
+
+const transitions = {
+  driver: flyDriver({
+    grow: 2.6,        // Scale of the departing panel
+    seed: 0.38,       // Starting scale of the new panel
+    roll: 3,          // Sideways tilt in degrees
+    perspective: 1200, // Perspective in pixels
+    blur: 0           // Blur radius in pixels
+  })
+}</code></pre>
+        <p>The zoom starts at the center of the trigger. Set <code>origin: { x: 0.5, y: 0.5 }</code> inside <code>flyDriver()</code> to center every flight on the canvas. Both coordinates range from 0 to 1.</p>
+        <p>Keep blur at zero for large screens. Fly animates two panels and skips background filters, stagger, rasterization and WebGL. Use CSS or WAAPI when you want the previous view to remain visible behind a smaller view.</p>
+      </section>
+      <section id="progress">
+        <h2>Follow any transition</h2>
+        <p>The core emits <code>transitionProgress</code> for every driver. Subscribe before navigation. This example uses a progress element with <code>max="1"</code> to follow a two-level journey.</p>
+        <pre><code>const meter = document.querySelector('progress')
+app.on('transitionProgress', ({ depth }) =&gt; {
+  meter.value = depth
+})</code></pre>
+        <p><code>depth</code> starts at zero. A move between siblings keeps that value fixed, so use <code>progress</code> to follow the movement from 0 to 1. A cancelled gesture returns to 0. Instant transitions emit only the start and end events.</p>
+        <p><a href="../api.html#transition-progress">Event fields</a> · <a href="../learn/motion.html">Motion and gestures</a> · <a href="custom.html">Custom drivers</a></p>
+      </section>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <h2>Learn</h2>
+          <ul>
+            <li><a href="../learn/first-app.html">Your first app</a></li>
+            <li><a href="../learn/depth.html">Going deeper</a></li>
+            <li><a href="../learn/siblings.html">Siblings</a></li>
+            <li><a href="../learn/views.html">Where views come from</a></li>
+            <li><a href="../learn/navigate.html">Navigating from code</a></li>
+            <li><a href="../learn/motion.html">Motion and gestures</a></li>
+            <li><a href="../guides/">Guides</a></li>
+            <li><a href="../guides/playground.html">Playground</a></li>
+            <li><a href="../guides/navigation.html">Navigation controls</a></li>
+            <li><a href="../guides/architecture.html">Architecture</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Frameworks</h2>
+          <ul>
+            <li><a href="../integrations/react.html">React</a></li>
+            <li><a href="../integrations/vue.html">Vue</a></li>
+            <li><a href="../integrations/svelte.html">Svelte</a></li>
+            <li><a href="../integrations/angular.html">Angular</a></li>
+            <li><a href="../integrations/orbit-css.html">Orbit CSS</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Drivers</h2>
+          <ul>
+            <li><a href="../drivers/fly.html">Fly</a></li>
+            <li><a href="../drivers/gsap.html">GSAP</a></li>
+            <li><a href="../drivers/anime.html">Anime.js</a></li>
+            <li><a href="../drivers/motion.html">Motion</a></li>
+            <li><a href="../drivers/custom.html">Write your own</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Zumly</h2>
+          <ul>
+            <li><a href="../showcases.html">Examples</a></li>
+            <li><a href="../api.html">API reference</a></li>
+            <li><a href="../agents.html">AI agents</a></li>
+            <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>
+            <li><a href="https://www.npmjs.com/package/zumly">npm</a></li>
+            <li><a href="../llms.txt">llms.txt</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <img src="../fish-160.png" alt="" width="26" height="26">
+        <span><strong>Zumly</strong> by <a href="https://zumerlab.com">Zumerlab</a> · MIT License · <a href="/privacy.html">Privacy</a><span data-cookie-settings hidden> · <a href="#">Cookies</a></span></span>
+        <a class="footer-sponsor" href="https://github.com/sponsors/tinchox5">&#9829; Sponsor Zumly</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

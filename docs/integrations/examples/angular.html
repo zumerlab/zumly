@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zumly · Angular</title>
-  <link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css">
+  <link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css">
   <link rel="stylesheet" href="../../css/example.css">
-  <script src="https://unpkg.com/zumly/dist/zumly.js"></script>
+  <script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"></script>
 </head>
 <body>
   <div class="stage">
@@ -44,16 +44,16 @@
     const ListComponent = Component({
       selector: 'app-list',
       template: `
-        <h1>Planets</h1>
+        <h1>Observation log</h1>
         <div class="row">
           @for (p of planets; track p.id) {
             <div class="zoom-me planet {{ p.id }}" [attr.data-to]="p.id">{{ p.name }}</div>
           }
         </div>
-        <button (click)="likes.set(likes() + 1)">♥ {{ likes() }}</button>
-        <p class="hint">Like a few times, open a planet and come back: the list stays mounted, so Angular keeps the count.</p>
+        <button (click)="count.set(count() + 1)">Log observation · {{ count() }}</button>
+        <p class="hint">Log an observation, open a planet and come back. The counter keeps its value.</p>
         <span class="tag">rendered by Angular {{ version }}</span>`
-    })(class { planets = planets; likes = signal(0); version = VERSION.full })
+    })(class { planets = planets; count = signal(0); version = VERSION.full })
 
     const PlanetComponent = Component({
       selector: 'app-planet',

@@ -11,7 +11,7 @@
 <p align="center"><strong>Focus-driven navigation. Zoom into what matters.</strong></p>
 
 <p align="center">
-  <a href="https://zumerlab.com/zumly/#/home/showcases"><strong>Showcases</strong></a> ·
+  <a href="https://zumerlab.com/zumly/showcases.html"><strong>Showcases</strong></a> ·
   <a href="https://zumerlab.com/zumly/learn/"><strong>Learn in six steps</strong></a> ·
   <a href="https://www.npmjs.com/package/zumly"><img src="https://img.shields.io/npm/v/zumly.svg" alt="npm version" align="center"></a>
 </p>
@@ -444,7 +444,7 @@ The satellites become siblings, so the sibling bar moves around the ring. The [O
 
 ## AI agents
 
-The [Zumly 1.3 skill](skills/zumly/SKILL.md) and its [custom driver reference](skills/zumly/references/custom-driver.md) include runnable examples. For ChatGPT or Claude chat, [download the combined text](https://zumerlab.com/zumly/zumly-skill.txt) and attach it to a chat or project.
+The [Zumly 1.4 skill](skills/zumly/SKILL.md) and its [custom driver reference](skills/zumly/references/custom-driver.md) include runnable examples. For ChatGPT or Claude chat, [download the combined text](https://zumerlab.com/zumly/zumly-skill.txt) and attach it to a chat or project.
 
 For Codex, Cursor, Gemini CLI or GitHub Copilot, choose your agent in the skills CLI.
 

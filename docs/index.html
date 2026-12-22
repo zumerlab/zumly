@@ -22,147 +22,144 @@
   <link rel="manifest" href="site.webmanifest" />
   <link rel="help" type="text/plain" href="llms.txt" title="LLM-friendly summary" />
   <link rel="help" type="text/plain" href="llms-full.txt" title="LLM-friendly full reference" />
-  <!-- The home view's fish is the largest thing on screen: fetch it before the view arrives. -->
-  <link rel="preload" as="image" href="fish-480.png" fetchpriority="high" />
   <link rel="preload" href="fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/fonts.css" />
-  <link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css" />
+  <link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css" />
   <link rel="stylesheet" href="css/site.css" />
-  <link rel="stylesheet" href="css/spa.css" />
-  <link rel="stylesheet" href="css/showcases.css" />
-  <link rel="stylesheet" href="css/phone.css" />
+  <script defer src="js/site.js"></script>
+  <script defer src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"></script>
+  <link rel="preload" as="image" href="angler.webp" fetchpriority="high" />
+  <link rel="stylesheet" href="css/home.css" />
+  <script defer src="js/home.js"></script>
 </head>
-
-<body>
-  <div class="zumly-canvas" id="app"></div>
-  <noscript>
-    <main>
-      <h1>Zumly</h1>
-      <p>Zumly is a JavaScript library for zoom navigation: click an element and the next view grows out of it. This site needs JavaScript.</p>
-      <p><a href="learn/">Learn Zumly in six steps</a> · <a href="api.html">API reference</a> · <a href="https://github.com/zumerlab/zumly">GitHub</a></p>
-    </main>
-  </noscript>
-
-  <script src="https://unpkg.com/zumly/dist/zumly.js"></script>
-  <script src="js/site.js"></script>
-  <script src="js/showcases.js"></script>
-  <script src="js/phone.js"></script>
-  <script>
-  ;(function () {
-    'use strict'
-    var Z = window.Zumly
-    if (!Z) { console.error('Zumly not loaded'); return }
-
-    // Every view lives in its own file; this page only wires them together.
-    var views = {
-      home: 'views/home.html',
-      why: 'views/why.html',
-      learn: 'views/learn.html',
-      // Each card is a thumbnail of the showcase's first view, so the zoom into it is seamless
-      showcases: function () {
-        var cards = ['assembly', 'house', 'mission', 'phone'].map(function (name) {
-          var sc = window.ZumlyShowcases[name]
-          return '<div class="sc-card">' +
-            '<div class="sc-preview zoom-me" data-to="' + sc.root + '" aria-label="Open ' + sc.title + '"><div class="sc-mini">' + sc.preview() + '</div></div>' +
-            '<div class="sc-label"><span class="sc-tag">' + sc.tag + '</span><h4>' + sc.title + '</h4><p>' + sc.blurb + '</p>' +
-            '<a href="' + sc.page + '" target="_blank" rel="noopener">Open full screen &#8599;</a></div></div>'
-        }).join('')
-        return '<div class="z-view v v-section" data-title="Showcases"><div class="v-inner">' +
-          '<h2 class="v-title">Showcases</h2><p class="v-sub">Small apps built with Zumly. Zoom into a card: the app grows out of its own thumbnail.</p>' +
-          '<div class="sc-grid">' + cards + '</div></div></div>'
-      },
-      // The API reference is a standalone page (api.html); the demo shows its sidebar and <main>
-      api: {
-        title: 'API',
-        render: function () {
-          return fetch('api.html').then(function (r) { return r.text() }).then(function (html) {
-            var docs = new DOMParser().parseFromString(html, 'text/html').querySelector('.docs')
-            return '<div class="z-view v v-doc"><div class="docs">' + docs.innerHTML + '</div></div>'
-          })
-        },
-        mounted: function (node) {
-          window.enhanceCode(node)
-          window.enhanceSidebar(node, node)
-          // In-page links scroll the view: the hash belongs to the router
-          node.addEventListener('click', function (e) {
-            var a = e.target.closest('a[href^="#"]')
-            if (!a) return
-            e.preventDefault()
-            var target = node.querySelector(a.getAttribute('href'))
-            if (target) target.scrollIntoView({ behavior: 'smooth' })
-          })
-        }
-      }
-    }
-
-    views.showcases.title = 'Showcases'   // names the sibling dot before the view is shown
-    ;['assembly', 'house', 'mission', 'phone'].forEach(function (name) { Object.assign(views, window.ZumlyShowcases[name].views) })
-
-    var app = new Z({
-      mount: '#app',
-      initialView: 'home',
-      views: views,
-      preload: ['learn'],
-      transitions: {
-        duration: '800ms',
-        ease: 'cubic-bezier(.4,0,.2,1)',
-        // Dim the views behind, without blur: blurring large moving layers drops frames
-        effects: ['brightness(0.5) saturate(0.8)', 'brightness(0.3) saturate(0.6)']
-      },
-      depthNav: { style: 'title' },
-      lateralNav: { position: 'top-center', swipe: true, siblings: { home: ['why', 'learn', 'showcases', 'api'] } },
-      gestures: { follow: true },
-      // Sections scroll, so the wheel scrolls them instead of zooming out
-      inputs: { wheel: false }
-    })
-
-    // A link to a section of the home (#/home/showcases, from the docs) zooms into its card once
-    // the home is up. The router does not open deep links, and it rewrites the hash as it starts.
-    var startAt = location.hash.replace(/^#\/?/, '').split('/')
-    startAt = startAt[0] === 'home' && /^[\w-]+$/.test(startAt[1] || '') ? startAt[1] : null
-
-    app.use(Z.Router)
-    // Every view a visitor zooms or slides to, for the site analytics (/zumerlab.js)
-    app.on('viewChanged', function (e) { if (window.zumerlab && e.type !== 'init') window.zumerlab.track('zoom_view', { view: e.viewName, nav: e.type }) })
-
-    // Copy buttons in fetched views
-    app.canvas.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-copy]')
-      if (!b) return
-      navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () {
-        b.textContent = 'Copied'
-        setTimeout(function () { b.textContent = 'Copy' }, 1400)
-      })
-    })
-
-    // The version badge on the home view: the one on npm, which is what this site loads.
-    var npmVersion = fetch('https://unpkg.com/zumly/package.json')
-      .then(function (r) { return r.json() })
-      .then(function (pkg) { return pkg.version })
-      .catch(function () { return null })
-    function showVersion () {
-      npmVersion.then(function (version) {
-        var el = app.canvas.querySelector('.home-version')
-        if (el && version) el.textContent = 'v' + version
-      })
-    }
-    app.on('viewMounted', function (e) { if (e.viewName === 'home') showVersion() })
-
-    app.init().then(function () {
-      showVersion()
-      var card = startAt && app.canvas.querySelector('.zt[data-to="' + startAt + '"]')
-      if (card) app.zoomIn(card)
-      // GitHub stars (shields.io JSON avoids GitHub API rate limits)
-      fetch('https://img.shields.io/github/stars/zumerlab/zumly.json')
-        .then(function (r) { return r.json() })
-        .then(function (d) {
-          var el = document.getElementById('gh-star-count')
-          if (el && d.value) el.textContent = '\u2605 ' + d.value
-        })
-        .catch(function () {})
-    })
-  })()
-  </script>
+<body class="landing">
+  <nav class="site-nav">
+    <div class="nav-inner">
+      <a href="./" class="nav-brand" aria-label="Zumly home"><img src="fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="learn/">Learn</a>
+        <a class="nav-link" href="guides/">Guides</a>
+        <a class="nav-link" href="guides/playground.html">Playground</a>
+        <a class="nav-link" href="showcases.html">Examples</a>
+        <a class="nav-link" href="api.html">API reference</a>
+      </div>
+      <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
+    </div>
+  </nav>
+  <main>
+    <div class="intro">
+      <div class="intro-text">
+        <a class="release" href="drivers/fly.html"><b>v1.4.0</b> Meet the Fly driver</a>
+        <h1>Zoom navigation <span>for the web.</span></h1>
+        <p>Zumly is a JavaScript library that opens a new view right where you click. Zoom back out to pick up where you left off.</p>
+        <div class="install">
+          <a class="cta-primary" href="learn/first-app.html">Get started</a>
+          <button class="command" type="button" data-copy="npm install zumly" aria-label="Copy npm install zumly">
+            <span>npm install zumly</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="art">
+        <div id="dive" class="zumly-canvas" aria-label="Interactive Fly example"></div>
+        <div id="cover" class="z-view" data-title="Anglerfish">
+          <img src="angler.webp" alt="" width="1536" height="1024" fetchpriority="high">
+          <button disabled type="button" class="fish zoom-me" data-to="light">
+            <span class="try"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg>Try the zoom</span>
+          </button>
+        </div>
+        <template id="detail">
+          <div class="z-view" data-title="Detail">
+            <div class="inside">
+              <span class="label">Depth 1</span>
+              <h2>One level deeper.</h2>
+              <p>You just opened a second HTML view. The Fly driver moved both panels while the rest of the page stayed in place.</p>
+              <button class="cta-secondary" type="button" data-back>Zoom out</button>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+    <div class="start">
+      <div>
+        <h2>From a button to a view</h2>
+        <p>Give the destination a name and put it in the button’s <code>data-to</code> attribute. Zumly handles the transition and the return trip.</p>
+        <a href="guides/playground.html">Try the playground</a>
+      </div>
+      <pre><code>const app = new Zumly({
+  mount: '#app',
+  initialView: 'home',
+  views: {
+    home: `&lt;div class="z-view"&gt;
+      &lt;button class="zoom-me" data-to="detail"&gt;
+        Open detail
+      &lt;/button&gt;
+    &lt;/div&gt;`,
+    detail: '&lt;div class="z-view"&gt;Detail&lt;/div&gt;'
+  },
+  transitions: { driver: 'fly' }
+})
+app.init()</code></pre>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div>
+          <h2>Learn</h2>
+          <ul>
+            <li><a href="learn/first-app.html">Your first app</a></li>
+            <li><a href="learn/depth.html">Going deeper</a></li>
+            <li><a href="learn/siblings.html">Siblings</a></li>
+            <li><a href="learn/views.html">Where views come from</a></li>
+            <li><a href="learn/navigate.html">Navigating from code</a></li>
+            <li><a href="learn/motion.html">Motion and gestures</a></li>
+            <li><a href="guides/">Guides</a></li>
+            <li><a href="guides/playground.html">Playground</a></li>
+            <li><a href="guides/navigation.html">Navigation controls</a></li>
+            <li><a href="guides/architecture.html">Architecture</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Frameworks</h2>
+          <ul>
+            <li><a href="integrations/react.html">React</a></li>
+            <li><a href="integrations/vue.html">Vue</a></li>
+            <li><a href="integrations/svelte.html">Svelte</a></li>
+            <li><a href="integrations/angular.html">Angular</a></li>
+            <li><a href="integrations/orbit-css.html">Orbit CSS</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Drivers</h2>
+          <ul>
+            <li><a href="drivers/fly.html">Fly</a></li>
+            <li><a href="drivers/gsap.html">GSAP</a></li>
+            <li><a href="drivers/anime.html">Anime.js</a></li>
+            <li><a href="drivers/motion.html">Motion</a></li>
+            <li><a href="drivers/custom.html">Write your own</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Zumly</h2>
+          <ul>
+            <li><a href="showcases.html">Examples</a></li>
+            <li><a href="api.html">API reference</a></li>
+            <li><a href="agents.html">AI agents</a></li>
+            <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>
+            <li><a href="https://www.npmjs.com/package/zumly">npm</a></li>
+            <li><a href="llms.txt">llms.txt</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <img src="fish-160.png" alt="" width="26" height="26">
+        <span><strong>Zumly</strong> by <a href="https://zumerlab.com">Zumerlab</a> · MIT License · <a href="/privacy.html">Privacy</a><span data-cookie-settings hidden> · <a href="#">Cookies</a></span></span>
+        <a class="footer-sponsor" href="https://github.com/sponsors/tinchox5">&#9829; Sponsor Zumly</a>
+      </div>
+    </div>
+  </footer>
 </body>
-
 </html>

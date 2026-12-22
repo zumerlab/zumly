@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zumly · Vue</title>
-  <link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css">
+  <link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css">
   <link rel="stylesheet" href="../../css/example.css">
-  <script src="https://unpkg.com/zumly/dist/zumly.js"></script>
+  <script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"></script>
   <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
 </head>
 <body>
@@ -24,14 +24,14 @@
     ]
 
     const List = {
-      setup: () => ({ planets, likes: ref(0), version }),
+      setup: () => ({ planets, count: ref(0), version }),
       template: `
-        <h1>Planets</h1>
+        <h1>Observation log</h1>
         <div class="row">
           <div v-for="p in planets" :key="p.id" :class="['zoom-me', 'planet', p.id]" :data-to="p.id">{{ p.name }}</div>
         </div>
-        <button @click="likes++">♥ {{ likes }}</button>
-        <p class="hint">Like a few times, open a planet and come back: the list stays mounted, so Vue keeps the count.</p>
+        <button @click="count++">Log observation · {{ count }}</button>
+        <p class="hint">Log an observation, open a planet and come back. The counter keeps its value.</p>
         <span class="tag">rendered by Vue {{ version }}</span>`
     }
 

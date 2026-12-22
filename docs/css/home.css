@@ -1,0 +1,109 @@
+/* The only zoom canvas on the landing page is the illustration. */
+.landing { background: var(--abyss); }
+.landing main { overflow: clip; max-width: none; padding: 0; }
+.intro, .start { width: min(1152px, 89%); margin-inline: auto; }
+.intro {
+  position: relative; isolation: isolate; display: grid;
+  grid-template-columns: 52% 48%; align-items: center;
+  min-height: clamp(510px, 43vw, 640px); padding-block: 64px;
+}
+.intro-text { z-index: 1; pointer-events: none; }
+.intro-text a, .intro-text button, .intro-text code { pointer-events: auto; }
+.release {
+  font-size: .9rem; font-weight: 500; color: var(--accent); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 10px; margin-bottom: 22px;
+}
+.release b {
+  font: 500 .75rem var(--mono); background: #102940; color: #88d7ff;
+  padding: 4px 8px; border-radius: 5px;
+}
+.intro h1 {
+  font-size: clamp(3rem, 5.9vw, 4.95rem); line-height: 1.03;
+  font-weight: 690; letter-spacing: -.052em; color: #f5f9ff;
+}
+.intro h1 span { display: block; color: #68caff; }
+.intro-text > p {
+  max-width: 29rem; margin: 22px 0 30px; font-size: clamp(1.05rem, 1.48vw, 1.23rem);
+  line-height: 1.56; text-wrap: pretty;
+}
+.install { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.install .cta-primary {
+  min-height: 50px; padding: 0 22px; font-size: 1rem; gap: 17px; font-weight: 600;
+}
+.install svg, .try svg { width: 20px; height: 20px; }
+.command {
+  display: inline-flex; align-items: center; gap: 18px; min-height: 50px;
+  font: 400 .89rem var(--mono); background: #0a1829; border: 1px solid #25374c;
+  border-radius: var(--radius-sm); color: var(--text); padding: 0 15px; cursor: pointer;
+}
+.command::before { content: '$'; color: var(--fish); margin-right: -10px; }
+.command svg { color: var(--text-dim); width: 17px; }
+.command:hover { border-color: var(--accent); }
+.command:hover svg { color: var(--accent); }
+.art {
+  position: absolute; right: -12.5%; width: 71%; aspect-ratio: 1.5;
+  top: 50%; transform: translateY(-50%); --depth: 0;
+}
+#dive { cursor: auto; }
+.art .z-view { width: 100%; height: 100%; display: grid; place-items: center; }
+.art img {
+  width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0;
+  mask-image: radial-gradient(ellipse 54% 50% at center, black 65%, transparent 100%);
+}
+.fish {
+  position: relative; width: 77%; height: 95%; border: none; background: transparent;
+  color: #c7e9ff; font: 500 .94rem var(--font); cursor: zoom-in;
+}
+.fish:focus-visible { outline-offset: -5px; border-radius: 25%; }
+.try {
+  position: absolute; bottom: 5%; left: 50%; transform: translateX(-50%);
+  display: flex; justify-content: center; align-items: center; gap: 9px; white-space: nowrap;
+}
+.try svg { color: var(--fish); transition: transform .2s; }
+.fish:hover .try { color: white; }
+.fish:hover svg { transform: scale(1.16); }
+.fish:disabled .try { display: none; }
+.inside { position: relative; width: min(60%, 395px); padding: 10px 0; text-align: left; }
+.inside .label { display: flex; align-items: center; gap: 12px; color: var(--accent); font: 500 .84rem var(--mono); }
+.inside .label::after {
+  content: ''; height: 2px; flex: 1; background: var(--fish);
+  transform: scaleX(var(--depth)); transform-origin: left;
+}
+.inside h2 { margin: 18px 0 10px; letter-spacing: -.04em; font-size: clamp(1.6rem, 2.8vw, 2.35rem); }
+.inside p { font-size: 1.06rem; line-height: 1.6; }
+.inside button { cursor: zoom-out; min-height: 44px; margin-top: 8px; font-family: inherit; }
+.start { border-top: 1px solid var(--line); display: grid; grid-template-columns: 4fr 6fr; gap: 8%; padding: 76px 0; align-items: center; }
+.start h2 { font-size: clamp(1.8rem, 3vw, 2.35rem); letter-spacing: -.04em; }
+.start a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 500; }
+.start pre { min-width: 0; margin: 0; background: #081526; padding: 24px; }
+@media (max-width: 1040px) {
+  .intro { padding-block: 45px; min-height: 450px; }
+  .intro-text > p { max-width: 94%; }
+  .install { gap: 8px; }
+  .install .cta-primary, .command { padding-inline: 12px; min-height: 46px; }
+  .inside { width: 68%; }
+  .inside p { font-size: .95rem; }
+}
+@media (max-width: 815px) {
+  .intro { display: flex; flex-direction: column; padding: 44px 0 10px; }
+  .intro-text { text-align: center; }
+  .art { margin-top: 8px; }
+  .intro h1 { font-size: clamp(2.55rem, 9.5vw, 4rem); }
+  .intro-text > p { margin: 16px auto 22px; max-width: 28rem; font-size: 1.06rem; }
+  .release { margin-bottom: 18px; font-size: .85rem; }
+  .install { justify-content: center; }
+  .art { position: relative; top: auto; right: auto; transform: none; width: min(130%, 620px); min-height: 300px; }
+  .inside { width: min(74%, 355px); text-align: center; }
+  .start { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 44px 0; }
+}
+@media (max-width: 660px) {
+  .install .cta-primary, .command { font-size: .85rem; gap: 8px; }
+  .command::before { display: none; }
+}
+@media (max-width: 400px) {
+  .install .cta-primary, .command { padding: 0 10px; }
+  .command { font-size: .79rem; }
+  .art { width: 134%; }
+  .art img { object-fit: contain; }
+}
+@media (prefers-reduced-motion: reduce) { .try svg { transition: none; } }

@@ -26,14 +26,17 @@
 <body>
   <nav class="site-nav">
     <div class="nav-inner">
-      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="30" height="30"><span>ZUMLY</span></a>
-      <a class="nav-link" href="../learn/">Learn</a>
-      <a class="nav-link" href="../learn/#guides" aria-current="page">Guides</a>
-      <a class="nav-link" href="../guides/playground.html">Playground</a>
-      <a class="nav-link" href="../api.html">API</a>
-      <a class="nav-link" href="../#/home/showcases">Showcases</a>
+      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="../learn/">Learn</a>
+        <a class="nav-link" href="../guides/" aria-current="page">Guides</a>
+        <a class="nav-link" href="../guides/playground.html">Playground</a>
+        <a class="nav-link" href="../showcases.html">Examples</a>
+        <a class="nav-link" href="../api.html">API reference</a>
+      </div>
       <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
-      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">&#9829;</span><span class="nav-sponsor-text"> Sponsor</span></a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
     </div>
   </nav>
 
@@ -56,6 +59,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="true">Guides</button>
         <div class="docs-items">
+          <a href="../guides/">All guides</a>
           <a href="../guides/playground.html">Playground</a>
           <a href="../guides/navigation.html">Navigation controls</a>
           <a href="../guides/architecture.html">Architecture</a>
@@ -75,6 +79,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Drivers</button>
         <div class="docs-items">
+          <a href="../drivers/fly.html">Fly</a>
           <a href="../drivers/gsap.html">GSAP</a>
           <a href="../drivers/anime.html">Anime.js</a>
           <a href="../drivers/motion.html">Motion</a>
@@ -95,17 +100,19 @@
     <header class="hero">
       <span class="hero-eyebrow">Guide</span>
       <h1 class="hero-title">Heavy views</h1>
-      <p class="hero-sub">A view with thousands of nodes, or with frosted glass, is costly to scale and blur on every frame. <code>rasterize</code> keeps a photo of the view you are in, with SnapDOM, and moves the photo while the view sits behind; <code>webgl</code> also draws the zoom itself. Zoom into a bright tile with each one.</p>
+      <p class="hero-sub">Open a sensor, return to the board, then turn off <code>rasterize</code> and open it again. Compare how smoothly the charts move behind the readings.</p>
     </header>
 
     <div class="demo">
-      <div class="demo-bar"><span>Live example</span><label class="demo-switch"><input type="checkbox" id="rasterize-on" checked> rasterize</label><label class="demo-switch"><input type="checkbox" id="webgl-on"> webgl</label><a id="heavy-open" href="examples/heavy.html" target="_blank" rel="noopener">Open &#8599;</a></div>
-      <iframe id="heavy-demo" data-src="examples/heavy.html" title="Heavy views: live example"></iframe>
-      <button class="demo-run" id="heavy-run" type="button" hidden>Run the live example</button>
+      <div class="demo-bar"><span>Live example</span><label class="demo-switch"><input type="checkbox" id="rasterize-on" checked> rasterize</label><label class="demo-switch"><input type="checkbox" id="webgl-on"> webgl</label><a id="heavy-open" href="examples/heavy.html" target="_blank" rel="noopener">Open in new tab</a></div>
+      <iframe id="heavy-demo" title="Heavy views: live example"></iframe>
+      <button class="demo-run" id="heavy-run" type="button" hidden>Load the 48 sensors</button>
     </div>
 
     <section>
-      <h2>Turn it on</h2>
+      <h2>What changes during a zoom?</h2>
+      <p>With both options off, the browser scales and blurs all 48 charts. With <code>rasterize</code>, SnapDOM captures the board and Zumly moves the image while the detail stays interactive. Turn on <code>webgl</code> to draw the transition on the GPU as well.</p>
+      <h2>Enable rasterization</h2>
       <p>Install SnapDOM and its plugins next to Zumly, and hand over <code>snapdom</code> and <code>stream</code>:</p>
       <pre><code>npm install zumly @zumer/snapdom @zumer/snapdom-plugins</code></pre>
       <pre><code>import Zumly from 'zumly'
@@ -270,6 +277,7 @@ app.on('afterZoomIn', still).on('afterZoomOut', still).on('afterLateral', still)
             <li><a href="../learn/views.html">Where views come from</a></li>
             <li><a href="../learn/navigate.html">Navigating from code</a></li>
             <li><a href="../learn/motion.html">Motion and gestures</a></li>
+            <li><a href="../guides/">Guides</a></li>
             <li><a href="../guides/playground.html">Playground</a></li>
             <li><a href="../guides/navigation.html">Navigation controls</a></li>
             <li><a href="../guides/architecture.html">Architecture</a></li>
@@ -288,6 +296,7 @@ app.on('afterZoomIn', still).on('afterZoomOut', still).on('afterLateral', still)
         <div>
           <h2>Drivers</h2>
           <ul>
+            <li><a href="../drivers/fly.html">Fly</a></li>
             <li><a href="../drivers/gsap.html">GSAP</a></li>
             <li><a href="../drivers/anime.html">Anime.js</a></li>
             <li><a href="../drivers/motion.html">Motion</a></li>
@@ -297,7 +306,7 @@ app.on('afterZoomIn', still).on('afterZoomOut', still).on('afterLateral', still)
         <div>
           <h2>Zumly</h2>
           <ul>
-            <li><a href="../#/home/showcases">Showcases</a></li>
+            <li><a href="../showcases.html">Examples</a></li>
             <li><a href="../api.html">API reference</a></li>
             <li><a href="../agents.html">AI agents</a></li>
             <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>

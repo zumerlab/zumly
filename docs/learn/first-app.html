@@ -26,14 +26,17 @@
 <body>
   <nav class="site-nav">
     <div class="nav-inner">
-      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="30" height="30"><span>ZUMLY</span></a>
-      <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
-      <a class="nav-link" href="../learn/#guides">Guides</a>
-      <a class="nav-link" href="../guides/playground.html">Playground</a>
-      <a class="nav-link" href="../api.html">API</a>
-      <a class="nav-link" href="../#/home/showcases">Showcases</a>
+      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
+        <a class="nav-link" href="../guides/">Guides</a>
+        <a class="nav-link" href="../guides/playground.html">Playground</a>
+        <a class="nav-link" href="../showcases.html">Examples</a>
+        <a class="nav-link" href="../api.html">API reference</a>
+      </div>
       <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
-      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">&#9829;</span><span class="nav-sponsor-text"> Sponsor</span></a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
     </div>
   </nav>
 
@@ -56,6 +59,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Guides</button>
         <div class="docs-items">
+          <a href="../guides/">All guides</a>
           <a href="../guides/playground.html">Playground</a>
           <a href="../guides/navigation.html">Navigation controls</a>
           <a href="../guides/architecture.html">Architecture</a>
@@ -75,6 +79,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Drivers</button>
         <div class="docs-items">
+          <a href="../drivers/fly.html">Fly</a>
           <a href="../drivers/gsap.html">GSAP</a>
           <a href="../drivers/anime.html">Anime.js</a>
           <a href="../drivers/motion.html">Motion</a>
@@ -98,11 +103,11 @@
       <p class="hero-sub">A Zumly app is a canvas, a map of named views, and triggers that zoom from one view into the next.</p>
     </header>
 
+    <p class="demo-hint">Select Earth to zoom in. Use Home at the bottom left to return.</p>
     <div class="demo">
-      <div class="demo-bar"><span>Live example</span><button type="button" data-reload="demo">Restart</button><a href="examples/first-app.html" target="_blank" rel="noopener">Open &#8599;</a></div>
+      <div class="demo-bar"><span>Live example</span><button type="button" data-reload="demo">Restart</button><a href="examples/first-app.html" target="_blank" rel="noopener">Open in new tab</a></div>
       <iframe id="demo" src="examples/first-app.html" title="Your first app: live example" loading="lazy"></iframe>
     </div>
-    <p class="demo-hint">Click the Earth, the <strong>O</strong> of WORLD. To come back, click outside the circle, press the button at the bottom left, scroll down or press ArrowLeft.</p>
 
     <section>
       <h2>The code</h2>
@@ -112,18 +117,18 @@
   &lt;meta charset="utf-8"&gt;
   &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
   &lt;title&gt;Hello Zumly&lt;/title&gt;
-  &lt;link rel="stylesheet" href="https://unpkg.com/zumly/dist/zumly.css"&gt;
-  &lt;script src="https://unpkg.com/zumly/dist/zumly.js"&gt;&lt;/script&gt;
+  &lt;link rel="stylesheet" href="https://unpkg.com/zumly@1.4.0/dist/zumly.css"&gt;
+  &lt;script src="https://unpkg.com/zumly@1.4.0/dist/zumly.js"&gt;&lt;/script&gt;
   &lt;style&gt;
-    body { margin: 0; font: 20px system-ui, sans-serif; }
+    body { margin: 0; font: 18px Roboto, sans-serif; }
     /* The canvas fills its nearest positioned ancestor: give it a size. */
-    .stage { position: relative; height: 100vh; }
-    .z-view { display: grid; place-items: center; }
+    .stage { position: relative; height: 100dvh; background: #020a14; color: white; }
+    .z-view { display: grid; place-content: center; justify-items: center; gap: 16px; }
     .hello { width: 100%; height: 100%; }
-    /* The O and the view it opens are both the Earth, so one grows into the other */
-    .earth { border-radius: 50%; background: #000 url(earth.jpg) center / 108%; }
-    .zoom-me { display: inline-block; width: 0.9em; height: 0.9em; vertical-align: -0.12em; cursor: zoom-in; }
-    .world { width: 320px; height: 320px; color: white; font-weight: 600; text-shadow: 0 1px 8px #000; }
+    .earth { border-radius: 50%; background: #000 url(https://zumerlab.com/zumly/learn/examples/earth.jpg) center / 108%; }
+    .zoom-me { width: min(36vw, 39dvh); aspect-ratio: 1; border: none; cursor: zoom-in; }
+    .zoom-me:hover { outline: 2px solid skyblue; }
+    .world { width: min(84vw, 80dvh); aspect-ratio: 1; font-size: 26px; text-shadow: 0 1px 5px black; }
   &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -135,11 +140,13 @@
       mount: '.canvas',
       initialView: 'hello',
       views: {
-        hello: `&lt;div class="z-view hello"&gt;
-                  &lt;p&gt;H E L L O &amp;nbsp; W &lt;span class="zoom-me earth" data-to="world" aria-label="O"&gt;&lt;/span&gt; R L D&lt;/p&gt;
+        hello: `&lt;div class="z-view hello" data-title="Home"&gt;
+                  &lt;button class="zoom-me earth" data-to="world" aria-label="Open Earth"&gt;&lt;/button&gt;
+                  Click Earth to zoom in
                 &lt;/div&gt;`,
-        world: `&lt;div class="z-view world earth"&gt;Hi from inside the O&lt;/div&gt;`
-      }
+        world: `&lt;div class="z-view world earth"&gt;Hello, Earth!&lt;/div&gt;`
+      },
+      depthNav: { style: 'title' }
     })
     app.init()
   &lt;/script&gt;
@@ -151,7 +158,7 @@
       <h2>How it works</h2>
       <ul>
         <li><strong>The canvas</strong> is the element with class <code>zumly-canvas</code>. It fills its nearest positioned ancestor, here <code>.stage</code>, so that ancestor needs a height.</li>
-        <li><strong>Views</strong> are the screens. <code>views</code> maps a name to its HTML, and the root of each view has class <code>z-view</code>. Each view sets its own size: <code>hello</code> fills the canvas, <code>world</code> is a 320&nbsp;px circle. The trigger has the same shape, a small Earth, so the new view grows exactly out of it.</li>
+        <li><strong>Views</strong> are the screens. <code>views</code> maps a name to its HTML, and the root of each view has class <code>z-view</code>. Each view sets its own size: <code>hello</code> fills the canvas, <code>world</code> is a circle that fits the screen. The trigger has the same shape, a small Earth, so the new view grows exactly out of it.</li>
         <li><strong>A trigger</strong> is any element with <code>class="zoom-me"</code> and <code>data-to="name"</code>. Clicking it scales the current view until the trigger covers the new one, so the new view seems to grow out of it.</li>
         <li><code>initialView</code> is the first view, and <code>app.init()</code> renders it.</li>
       </ul>
@@ -166,7 +173,7 @@ import 'zumly/style.css'</code></pre>
       <div class="tip"><img src="../fish-160.png" alt="" width="44" height="44"><div><p>Keep the browser console open while you build. Zumly explains its mistakes there: a <code>data-to</code> that names no view, an option with a typo, or a canvas with no height.</p></div></div>
     </section>
 
-    <nav class="pager" aria-label="Steps"><a class="prev" href="./"><small>&larr; Overview</small>Learn Zumly</a><a class="next" href="depth.html"><small>Step 2 &rarr;</small>Going deeper</a></nav>
+    <nav class="pager" aria-label="Steps"><a class="prev" href="./"><small>Overview</small>Learn Zumly</a><a class="next" href="depth.html"><small>Step 2</small>Going deeper</a></nav>
   </main>
   </div>
 
@@ -182,6 +189,7 @@ import 'zumly/style.css'</code></pre>
             <li><a href="../learn/views.html">Where views come from</a></li>
             <li><a href="../learn/navigate.html">Navigating from code</a></li>
             <li><a href="../learn/motion.html">Motion and gestures</a></li>
+            <li><a href="../guides/">Guides</a></li>
             <li><a href="../guides/playground.html">Playground</a></li>
             <li><a href="../guides/navigation.html">Navigation controls</a></li>
             <li><a href="../guides/architecture.html">Architecture</a></li>
@@ -200,6 +208,7 @@ import 'zumly/style.css'</code></pre>
         <div>
           <h2>Drivers</h2>
           <ul>
+            <li><a href="../drivers/fly.html">Fly</a></li>
             <li><a href="../drivers/gsap.html">GSAP</a></li>
             <li><a href="../drivers/anime.html">Anime.js</a></li>
             <li><a href="../drivers/motion.html">Motion</a></li>
@@ -209,7 +218,7 @@ import 'zumly/style.css'</code></pre>
         <div>
           <h2>Zumly</h2>
           <ul>
-            <li><a href="../#/home/showcases">Showcases</a></li>
+            <li><a href="../showcases.html">Examples</a></li>
             <li><a href="../api.html">API reference</a></li>
             <li><a href="../agents.html">AI agents</a></li>
             <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>

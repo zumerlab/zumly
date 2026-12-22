@@ -1,6 +1,6 @@
 # Writing a custom Zumly transition driver
 
-For Zumly 1.3. The full guide is `docs/DRIVER_API.md` in the package (https://github.com/zumerlab/zumly/blob/main/docs/DRIVER_API.md).
+For Zumly 1.4. The full guide is `docs/DRIVER_API.md` in the package (https://github.com/zumerlab/zumly/blob/main/docs/DRIVER_API.md).
 
 ## Do you need one?
 

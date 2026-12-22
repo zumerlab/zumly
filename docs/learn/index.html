@@ -26,14 +26,17 @@
 <body>
   <nav class="site-nav">
     <div class="nav-inner">
-      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="30" height="30"><span>ZUMLY</span></a>
-      <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
-      <a class="nav-link" href="../learn/#guides">Guides</a>
-      <a class="nav-link" href="../guides/playground.html">Playground</a>
-      <a class="nav-link" href="../api.html">API</a>
-      <a class="nav-link" href="../#/home/showcases">Showcases</a>
+      <a href="../" class="nav-brand" aria-label="Zumly home"><img src="../fish-160.png" alt="" width="38" height="38"><span>Zumly</span></a>
+      <button class="nav-menu" type="button" aria-expanded="false" aria-controls="main-links">Menu<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16"/></svg></button>
+      <div class="nav-links" id="main-links">
+        <a class="nav-link" href="../learn/" aria-current="page">Learn</a>
+        <a class="nav-link" href="../guides/">Guides</a>
+        <a class="nav-link" href="../guides/playground.html">Playground</a>
+        <a class="nav-link" href="../showcases.html">Examples</a>
+        <a class="nav-link" href="../api.html">API reference</a>
+      </div>
       <a class="nav-link nav-gh" href="https://github.com/zumerlab/zumly">GitHub</a>
-      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">&#9829;</span><span class="nav-sponsor-text"> Sponsor</span></a>
+      <a class="nav-sponsor" href="https://github.com/sponsors/tinchox5" aria-label="Sponsor"><span aria-hidden="true">♡</span> Sponsor</a>
     </div>
   </nav>
 
@@ -56,6 +59,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Guides</button>
         <div class="docs-items">
+          <a href="../guides/">All guides</a>
           <a href="../guides/playground.html">Playground</a>
           <a href="../guides/navigation.html">Navigation controls</a>
           <a href="../guides/architecture.html">Architecture</a>
@@ -75,6 +79,7 @@
       <div class="docs-group">
         <button type="button" class="docs-head" aria-expanded="false">Drivers</button>
         <div class="docs-items">
+          <a href="../drivers/fly.html">Fly</a>
           <a href="../drivers/gsap.html">GSAP</a>
           <a href="../drivers/anime.html">Anime.js</a>
           <a href="../drivers/motion.html">Motion</a>
@@ -96,8 +101,8 @@
       <div>
         <span class="hero-eyebrow">Learn</span>
         <h1 class="hero-title">Learn Zumly in six short steps</h1>
-        <p class="hero-sub">Each step is one idea, a small example running on the page, and the code to copy. From the first view to gestures, it takes about twenty minutes.</p>
-        <div class="cta-row"><a class="cta-primary" href="first-app.html">Start with step 1 &rarr;</a></div>
+        <p class="hero-sub">Start with two views, then add depth, sideways navigation and gestures. Each lesson includes a working example and its source.</p>
+        <div class="cta-row"><a class="cta-primary" href="first-app.html">Start with step 1</a></div>
       </div>
       <img class="learn-fish" src="../fish-480.png" alt="Zumly's anglerfish" width="240" height="240">
     </header>
@@ -114,86 +119,13 @@
     </section>
 
     <section id="what">
-      <h2>What Zumly is</h2>
-      <p>Zumly is a JavaScript library for <strong>zoom navigation</strong>, also called a zooming user interface (ZUI). Your interface is a set of screens called views. Clicking an element zooms into it, and the next view grows out of that element. Zooming out goes back the same way.</p>
-      <p>It is not an infinite pan-and-zoom canvas like a map or a whiteboard. Movement happens in steps, through the elements you mark as triggers, and each view loads only when it is needed. You write the HTML and CSS; Zumly computes and animates the transforms.</p>
-      <div class="table-wrap"><table>
-        <thead><tr><th></th><th>Zumly</th><th>Pan-and-zoom canvas</th></tr></thead>
-        <tbody>
-          <tr><td>Moves</td><td>In steps, from a trigger to its view</td><td>Freely, to any point and scale</td></tr>
-          <tr><td>Content</td><td>Separate views, loaded on demand</td><td>One large surface</td></tr>
-          <tr><td>Good for</td><td>Dashboards, drill-downs, menus, kiosks, configurators</td><td>Maps, whiteboards, diagrams</td></tr>
-        </tbody>
-      </table></div>
-      <p>It is a poor fit for long reading flows and plain forms, where there is nothing to zoom into.</p>
+      <h2>What is a view?</h2>
+      <p>A view is a piece of HTML. Your app starts with one view inside a canvas. You can put a button, a photo or a whole list in it.</p>
     </section>
-
     <section id="how">
-      <h2>How it works</h2>
-      <p>Think of your app as screens, not as one big canvas. Each screen is a view you write by hand, with its own HTML and CSS. Inside a view, you mark some elements as triggers: a card, a circle, a letter.</p>
-      <p>When someone clicks a trigger, Zumly does the rest. It scales the current view up until the trigger fills the screen, and the next view grows out of that spot. The view you came from stays behind, dimmed, so you still see where you are.</p>
-      <p>Going back is the same trip in reverse: the current view shrinks back into the trigger, and the parent comes back into focus. Moving between siblings slides sideways instead.</p>
-      <p>The trick is a convention, not magic. If the trigger and the view it opens share a shape, the zoom feels real. If they look different, it still works, it just reads as a morph. You decide what each screen looks like. Zumly decides how to get from one to the other.</p>
-      <p>Most of that trip can be tuned. How long it takes and with what curve. Whether the trigger covers the new view by width or by height when their shapes differ. What happens to the views behind, from a soft blur to nothing at all. Which engine draws it: CSS, GSAP, WebGL. You can set these once for the whole app, or per trigger with <code>data-with-*</code> attributes. The defaults are there so you don't have to think about any of it on day one.</p>
-    </section>
-
-    <section>
-      <h2>Why Zumly</h2>
-      <ul class="why-list">
-        <li><strong>Zoom from the element.</strong> The next screen grows out of what you clicked and shrinks back into it, so you always know where you came from.</li>
-        <li><strong>Context stays.</strong> The screens you came from wait behind the current one, dimmed. Click one, scroll, swipe or press ← to go back.</li>
-        <li><strong>Depth and siblings.</strong> A back button at every level (it can show the parent&#x27;s name or jump several levels), arrows and swipe between siblings, and browser history with the router.</li>
-        <li><strong>Gestures.</strong> Pinch, swipe or the trackpad drive the zoom-out as you move. Let go past the middle and it finishes; otherwise it goes back.</li>
-        <li><strong>Any animation engine.</strong> CSS by default, or Web Animations, GSAP, Anime.js, Motion or a driver of your own. The same ease gives the same curve on all of them.</li>
-        <li><strong>Your views, your framework.</strong> HTML strings, URLs, functions, or React, Vue, Svelte and Angular components. No dependencies.</li>
-        <li><strong>Accessible.</strong> Keyboard, focus and screen-reader labels work out of the box.</li>
-      </ul>
-    </section>
-
-    <section id="guides">
-      <h2>Guides</h2>
-      <div class="guide-grid">
-        <div class="guide-card">
-          <h3>Frameworks</h3>
-          <p>Mount components as views and clean them up.</p>
-          <p><a href="../integrations/react.html">React</a> · <a href="../integrations/vue.html">Vue</a> · <a href="../integrations/svelte.html">Svelte</a> · <a href="../integrations/angular.html">Angular</a></p>
-        </div>
-        <div class="guide-card">
-          <h3>Orbit CSS</h3>
-          <p>Radial layouts where satellites open dials.</p>
-          <p><a href="../integrations/orbit-css.html">Zumly with Orbit</a></p>
-        </div>
-        <div class="guide-card">
-          <h3>Drivers</h3>
-          <p>Animate with an animation library, or write your own driver.</p>
-          <p><a href="../drivers/gsap.html">GSAP</a> · <a href="../drivers/anime.html">Anime.js</a> · <a href="../drivers/motion.html">Motion</a> · <a href="../drivers/custom.html">Custom</a></p>
-        </div>
-        <div class="guide-card">
-          <h3>Playground</h3>
-          <p>Every option that changes what you see, on one live example. The code shows only what you changed.</p>
-          <p><a href="../guides/playground.html">Playground</a></p>
-        </div>
-        <div class="guide-card">
-          <h3>Navigation controls</h3>
-          <p>The back button and the sibling bar: every option, live, and how to build your own.</p>
-          <p><a href="../guides/navigation.html">Navigation controls</a></p>
-        </div>
-        <div class="guide-card">
-          <h3>Architecture</h3>
-          <p>How Zumly is built, explored with Zumly: layers, files, flows, options and API in one map.</p>
-          <p><a href="../guides/architecture.html">Architecture</a></p>
-        </div>
-        <div class="guide-card">
-          <h3>Heavy views</h3>
-          <p>Smooth zooms with thousands of nodes or frosted glass, with a SnapDOM photo of each view behind.</p>
-          <p><a href="../guides/heavy-views.html">Heavy views</a></p>
-        </div>
-        <div class="guide-card">
-          <h3>Reference</h3>
-          <p>Every option, method and event, and a summary for AI assistants.</p>
-          <p><a href="../api.html">API reference</a> · <a href="../llms.txt">llms.txt</a></p>
-        </div>
-      </div>
+      <h2>How does the zoom work?</h2>
+      <p>Mark an element with <code>class="zoom-me"</code> and give it a destination such as <code>data-to="reef"</code>. Zumly opens the reef from that element. Zooming out returns you to the same spot.</p>
+      <p id="guides">Already have a working zoom? <a href="../guides/">Find a guide by task</a>.</p>
     </section>
   </main>
   </div>
@@ -210,6 +142,7 @@
             <li><a href="../learn/views.html">Where views come from</a></li>
             <li><a href="../learn/navigate.html">Navigating from code</a></li>
             <li><a href="../learn/motion.html">Motion and gestures</a></li>
+            <li><a href="../guides/">Guides</a></li>
             <li><a href="../guides/playground.html">Playground</a></li>
             <li><a href="../guides/navigation.html">Navigation controls</a></li>
             <li><a href="../guides/architecture.html">Architecture</a></li>
@@ -228,6 +161,7 @@
         <div>
           <h2>Drivers</h2>
           <ul>
+            <li><a href="../drivers/fly.html">Fly</a></li>
             <li><a href="../drivers/gsap.html">GSAP</a></li>
             <li><a href="../drivers/anime.html">Anime.js</a></li>
             <li><a href="../drivers/motion.html">Motion</a></li>
@@ -237,7 +171,7 @@
         <div>
           <h2>Zumly</h2>
           <ul>
-            <li><a href="../#/home/showcases">Showcases</a></li>
+            <li><a href="../showcases.html">Examples</a></li>
             <li><a href="../api.html">API reference</a></li>
             <li><a href="../agents.html">AI agents</a></li>
             <li><a href="https://github.com/zumerlab/zumly">GitHub</a></li>
